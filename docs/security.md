@@ -35,7 +35,8 @@ untrusted.
 - **No writes from other sites.** Requests that change something are accepted only from Verzweigt's own pages
   (`Sec-Fetch-Site`, otherwise `Origin` compared with `PUBLIC_URL`); a form on another site gets HTTP 403.
 - **Private content stays private.** Raw files of a signed-in person are cached only by the browser (`private`, `Vary:
-  Cookie`), never by a shared proxy. Signing out deletes the cookie.
+  Cookie`), never by a shared proxy. Signing out deletes the cookie; the session on Forgejo itself
+  stays, so on a shared computer sign out of Forgejo too.
 
 Found a problem? Please report it privately through
 [GitHub security advisories](https://github.com/Speicherstadt/verzweigt/security/advisories/new).

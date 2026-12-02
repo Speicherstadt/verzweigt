@@ -38,7 +38,7 @@ look from another decade. Verzweigt puts a modern interface in front of it, with
   and Forgejo's own interface keeps working next to it.
 - **Fast**: rendered on the server, data prefetched on hover, virtualised lists for folders with thousands of files and
   diffs with hundreds of changed files.
-- **Safe by default**: the browser never talks to Forgejo, a strict Content Security Policy, sanitised Markdown, raw
+- **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy, sanitised Markdown, raw
   files in a sandbox ([Security](https://speicherstadt.github.io/verzweigt/security.html)).
 - **Nothing to operate**: one container, a few environment variables, no state to back up.
 
@@ -51,7 +51,7 @@ roadmap](ROADMAP.md)); every page links to the same page in Forgejo for everythi
 |---|---|
 | 🧭 Explore | Repository search across the instance with sorting, pages for organisations and users, recently viewed repositories, command palette (⌘K / Ctrl+K) |
 | 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges (`#L10-L20`), raw view, download and copy; branches and tags in a searchable picker; mirrors and forks with their source |
-| 📝 Markdown | READMEs and release notes rendered like in Forgejo, relative links and images resolved; with a [render token](https://speicherstadt.github.io/verzweigt/configuration.html#markdown-rendering) by Forgejo itself |
+| 📝 Markdown | READMEs, release notes, issues and comments rendered like in Forgejo, relative links and images resolved; with a [render token](https://speicherstadt.github.io/verzweigt/configuration.html#markdown-rendering) by Forgejo itself |
 | 🔑 Sign-in | [Sign in with Forgejo](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in) (OAuth2), private repositories, a dashboard with activity, your repositories and organisations, notifications, stars and watching |
 | 🐞 Issues | Lists with open/closed, search and filters by label and milestone; your issues across repositories; open, comment with Markdown preview, edit, close and reopen; labels and milestones; milestone progress |
 | 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes; releases with notes and attachments |

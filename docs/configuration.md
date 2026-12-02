@@ -19,11 +19,9 @@ the page with an error naming the variable, never its value.
 
 ## Sign-in
 
-With the four sign-in variables set, the sidebar shows **Sign in**. Verzweigt sends the visitor to Forgejo, Forgejo asks
-for the password (and the second factor, if set up) and once for permission, then returns to Verzweigt. Signed in,
-people see their private repositories, a dashboard, their issues and notifications, and can open, comment on and
-close issues, set labels and milestones, star and watch repositories. Without the variables Verzweigt stays read-only
-for visitors.
+With the four sign-in variables set, the sidebar shows **Sign in**. Verzweigt sends the visitor to Forgejo; Forgejo
+asks for the password if they are not signed in there yet (and the second factor, if set up), once for permission,
+then returns to Verzweigt. Without the variables Verzweigt stays read-only for visitors.
 
 1. In Forgejo, open **Settings → Applications → Manage OAuth2 applications** (an administrator can also use **Site
    administration → Integrations → Applications** for an instance-wide application).
@@ -32,8 +30,9 @@ for visitors.
 3. Copy the client ID and the client secret into `FORGEJO_OAUTH_CLIENT_ID` and `FORGEJO_OAUTH_CLIENT_SECRET`.
 4. Generate the session secret, for example with `openssl rand -base64 48`, and set it as `SESSION_SECRET`.
 
-Forgejo issues access tokens for one hour; Verzweigt renews them in the background, and a session lasts as long as
-Forgejo's refresh token (30 days by default). Changing `SESSION_SECRET` signs everyone out.
+Forgejo issues access tokens for one hour; Verzweigt renews them in the background. A session ends about 30 days after
+the last visit (Forgejo's `REFRESH_TOKEN_EXPIRATION_TIME`, 730 hours by default; Verzweigt's cookie never lasts
+longer). Changing `SESSION_SECRET` signs everyone out.
 
 Forgejo keeps one grant per account and application, and by default every sign-in or renewal invalidates the
 refresh tokens of that account's other sessions. Signing in on a second device therefore signs the first one out
@@ -48,9 +47,10 @@ protected is in [Security](security.md#sign-in).
 
 ## Markdown rendering
 
-Forgejo renders Markdown only for signed-in clients. Without a token Verzweigt renders READMEs and release notes
-itself (GitHub-flavoured Markdown) and resolves links and images the way Forgejo does. With a token Forgejo renders
-them, so mentions, issue references, emoji and alert boxes look exactly like in Forgejo.
+Forgejo renders Markdown only for signed-in clients. With a token Forgejo renders READMEs, release notes, issues and
+comments, so mentions, issue references, emoji and alert boxes look exactly like in Forgejo. Without a token Forgejo
+renders them for signed-in people with their own token, and for visitors Verzweigt renders them itself
+(GitHub-flavoured Markdown), resolving links and images the way Forgejo does.
 
 To create the token, sign in to Forgejo with any account (a dedicated one without repositories is best), open
 **Settings → Applications → New access token**, choose the permission **misc: Read** and nothing else. The token is

@@ -61,7 +61,8 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
   Erwähnungen und Emojis. Verzweigt säubert das HTML mit `sanitize-html` und einer festen Liste von Tags und
   Attributen, bevor es ausgeliefert wird, und schreibt relative Links und Bilder auf die Rohdateien um, auch in rohem
   HTML. Forgejo (Version in `e2e/forgejo-version.ts`) verlangt für `/markdown` ein Token (`read:misc`); ohne
-  `FORGEJO_RENDER_TOKEN` rendert `marked` auf dem Server, mit demselben Sanitizer.
+  `FORGEJO_RENDER_TOKEN` rendert Forgejo mit dem Token der angemeldeten Person, für anonyme Besucher dann `marked`
+  auf dem Server, mit demselben Sanitizer.
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
@@ -95,7 +96,7 @@ abgemeldet, solange `[oauth2] INVALIDATE_REFRESH_TOKENS` in Forgejo auf `true` (
 
 Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts` nur von den eigenen Seiten an
 (`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit
-`Cache-Control: private` und `Vary: Cookie` hinaus; Markdown rendert Forgejo dann mit dem Token der Person.
+`Cache-Control: private` und `Vary: Cookie` hinaus.
 
 ### Theming
 

@@ -6,8 +6,8 @@ description: Verzweigt is a modern, open-source web UI for Forgejo and Codeberg.
 
 **A modern web interface for any Forgejo instance, built only on the Forgejo API.**
 
-Verzweigt runs as one container in front of Codeberg or your own Forgejo. It reads repositories, code, commits, diffs
-and releases through the public API and shows them in a fast, accessible interface, light and dark, in English and
+Verzweigt runs as one container in front of Codeberg or your own Forgejo. It reads repositories, code, commits, diffs,
+releases and issues through the Forgejo API and shows them in a fast, accessible interface, light and dark, in English and
 German. Forgejo itself stays untouched and keeps its own interface.
 
 <picture>
