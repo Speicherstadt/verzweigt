@@ -22,6 +22,8 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 
 ## Phase 2: Login und Issues
 
+Umgesetzt; Zuständige, Sperren und Abhängigkeiten setzt Verzweigt noch nicht, dafür „In Forgejo öffnen“.
+
 - Anmelden mit OAuth2 über Forgejo, Sitzung im verschlüsselten Cookie
 - Private Repos
 - Issues lesen, anlegen und kommentieren, Labels und Meilensteine

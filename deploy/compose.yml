@@ -12,6 +12,11 @@ services:
       THEME: neutral
       # Optional: Token mit nur read:misc, damit Forgejo das Markdown rendert (sonst rendert Verzweigt selbst)
       # FORGEJO_RENDER_TOKEN: ""
+      # Optional: Anmeldung über Forgejo (docs/configuration.md, „Sign-in“); alle vier zusammen
+      # PUBLIC_URL: https://code.example.org
+      # SESSION_SECRET: ""  # mindestens 32 Zeichen, etwa: openssl rand -base64 48
+      # FORGEJO_OAUTH_CLIENT_ID: ""
+      # FORGEJO_OAUTH_CLIENT_SECRET: ""
     read_only: true
     security_opt:
       - no-new-privileges:true

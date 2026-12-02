@@ -26,7 +26,7 @@ all settings [Configuration](configuration.md).
 
 ## What it does today
 
-Verzweigt is read-only for public repositories (phase 1 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)):
+Verzweigt covers code and issues (phases 1 and 2 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)):
 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
 - **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
@@ -34,12 +34,15 @@ Verzweigt is read-only for public repositories (phase 1 of the [roadmap](https:/
 - **Follow history**: commits grouped by day, for the repository, a folder or a file; split and unified diffs;
   releases with notes and attachments.
 - **Find anything** with the command palette (⌘K / Ctrl+K).
+- **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories, a dashboard,
+  notifications, stars and watching.
+- **Work on issues**: lists with filters, your issues across repositories, opening, commenting with preview, editing,
+  closing, labels and milestones.
 
-Login, private repositories, issues and pull requests follow in the next phases. Until then every page links to the
-same page in Forgejo.
+Pull requests follow in the next phase. Until then every page links to the same page in Forgejo.
 
 ## How it works
 
-The browser only talks to Verzweigt; Verzweigt talks to the Forgejo API on the server, renders the page and sends
+The browser only talks to Verzweigt, except to sign in on Forgejo's page; Verzweigt talks to the Forgejo API on the server, renders the page and sends
 HTML. There is no database and no state: every setting is an environment variable. Details for the curious are in
 [Security](security.md) and in the [architecture](https://github.com/Speicherstadt/verzweigt/blob/main/ARCHITECTURE.md).

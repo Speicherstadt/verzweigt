@@ -34,8 +34,8 @@ mit großen Ordnern, Branches, Tags, Releases, Mirror):
 bun scripts/dev-forgejo.ts
 ```
 
-Das Skript gibt den Befehl für `bun run dev` mit `FORGEJO_URL` und `FORGEJO_RENDER_TOKEN` aus. Verzweigt läuft dann auf
-<http://localhost:3000>.
+Das Skript legt eine OAuth2-App an und gibt den Befehl für `bun run dev` mit allen Variablen aus, auch denen für die
+Anmeldung. Verzweigt läuft dann auf <http://localhost:3000>; anmelden als `alice` mit dem Passwort aus `e2e/auth.ts`.
 
 ## Konfiguration
 

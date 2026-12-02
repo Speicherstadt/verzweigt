@@ -32,7 +32,7 @@ Browser ──HTML, JSON──▶ Verzweigt (TanStack Start, Bun) ──REST─�
                           └─ keine Datenbank
 ```
 
-- **Der Browser spricht nie direkt mit Forgejo.** Alle Daten holen Server-Funktionen (`src/server/`). Kein CORS,
+- **Der Browser spricht nie direkt mit Forgejo**, nur zur Anmeldung auf der Seite von Forgejo. Alle Daten holen Server-Funktionen (`src/server/`). Kein CORS,
   Tokens bleiben auf dem Server, und die Antworten lassen sich vor dem Ausliefern verkleinern.
 - **Keine eigene Datenbank.** Konfiguration nur über Umgebungsvariablen, beim ersten Zugriff mit Zod geprüft
   (`src/server/config.ts`):
@@ -40,11 +40,11 @@ Browser ──HTML, JSON──▶ Verzweigt (TanStack Start, Bun) ──REST─�
   | Variable | Pflicht | Bedeutung |
   | --- | --- | --- |
   | `FORGEJO_URL` | ja | Basis-URL der Forgejo-Instanz, etwa `https://codeberg.org` |
-  | `PUBLIC_URL` | nein | Öffentliche URL von Verzweigt, ab Phase 2 für den OAuth-Redirect; bisher ungenutzt |
-  | `SESSION_SECRET` | ab Phase 2 | Schlüssel für das verschlüsselte Sitzungs-Cookie |
+  | `PUBLIC_URL` | für die Anmeldung | Öffentliche URL von Verzweigt: Redirect-URI, `Secure` am Cookie, Prüfung von `Origin` |
+  | `SESSION_SECRET` | für die Anmeldung | Mindestens 32 Zeichen; Schlüssel für das verschlüsselte Sitzungs-Cookie |
   | `FORGEJO_RENDER_TOKEN` | nein | Token nur mit `read:misc` für `POST /markdown`; ohne rendert Verzweigt selbst (marked). Nie im Browser |
   | `THEME` | nein | `neutral` (Standard) oder `speicherstadt` |
-  | `FORGEJO_OAUTH_CLIENT_ID`, `FORGEJO_OAUTH_CLIENT_SECRET` | ab Phase 2 | OAuth2-Anwendung in Forgejo |
+  | `FORGEJO_OAUTH_CLIENT_ID`, `FORGEJO_OAUTH_CLIENT_SECRET` | für die Anmeldung | OAuth2-Anwendung in Forgejo; fehlt eine der vier Variablen, bleibt Verzweigt anonym (`loginConfig`) |
 
 ### API-Client
 
@@ -56,7 +56,7 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 
 ### Rendering
 
-- **Markdown** (READMEs, Release-Notizen, später Issues) rendert Forgejo selbst über `POST /markdown` mit
+- **Markdown** (READMEs, Release-Notizen, Issues und Kommentare) rendert Forgejo selbst über `POST /markdown` mit
   Repo-Kontext (`mode: gfm`, `context: owner/repo`), damit es aussieht wie in Forgejo, mit denselben Links,
   Erwähnungen und Emojis. Verzweigt säubert das HTML mit `sanitize-html` und einer festen Liste von Tags und
   Attributen, bevor es ausgeliefert wird, und schreibt relative Links und Bilder auf die Rohdateien um, auch in rohem
@@ -69,11 +69,27 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
   (Bundle-Größe, `CLAUDE.md`, Abweichungen). Große Diffs werden je Datei eingeklappt und erst beim Aufklappen gezeichnet, die
   Dateiliste ist virtualisiert ab 20 Dateien.
 
-### Login (ab Phase 2)
+### Login
 
-OAuth2 mit Forgejo als Provider. Die Sitzung liegt in einem verschlüsselten Cookie (`httpOnly`, `Secure`,
-`SameSite=Lax`) mit dem Forgejo-Token; der Server entschlüsselt es je Anfrage und ruft die API im Namen der Person.
-Anonyme Besucher nutzen die öffentliche API.
+OAuth2 mit Forgejo als Provider (`src/server/auth/`), mit PKCE (S256):
+
+1. `GET /auth/login?redirect=…` legt `state` und `code_verifier` in ein kurzlebiges, verschlüsseltes Cookie
+   (`verzweigt_oauth`, 10 Minuten) und leitet zu `/login/oauth/authorize` von Forgejo.
+2. `GET /auth/callback` prüft `state`, tauscht den Code gegen Tokens, holt `/user` und setzt das Sitzungs-Cookie
+   `verzweigt_session`; die Rückleitung erlaubt nur Pfade von Verzweigt (`safeRedirect`).
+3. `POST /auth/logout` löscht es.
+
+Das Cookie enthält Access- und Refresh-Token und die Person, verschlüsselt mit AES-256-GCM (Schlüssel per HKDF aus
+`SESSION_SECRET`, je Zweck ein eigener; `seal.ts`), `httpOnly`, `SameSite=Lax`, `Secure` bei HTTPS. `currentSession()`
+entschlüsselt es einmal je Anfrage; der Client hängt das Token an jeden Aufruf (`authHeaders` in
+`src/server/forgejo/client.ts`). Das Access-Token gilt bei Forgejo eine Stunde; eine Minute vor Ablauf erneuert
+`loadSession` es mit dem Refresh-Token. Forgejo macht ein Refresh-Token nach Gebrauch ungültig
+(`InvalidateRefreshTokens`), deshalb teilen sich gleichzeitige Anfragen derselben Sitzung eine Erneuerung
+(`refreshOnce`). Ohne Sitzung ruft Verzweigt die API anonym wie in Phase 1.
+
+Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts` nur von den eigenen Seiten an
+(`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit
+`Cache-Control: private` und `Vary: Cookie` hinaus; Markdown rendert Forgejo dann mit dem Token der Person.
 
 ### Theming
 
@@ -121,6 +137,7 @@ src/
   lib/              reine Funktionen: Routen-Parser, Formatierer, Links
   queries/          queryOptions für Loader und Komponenten (TanStack Query)
   server/           Server-Funktionen, Konfiguration, Forgejo-Client, Markdown, Highlighting
+  server/auth/      Anmeldung: OAuth2, Sitzungs-Cookie, Verschlüsselung
   styles/themes/    Themes als CSS-Variablen
 messages/           Texte de und en (Paraglide)
 scripts/            api:generate und Hilfsskripte
@@ -133,7 +150,8 @@ deploy/             compose.yml und Podman-Quadlet
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
 - **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
-  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror), keine Mocks; Ablauf in
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen), keine Mocks;
+  angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in
   `docs/screenshots/`; in der CI über **Actions → Update screenshots**.
