@@ -10,15 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as HealthzRouteImport } from './routes/healthz'
+import { Route as IssuesRouteImport } from './routes/issues'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OwnerIndexRouteImport } from './routes/$owner/index'
 import { Route as OwnerRepoRouteRouteImport } from './routes/$owner/$repo/route'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as OwnerRepoIndexRouteImport } from './routes/$owner/$repo/index'
+import { Route as OwnerRepoMilestonesRouteImport } from './routes/$owner/$repo/milestones'
 import { Route as OwnerRepoReleasesRouteImport } from './routes/$owner/$repo/releases'
 import { Route as OwnerRepoBlobSplatRouteImport } from './routes/$owner/$repo/blob.$'
 import { Route as OwnerRepoCommitShaRouteImport } from './routes/$owner/$repo/commit.$sha'
 import { Route as OwnerRepoCommitsSplatRouteImport } from './routes/$owner/$repo/commits.$'
+import { Route as OwnerRepoIssuesIndexRouteImport } from './routes/$owner/$repo/issues/index'
+import { Route as OwnerRepoIssuesNumberRouteImport } from './routes/$owner/$repo/issues/$number'
+import { Route as OwnerRepoIssuesNewRouteImport } from './routes/$owner/$repo/issues/new'
 import { Route as OwnerRepoRawSplatRouteImport } from './routes/$owner/$repo/raw.$'
 import { Route as OwnerRepoTreeSplatRouteImport } from './routes/$owner/$repo/tree.$'
 
@@ -27,9 +37,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HealthzRoute = HealthzRouteImport.update({
   id: '/healthz',
   path: '/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IssuesRoute = IssuesRouteImport.update({
+  id: '/issues',
+  path: '/issues',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerIndexRoute = OwnerIndexRouteImport.update({
@@ -47,9 +72,29 @@ const ApiAvatarRoute = ApiAvatarRouteImport.update({
   path: '/api/avatar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLogoutRoute = AuthLogoutRouteImport.update({
+  id: '/auth/logout',
+  path: '/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OwnerRepoIndexRoute = OwnerRepoIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
+const OwnerRepoMilestonesRoute = OwnerRepoMilestonesRouteImport.update({
+  id: '/milestones',
+  path: '/milestones',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
 const OwnerRepoReleasesRoute = OwnerRepoReleasesRouteImport.update({
@@ -72,6 +117,21 @@ const OwnerRepoCommitsSplatRoute = OwnerRepoCommitsSplatRouteImport.update({
   path: '/commits/$',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
+const OwnerRepoIssuesIndexRoute = OwnerRepoIssuesIndexRouteImport.update({
+  id: '/issues/',
+  path: '/issues/',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
+const OwnerRepoIssuesNumberRoute = OwnerRepoIssuesNumberRouteImport.update({
+  id: '/issues/$number',
+  path: '/issues/$number',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
+const OwnerRepoIssuesNewRoute = OwnerRepoIssuesNewRouteImport.update({
+  id: '/issues/new',
+  path: '/issues/new',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
 const OwnerRepoRawSplatRoute = OwnerRepoRawSplatRouteImport.update({
   id: '/raw/$',
   path: '/raw/$',
@@ -85,95 +145,161 @@ const OwnerRepoTreeSplatRoute = OwnerRepoTreeSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/explore': typeof ExploreRoute
   '/healthz': typeof HealthzRoute
+  '/issues': typeof IssuesRoute
+  '/notifications': typeof NotificationsRoute
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/logout': typeof AuthLogoutRoute
   '/$owner/': typeof OwnerIndexRoute
+  '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
   '/$owner/$repo/blob/$': typeof OwnerRepoBlobSplatRoute
   '/$owner/$repo/commit/$sha': typeof OwnerRepoCommitShaRoute
   '/$owner/$repo/commits/$': typeof OwnerRepoCommitsSplatRoute
+  '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
+  '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
+  '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/explore': typeof ExploreRoute
   '/healthz': typeof HealthzRoute
+  '/issues': typeof IssuesRoute
+  '/notifications': typeof NotificationsRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/logout': typeof AuthLogoutRoute
   '/$owner': typeof OwnerIndexRoute
+  '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/$owner/$repo': typeof OwnerRepoIndexRoute
   '/$owner/$repo/blob/$': typeof OwnerRepoBlobSplatRoute
   '/$owner/$repo/commit/$sha': typeof OwnerRepoCommitShaRoute
   '/$owner/$repo/commits/$': typeof OwnerRepoCommitsSplatRoute
+  '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
+  '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
+  '/$owner/$repo/issues': typeof OwnerRepoIssuesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/explore': typeof ExploreRoute
   '/healthz': typeof HealthzRoute
+  '/issues': typeof IssuesRoute
+  '/notifications': typeof NotificationsRoute
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/logout': typeof AuthLogoutRoute
   '/$owner/': typeof OwnerIndexRoute
+  '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
   '/$owner/$repo/blob/$': typeof OwnerRepoBlobSplatRoute
   '/$owner/$repo/commit/$sha': typeof OwnerRepoCommitShaRoute
   '/$owner/$repo/commits/$': typeof OwnerRepoCommitsSplatRoute
+  '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
+  '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
+  '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/explore'
     | '/healthz'
+    | '/issues'
+    | '/notifications'
     | '/$owner/$repo'
     | '/api/avatar'
+    | '/auth/callback'
+    | '/auth/login'
+    | '/auth/logout'
     | '/$owner/'
+    | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/$owner/$repo/'
     | '/$owner/$repo/blob/$'
     | '/$owner/$repo/commit/$sha'
     | '/$owner/$repo/commits/$'
+    | '/$owner/$repo/issues/$number'
+    | '/$owner/$repo/issues/new'
     | '/$owner/$repo/raw/$'
     | '/$owner/$repo/tree/$'
+    | '/$owner/$repo/issues/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/explore'
     | '/healthz'
+    | '/issues'
+    | '/notifications'
     | '/api/avatar'
+    | '/auth/callback'
+    | '/auth/login'
+    | '/auth/logout'
     | '/$owner'
+    | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/$owner/$repo'
     | '/$owner/$repo/blob/$'
     | '/$owner/$repo/commit/$sha'
     | '/$owner/$repo/commits/$'
+    | '/$owner/$repo/issues/$number'
+    | '/$owner/$repo/issues/new'
     | '/$owner/$repo/raw/$'
     | '/$owner/$repo/tree/$'
+    | '/$owner/$repo/issues'
   id:
     | '__root__'
     | '/'
+    | '/explore'
     | '/healthz'
+    | '/issues'
+    | '/notifications'
     | '/$owner/$repo'
     | '/api/avatar'
+    | '/auth/callback'
+    | '/auth/login'
+    | '/auth/logout'
     | '/$owner/'
+    | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/$owner/$repo/'
     | '/$owner/$repo/blob/$'
     | '/$owner/$repo/commit/$sha'
     | '/$owner/$repo/commits/$'
+    | '/$owner/$repo/issues/$number'
+    | '/$owner/$repo/issues/new'
     | '/$owner/$repo/raw/$'
     | '/$owner/$repo/tree/$'
+    | '/$owner/$repo/issues/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ExploreRoute: typeof ExploreRoute
   HealthzRoute: typeof HealthzRoute
+  IssuesRoute: typeof IssuesRoute
+  NotificationsRoute: typeof NotificationsRoute
   OwnerRepoRouteRoute: typeof OwnerRepoRouteRouteWithChildren
   ApiAvatarRoute: typeof ApiAvatarRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthLogoutRoute: typeof AuthLogoutRoute
   OwnerIndexRoute: typeof OwnerIndexRoute
 }
 
@@ -186,11 +312,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/healthz': {
       id: '/healthz'
       path: '/healthz'
       fullPath: '/healthz'
       preLoaderRoute: typeof HealthzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/issues': {
+      id: '/issues'
+      path: '/issues'
+      fullPath: '/issues'
+      preLoaderRoute: typeof IssuesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$owner/': {
@@ -214,11 +361,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAvatarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/logout': {
+      id: '/auth/logout'
+      path: '/auth/logout'
+      fullPath: '/auth/logout'
+      preLoaderRoute: typeof AuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$owner/$repo/': {
       id: '/$owner/$repo/'
       path: '/'
       fullPath: '/$owner/$repo/'
       preLoaderRoute: typeof OwnerRepoIndexRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
+    '/$owner/$repo/milestones': {
+      id: '/$owner/$repo/milestones'
+      path: '/milestones'
+      fullPath: '/$owner/$repo/milestones'
+      preLoaderRoute: typeof OwnerRepoMilestonesRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
     '/$owner/$repo/releases': {
@@ -249,6 +424,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRepoCommitsSplatRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
+    '/$owner/$repo/issues/': {
+      id: '/$owner/$repo/issues/'
+      path: '/issues'
+      fullPath: '/$owner/$repo/issues/'
+      preLoaderRoute: typeof OwnerRepoIssuesIndexRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
+    '/$owner/$repo/issues/$number': {
+      id: '/$owner/$repo/issues/$number'
+      path: '/issues/$number'
+      fullPath: '/$owner/$repo/issues/$number'
+      preLoaderRoute: typeof OwnerRepoIssuesNumberRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
+    '/$owner/$repo/issues/new': {
+      id: '/$owner/$repo/issues/new'
+      path: '/issues/new'
+      fullPath: '/$owner/$repo/issues/new'
+      preLoaderRoute: typeof OwnerRepoIssuesNewRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
     '/$owner/$repo/raw/$': {
       id: '/$owner/$repo/raw/$'
       path: '/raw/$'
@@ -267,23 +463,31 @@ declare module '@tanstack/react-router' {
 }
 
 interface OwnerRepoRouteRouteChildren {
+  OwnerRepoMilestonesRoute: typeof OwnerRepoMilestonesRoute
   OwnerRepoReleasesRoute: typeof OwnerRepoReleasesRoute
   OwnerRepoIndexRoute: typeof OwnerRepoIndexRoute
   OwnerRepoBlobSplatRoute: typeof OwnerRepoBlobSplatRoute
   OwnerRepoCommitShaRoute: typeof OwnerRepoCommitShaRoute
   OwnerRepoCommitsSplatRoute: typeof OwnerRepoCommitsSplatRoute
+  OwnerRepoIssuesNumberRoute: typeof OwnerRepoIssuesNumberRoute
+  OwnerRepoIssuesNewRoute: typeof OwnerRepoIssuesNewRoute
   OwnerRepoRawSplatRoute: typeof OwnerRepoRawSplatRoute
   OwnerRepoTreeSplatRoute: typeof OwnerRepoTreeSplatRoute
+  OwnerRepoIssuesIndexRoute: typeof OwnerRepoIssuesIndexRoute
 }
 
 const OwnerRepoRouteRouteChildren: OwnerRepoRouteRouteChildren = {
+  OwnerRepoMilestonesRoute: OwnerRepoMilestonesRoute,
   OwnerRepoReleasesRoute: OwnerRepoReleasesRoute,
   OwnerRepoIndexRoute: OwnerRepoIndexRoute,
   OwnerRepoBlobSplatRoute: OwnerRepoBlobSplatRoute,
   OwnerRepoCommitShaRoute: OwnerRepoCommitShaRoute,
   OwnerRepoCommitsSplatRoute: OwnerRepoCommitsSplatRoute,
+  OwnerRepoIssuesNumberRoute: OwnerRepoIssuesNumberRoute,
+  OwnerRepoIssuesNewRoute: OwnerRepoIssuesNewRoute,
   OwnerRepoRawSplatRoute: OwnerRepoRawSplatRoute,
   OwnerRepoTreeSplatRoute: OwnerRepoTreeSplatRoute,
+  OwnerRepoIssuesIndexRoute: OwnerRepoIssuesIndexRoute,
 }
 
 const OwnerRepoRouteRouteWithChildren = OwnerRepoRouteRoute._addFileChildren(
@@ -292,9 +496,15 @@ const OwnerRepoRouteRouteWithChildren = OwnerRepoRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ExploreRoute: ExploreRoute,
   HealthzRoute: HealthzRoute,
+  IssuesRoute: IssuesRoute,
+  NotificationsRoute: NotificationsRoute,
   OwnerRepoRouteRoute: OwnerRepoRouteRouteWithChildren,
   ApiAvatarRoute: ApiAvatarRoute,
+  AuthCallbackRoute: AuthCallbackRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthLogoutRoute: AuthLogoutRoute,
   OwnerIndexRoute: OwnerIndexRoute,
 }
 export const routeTree = rootRouteImport

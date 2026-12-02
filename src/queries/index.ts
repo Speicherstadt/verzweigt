@@ -1,9 +1,13 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getAppInfo } from "~/server/fns/app.ts";
+import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
+import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getBlob, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
+import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
+import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
 import { listRefs } from "~/server/fns/refs.ts";
 import { getReleases } from "~/server/fns/releases.ts";
+import { getRepoSocial } from "~/server/fns/repo-social.ts";
 import { getOwner, getRepo, type RepoSearch, searchRepos } from "~/server/fns/repos.ts";
 
 /**
@@ -16,6 +20,9 @@ type SplatKey = RepoKey & { splat: string };
 
 export const appInfoQuery = () =>
   queryOptions({ queryKey: ["app"], queryFn: () => getAppInfo(), staleTime: Number.POSITIVE_INFINITY });
+
+export const viewerQuery = () =>
+  queryOptions({ queryKey: ["viewer"], queryFn: () => getViewer(), staleTime: Number.POSITIVE_INFINITY });
 
 export const repoSearchQuery = (search: RepoSearch) =>
   queryOptions({ queryKey: ["repos", search], queryFn: () => searchRepos({ data: search }) });
@@ -71,3 +78,46 @@ export const releasesQuery = ({ owner, repo, page }: RepoKey & { page: number })
     queryKey: ["releases", owner, repo, page],
     queryFn: () => getReleases({ data: { owner, repo, page } }),
   });
+
+export const dashboardQuery = ({ page }: { page: number }) =>
+  queryOptions({ queryKey: ["dashboard", page], queryFn: () => getDashboard({ data: { page } }) });
+
+type IssueFilters = { state: "open" | "closed"; q: string; labels: string[]; milestone: string; page: number };
+
+export const issuesQuery = ({ owner, repo, ...filters }: RepoKey & IssueFilters) =>
+  queryOptions({
+    queryKey: ["issues", owner, repo, filters],
+    queryFn: () => listIssues({ data: { owner, repo, ...filters } }),
+  });
+
+export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
+  queryOptions({
+    queryKey: ["issue", owner, repo, number],
+    queryFn: () => getIssuePage({ data: { owner, repo, number } }),
+  });
+
+export const milestonesQuery = ({ owner, repo, state, page }: RepoKey & { state: "open" | "closed"; page: number }) =>
+  queryOptions({
+    queryKey: ["milestones", owner, repo, state, page],
+    queryFn: () => listMilestones({ data: { owner, repo, state, page } }),
+  });
+
+type MyIssueFilters = {
+  filter: "created" | "assigned" | "mentioned";
+  state: "open" | "closed";
+  q: string;
+  page: number;
+};
+
+export const myIssuesQuery = (filters: MyIssueFilters) =>
+  queryOptions({ queryKey: ["my-issues", filters], queryFn: () => listMyIssues({ data: filters }) });
+
+export const notificationsQuery = (filters: { all: boolean; page: number }) =>
+  queryOptions({ queryKey: ["notifications", filters], queryFn: () => listNotifications({ data: filters }) });
+
+/** Zahl in der Seitenleiste; nach einer Minute neu, damit sie ohne Push-Kanal halbwegs aktuell bleibt */
+export const unreadQuery = () =>
+  queryOptions({ queryKey: ["notifications", "unread"], queryFn: () => countUnread(), refetchInterval: 60_000 });
+
+export const repoSocialQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({ queryKey: ["repo-social", owner, repo], queryFn: () => getRepoSocial({ data: { owner, repo } }) });

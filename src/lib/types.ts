@@ -44,6 +44,10 @@ export type Repo = RepoSummary & {
   openPulls: number;
   template: boolean;
   parent: string;
+  hasIssues: boolean;
+  watchers: number;
+  /** Die angemeldete Person darf schreiben (Labels, Meilensteine, fremde Issues schließen) */
+  canPush: boolean;
 };
 
 export type Page<T> = {
@@ -119,4 +123,154 @@ export type Release = {
   tarball: string;
 };
 
-export type AppInfo = { forgejoUrl: string; theme: "neutral" | "speicherstadt"; instance: string; version: string };
+export type AppInfo = {
+  forgejoUrl: string;
+  theme: "neutral" | "speicherstadt";
+  instance: string;
+  version: string;
+  /** Die Anmeldung ist eingerichtet (config.ts, loginConfig) */
+  loginEnabled: boolean;
+};
+
+/** Die angemeldete Person */
+export type Viewer = { id: number; login: string; fullName: string; avatar: string; isAdmin: boolean };
+
+/** Arten von Aktivität, die das Dashboard beschreibt; alle anderen zeigt es als „other“ */
+export const ACTIVITY_OPS = [
+  "create_repo",
+  "rename_repo",
+  "star_repo",
+  "commit_repo",
+  "push_tag",
+  "delete_tag",
+  "delete_branch",
+  "create_issue",
+  "comment_issue",
+  "close_issue",
+  "reopen_issue",
+  "create_pull_request",
+  "comment_pull",
+  "merge_pull_request",
+  "close_pull_request",
+  "reopen_pull_request",
+  "approve_pull_request",
+  "reject_pull_request",
+  "publish_release",
+] as const;
+
+export type ActivityOp = (typeof ACTIVITY_OPS)[number] | "other";
+
+export type Activity = {
+  id: number;
+  op: ActivityOp;
+  actor: { login: string; avatar: string };
+  owner: string;
+  repo: string;
+  /** Branch oder Tag ohne refs/heads/ bzw. refs/tags/ */
+  ref: string;
+  /** Nummer des Issues oder Pull Requests */
+  number: number;
+  /** Titel des Issues, Pull Requests oder Releases, gekürzter Kommentar */
+  text: string;
+  commits: { sha: string; message: string }[];
+  createdAt: string;
+};
+
+export type Person = { login: string; avatar: string };
+
+export type Label = { id: number; name: string; color: string; description: string; exclusive: boolean };
+
+export type Milestone = {
+  id: number;
+  title: string;
+  description: string;
+  state: "open" | "closed";
+  openIssues: number;
+  closedIssues: number;
+  dueOn: string;
+  closedAt: string;
+};
+
+export type IssueSummary = {
+  owner: string;
+  repo: string;
+  number: number;
+  title: string;
+  state: "open" | "closed";
+  author: Person;
+  labels: Label[];
+  milestone: { id: number; title: string } | null;
+  assignees: Person[];
+  comments: number;
+  isPull: boolean;
+  createdAt: string;
+  updatedAt: string;
+  closedAt: string;
+};
+
+export type Issue = IssueSummary & {
+  /** Rohtext zum Bearbeiten und gerendertes, gesäubertes HTML */
+  body: string;
+  bodyHtml: string;
+  locked: boolean;
+};
+
+export type TimelineKind =
+  | "comment"
+  | "close"
+  | "reopen"
+  | "label"
+  | "milestone"
+  | "assignee"
+  | "title"
+  | "commit_ref"
+  | "issue_ref";
+
+export type TimelineItem = {
+  id: number;
+  kind: TimelineKind;
+  actor: Person;
+  createdAt: string;
+  updatedAt: string;
+  body: string;
+  bodyHtml: string;
+  label: Label | null;
+  /** Label oder Zuständige(r) hinzugefügt (true) oder entfernt (false) */
+  added: boolean;
+  milestone: string;
+  oldMilestone: string;
+  assignee: Person | null;
+  oldTitle: string;
+  newTitle: string;
+  commitSha: string;
+  ref: { owner: string; repo: string; number: number; title: string; isPull: boolean } | null;
+};
+
+export type IssuePage = {
+  issue: Issue;
+  timeline: TimelineItem[];
+  /** Labels und offene Meilensteine des Repos, für die Auswahl in der Seitenleiste */
+  labels: Label[];
+  milestones: Milestone[];
+  /** Schreibrecht am Repo: Labels, Meilenstein, Schließen fremder Issues */
+  canTriage: boolean;
+  /** Angemeldet und nicht gesperrt (oder mit Schreibrecht) */
+  canComment: boolean;
+};
+
+export type NotificationType = "issue" | "pull" | "commit" | "repository";
+
+export type Notification = {
+  id: number;
+  unread: boolean;
+  pinned: boolean;
+  type: NotificationType;
+  title: string;
+  /** open, closed oder merged; leer bei Commits und Repos */
+  state: string;
+  owner: string;
+  repo: string;
+  /** Nummer des Issues oder Pull Requests, sonst null */
+  number: number | null;
+  updatedAt: string;
+};
