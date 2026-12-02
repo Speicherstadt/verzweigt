@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, redirect, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import {
   Bell,
   Check,
@@ -22,7 +22,8 @@ import { cn } from "~/lib/cn.ts";
 import { pageTitle } from "~/lib/title.ts";
 import type { Notification } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { notificationsQuery, viewerQuery } from "~/queries/index.ts";
+import { notificationsQuery } from "~/queries/index.ts";
+import { requireViewer } from "~/queries/require-viewer.ts";
 import { markAllNotificationsRead, markNotificationRead } from "~/server/fns/notifications.ts";
 
 const searchSchema = z.object({
@@ -33,11 +34,7 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/notifications")({
   validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams({ all: false, page: 1 })] },
-  beforeLoad: async ({ context, location }) => {
-    const viewer = await context.queryClient.ensureQueryData(viewerQuery());
-    if (!viewer)
-      throw redirect({ href: `/auth/login?redirect=${encodeURIComponent(location.href)}`, reloadDocument: true });
-  },
+  beforeLoad: ({ context, location }) => requireViewer(context.queryClient, location.href),
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(notificationsQuery(deps)),
   head: () => pageTitle(m.nav_notifications()),

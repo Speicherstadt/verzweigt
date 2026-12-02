@@ -252,9 +252,11 @@ export type IssuePage = {
   /** Labels und offene Meilensteine des Repos, für die Auswahl in der Seitenleiste */
   labels: Label[];
   milestones: Milestone[];
-  /** Schreibrecht am Repo: Labels, Meilenstein, Schließen fremder Issues */
+  /** Repo archiviert: nichts lässt sich ändern */
+  archived: boolean;
+  /** Schreibrecht am nicht archivierten Repo: Labels, Meilenstein, Schließen fremder Issues */
   canTriage: boolean;
-  /** Angemeldet und nicht gesperrt (oder mit Schreibrecht) */
+  /** Angemeldet, Repo nicht archiviert und Issue nicht gesperrt (oder mit Schreibrecht) */
   canComment: boolean;
 };
 

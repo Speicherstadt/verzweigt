@@ -1,7 +1,8 @@
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
 import { useDraftGuard } from "~/components/issue/use-draft-guard.ts";
+import { invalidateIssueLists } from "~/components/issue/use-issue-action.ts";
 import { MarkdownEditor } from "~/components/MarkdownEditor.tsx";
 import { mutationErrorText } from "~/components/mutation-error.ts";
 import { Button } from "~/components/ui/button.tsx";
@@ -9,15 +10,12 @@ import { Input } from "~/components/ui/input.tsx";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { viewerQuery } from "~/queries/index.ts";
+import { requireViewer } from "~/queries/require-viewer.ts";
 import { createIssue } from "~/server/fns/issue-actions.ts";
 
 export const Route = createFileRoute("/$owner/$repo/issues/new")({
   // Nur angemeldet; sonst zur Anmeldung und danach wieder hierher
-  beforeLoad: async ({ context, location }) => {
-    const viewer = await context.queryClient.ensureQueryData(viewerQuery());
-    if (!viewer)
-      throw redirect({ href: `/auth/login?redirect=${encodeURIComponent(location.href)}`, reloadDocument: true });
-  },
+  beforeLoad: ({ context, location }) => requireViewer(context.queryClient, location.href),
   head: ({ params }) => pageTitle(m.issue_new(), `${params.owner}/${params.repo}`),
   component: NewIssuePage,
 });
@@ -25,6 +23,7 @@ export const Route = createFileRoute("/$owner/$repo/issues/new")({
 function NewIssuePage() {
   const params = Route.useParams();
   const navigate = useNavigate();
+  const client = useQueryClient();
   useSuspenseQuery(viewerQuery());
   const titleId = useId();
   const [title, setTitle] = useState("");
@@ -32,8 +31,9 @@ function NewIssuePage() {
   const guard = useDraftGuard(title.trim() !== "" || body.trim() !== "");
   const create = useMutation({
     mutationFn: () => createIssue({ data: { ...params, title, body } }),
-    onSuccess: ({ number }) => {
+    onSuccess: async ({ number }) => {
       guard.release();
+      await invalidateIssueLists(client, params.owner, params.repo);
       return navigate({ to: "/$owner/$repo/issues/$number", params: { ...params, number: String(number) } });
     },
   });

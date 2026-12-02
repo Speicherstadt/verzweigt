@@ -16,23 +16,55 @@ export const ISSUE_STATES = ["open", "closed"] as const;
 export const issueListSchema = repoSchema.extend({
   state: z.enum(ISSUE_STATES).default("open"),
   q: z.string().max(200).default(""),
-  labels: z.array(z.string().max(100)).max(20).default([]),
+  // Forgejo trennt `labels` an Kommas und sucht nur nach Namen (routers/api/v1/repo/issue.go)
+  labels: z
+    .array(
+      z
+        .string()
+        .max(100)
+        .refine((label) => !label.includes(",")),
+    )
+    .max(20)
+    .default([]),
   milestone: z.string().max(200).default(""),
   page: z.number().int().min(1).max(10_000).default(1),
 });
 
 export type IssueList = Page<IssueSummary> & { counts: { open: number; closed: number } };
 
+type RepoPath = { owner: string; repo: string };
+
+/**
+ * Wert für `milestones`: Forgejo trennt ihn an Kommas, sucht zuerst nach dem Namen, dann nach der ID
+ * (routers/api/v1/repo/issue.go) und übergeht unbekannte. Ein Titel mit Komma geht deshalb als ID; einen
+ * unbekannten meldet null, damit die Liste leer bleibt statt ungefiltert.
+ */
+async function milestoneFilter(path: RepoPath, title: string): Promise<string | null | undefined> {
+  if (!title) return undefined;
+  // Die Spezifikation nennt `id` eine Zahl; Forgejo nimmt auch den Namen (getMilestoneByIDOrName in milestone.go)
+  const id = title as unknown as number;
+  const result = await call(() =>
+    forgejo().GET("/repos/{owner}/{repo}/milestones/{id}", { params: { path: { ...path, id } } }),
+  );
+  if (!result.ok) return result.error === "not_found" ? null : unwrap(result);
+  // Ein rein numerischer Titel kann die ID eines anderen Meilensteins treffen (getMilestoneByIDOrName)
+  if (result.data.title !== title) return title;
+  return title.includes(",") ? String(result.data.id) : title;
+}
+
 /** Issues eines Repos ohne Pull Requests, mit der Zahl offener und geschlossener für die Umschalter */
 export const listIssues = createServerFn({ method: "GET" })
   .validator(issueListSchema)
   .handler(async ({ data }): Promise<IssueList> => {
     const path = { owner: data.owner, repo: data.repo };
+    const milestones = await milestoneFilter(path, data.milestone);
+    if (milestones === null)
+      return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
     const filters = {
       type: "issues" as const,
       q: data.q || undefined,
       labels: data.labels.join(",") || undefined,
-      milestones: data.milestone || undefined,
+      milestones,
     };
     const count = (state: "open" | "closed") =>
       call(() =>
@@ -87,7 +119,10 @@ export const getIssuePage = createServerFn({ method: "GET" })
       currentSession(),
     ]);
     const apiIssue = unwrap(issueResult);
-    const canTriage = unwrap(repoResult).permissions?.push ?? false;
+    const apiRepo = unwrap(repoResult);
+    // Archivierte Repos sind schreibgeschützt (mustNotBeArchived in routers/api/v1/api.go), auch mit push-Recht
+    const archived = apiRepo.archived ?? false;
+    const canTriage = (apiRepo.permissions?.push ?? false) && !archived;
     const [labels, milestones, body, timeline] = await Promise.all([
       canTriage
         ? call(() => forgejo().GET("/repos/{owner}/{repo}/labels", { params: { path, query: { limit: 100 } } }))
@@ -108,8 +143,9 @@ export const getIssuePage = createServerFn({ method: "GET" })
       timeline,
       labels: labels?.ok ? labels.data.map(toLabel) : [],
       milestones: milestones?.ok ? milestones.data.map(toMilestone) : [],
+      archived,
       canTriage,
-      canComment: session !== null && (!issue.locked || canTriage),
+      canComment: session !== null && !archived && (!issue.locked || canTriage),
     };
   });
 

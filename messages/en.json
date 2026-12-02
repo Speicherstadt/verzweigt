@@ -273,5 +273,6 @@
       }
     }
   ],
-  "draft_discard": "Discard your unsaved text?"
+  "draft_discard": "Discard your unsaved text?",
+  "issue_archived": "This repository is archived. Its issues are read-only."
 }

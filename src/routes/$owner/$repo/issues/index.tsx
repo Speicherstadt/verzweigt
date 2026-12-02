@@ -12,7 +12,12 @@ import { issuesQuery, repoQuery, viewerQuery } from "~/queries/index.ts";
 const searchSchema = z.object({
   state: z.enum(["open", "closed"]).default("open").catch("open"),
   q: z.string().default("").catch(""),
-  label: z.string().default("").catch(""),
+  // Ein Label mit Komma lässt sich bei Forgejo nicht filtern (labels wird an Kommas getrennt)
+  label: z
+    .string()
+    .refine((label) => !label.includes(","))
+    .default("")
+    .catch(""),
   milestone: z.string().default("").catch(""),
   page: z.number().int().min(1).default(1).catch(1),
 });

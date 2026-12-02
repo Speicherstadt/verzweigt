@@ -26,17 +26,22 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
           <Link to="/$owner/$repo/issues/$number" params={params} className="font-medium hover:underline">
             {issue.title}
           </Link>
-          {issue.labels.map((label) => (
-            <Link
-              key={label.id}
-              to="/$owner/$repo/issues"
-              params={{ owner: issue.owner, repo: issue.repo }}
-              search={{ state: "open", q: "", label: label.name, milestone: "", page: 1 }}
-              className="rounded-full"
-            >
-              <LabelBadge label={label} className="hover:opacity-80" />
-            </Link>
-          ))}
+          {issue.labels.map((label) =>
+            // Forgejo filtert nicht nach einem Label mit Komma (labels wird an Kommas getrennt)
+            label.name.includes(",") ? (
+              <LabelBadge key={label.id} label={label} />
+            ) : (
+              <Link
+                key={label.id}
+                to="/$owner/$repo/issues"
+                params={{ owner: issue.owner, repo: issue.repo }}
+                search={{ state: "open", q: "", label: label.name, milestone: "", page: 1 }}
+                className="rounded-full"
+              >
+                <LabelBadge label={label} className="hover:opacity-80" />
+              </Link>
+            ),
+          )}
         </div>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span>

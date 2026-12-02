@@ -273,5 +273,6 @@
       }
     }
   ],
-  "draft_discard": "Ungespeicherten Text verwerfen?"
+  "draft_discard": "Ungespeicherten Text verwerfen?",
+  "issue_archived": "Dieses Repository ist archiviert. Seine Issues lassen sich nur lesen."
 }

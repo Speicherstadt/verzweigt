@@ -10,20 +10,23 @@ export function IssueTimeline({
   repo,
   page,
   viewer,
+  canEditIssue,
 }: {
   owner: string;
   repo: string;
   page: IssuePage;
   viewer: Viewer | null;
+  /** Titel und Text des Issues: im gesperrten Issue nur mit Schreibrecht (req_edit_issue.go) */
+  canEditIssue: boolean;
 }) {
-  const { issue, timeline, canTriage } = page;
+  const { issue, timeline, canTriage, archived } = page;
   const key = { owner, repo, number: issue.number };
   const saveBody = useIssueAction(key, (body: string) => editIssue({ data: { ...key, body } }));
   const saveComment = useIssueAction(key, ({ id, body }: { id: number; body: string }) =>
     editComment({ data: { owner, repo, id, body } }),
   );
-  // Wie Forgejo: bearbeiten darf, wer geschrieben hat oder Schreibrecht am Repo hat
-  const mayEdit = (login: string) => viewer !== null && (viewer.login === login || canTriage);
+  // Wie Forgejo: Kommentare bearbeitet, wer sie geschrieben hat oder Schreibrecht hat, auch im gesperrten Issue
+  const mayEdit = (login: string) => viewer !== null && !archived && (viewer.login === login || canTriage);
   return (
     <div className="flex flex-col gap-3">
       <CommentCard
@@ -34,7 +37,7 @@ export function IssueTimeline({
         edited={false}
         body={issue.body}
         bodyHtml={issue.bodyHtml}
-        canEdit={mayEdit(issue.author.login)}
+        canEdit={canEditIssue}
         onSave={(body) => saveBody.mutateAsync(body)}
       />
       {timeline.map((item) =>

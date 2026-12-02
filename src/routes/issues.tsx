@@ -1,12 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, redirect, stripSearchParams, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
 import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
-import { myIssuesQuery, viewerQuery } from "~/queries/index.ts";
+import { myIssuesQuery } from "~/queries/index.ts";
+import { requireViewer } from "~/queries/require-viewer.ts";
 import { MY_ISSUE_FILTERS } from "~/server/fns/issues.ts";
 
 const searchSchema = z.object({
@@ -28,11 +29,7 @@ const FILTER_LABELS = {
 export const Route = createFileRoute("/issues")({
   validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams(DEFAULTS)] },
-  beforeLoad: async ({ context, location }) => {
-    const viewer = await context.queryClient.ensureQueryData(viewerQuery());
-    if (!viewer)
-      throw redirect({ href: `/auth/login?redirect=${encodeURIComponent(location.href)}`, reloadDocument: true });
-  },
+  beforeLoad: ({ context, location }) => requireViewer(context.queryClient, location.href),
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(myIssuesQuery(deps)),
   head: () => pageTitle(m.nav_issues()),
