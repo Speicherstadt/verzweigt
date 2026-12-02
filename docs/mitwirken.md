@@ -16,16 +16,20 @@ Vor jedem Push dieselben Prüfungen wie in der CI; die Befehle stehen im Skill [
 - Ein Pull Request, ein Thema; er trägt nur seine eigenen Commits.
 - **Aufräumen gehört dazu (Pfadfinder-Regel):** Was beim Arbeiten in den berührten Dateien auffällt, etwa ein wackeliger Test, eine zu lange Funktion oder toter Code, wird im selben Pull Request mit verbessert und in der Beschreibung unter „Aufgeräumt“ genannt. Das Verhalten ändert sich dabei nicht, die Tests zeigen es; ein wackeliger Test wird an der Ursache behoben, nicht abgeschwächt. Nicht über die berührten Dateien hinaus.
 - **Tests für das, was sich ändert.** Ein Bugfix beginnt mit einem Test, der fehlschlägt (bei unklarer Ursache Skill `fehler-eingrenzen`). Der erwartete Wert kommt aus einer Quelle, die unabhängig vom Code ist, etwa einem Beispiel aus der Norm oder einem von Hand gerechneten Fall; ein Test, der ihn genauso berechnet wie der Code, kann nie fehlschlagen.
-- **Die Doku in `docs/`**, die das Verhalten beschreibt, im selben Pull Request, kurz und für Menschen; Schritte für Agenten gehören in einen Skill, Interna eines Skripts in seine Kommentare. Das README nur, wenn ein Bereich dazukommt oder wegfällt.
-- **Änderungen am Aussehen** mit Screenshots vorher und nachher in der Beschreibung; die Bilder für „vorher“ entstehen vor der ersten Änderung.
-- **Texte der Oberfläche** in Englisch und Deutsch (`messages/en.json`, `messages/de.json`) im selben Pull Request; eine neue Seite kommt in `e2e/pages.ts` und läuft damit hell und dunkel durch axe.
+- **Die Doku in `docs/`**, die das Verhalten beschreibt, im selben Pull Request, kurz und für Menschen; Schritte für Agenten gehören in einen Skill, Interna eines Skripts in seine Kommentare. Das README, wenn eine sichtbare Funktion dazukommt, sich ändert oder wegfällt.
+- **Änderungen am Aussehen** mit Screenshots vorher und nachher in der Beschreibung; die Bilder für „vorher“ entstehen vor der ersten Änderung. Danach **Actions → Update screenshots → Run workflow** und die neuen Bilder in `docs/screenshots/` ansehen.
+- **Texte der Oberfläche** in Englisch und Deutsch (`messages/en.json`, `messages/de.json`) im selben Pull Request; eine neue Seite kommt in die axe-Prüfung (Skill `checks`).
 - **Keine Mocks der Forgejo-API:** Seiten werden gegen ein echtes Forgejo im Container getestet (`e2e/`), Testdaten entstehen über die API (`e2e/seed.ts`).
 
-## Etwas übernehmen { #etwas-uebernehmen }
+<a id="etwas-uebernehmen"></a>
 
-Ein Board gibt es noch nicht. Wer mitbauen will, sucht sich ein offenes [Issue](https://github.com/Speicherstadt/verzweigt/issues) aus, am liebsten mit dem Label `einstieg`, und schreibt im Issue, dass er oder sie es übernimmt, gern mit einem kurzen Plan. Ein Vorschlag ohne Issue bekommt zuerst ein Issue. Gebaut wird wie im Folgenden beschrieben, mit `Umgesetzt #…` in der Beschreibung und vor „Ready for review“ mit der [Selbstprüfung](#beitraege-annehmen).
+## Etwas übernehmen
 
-## Branches, Titel und Commits { #branches }
+Ein Board gibt es noch nicht. Wer mitbauen will, sucht sich ein offenes [Issue](https://github.com/Speicherstadt/verzweigt/issues) aus, und schreibt im Issue, dass er oder sie es übernimmt, gern mit einem kurzen Plan. Ein Vorschlag ohne Issue bekommt zuerst ein Issue. Gebaut wird wie im Folgenden beschrieben, mit `Umgesetzt #…` in der Beschreibung und vor „Ready for review“ mit der [Selbstprüfung](#beitraege-annehmen).
+
+<a id="branches"></a>
+
+## Branches, Titel und Commits
 
 - **Branch:** Wer Schreibrecht hat, legt den Branch im Repository an, alle anderen in ihrem Fork. Direkt auf `main` wird nicht gepusht, außer zur Reparatur eines roten `main` ([Wer mergt was](#wer-mergt-was)). Vor jedem Push prüfen, ob der Pull Request des Branches noch offen ist; ist er gemergt, neu von `origin/main`.
 - **Entwurf:** Ein Pull Request bleibt Entwurf, solange noch an ihm gearbeitet wird. Commits sammeln und gemeinsam pushen; die Runner teilt sich die ganze Organisation.
@@ -35,17 +39,23 @@ Ein Board gibt es noch nicht. Wer mitbauen will, sucht sich ein offenes [Issue](
 - **Issues in der Beschreibung:** `Umgesetzt #…`, wenn der Pull Request das Issue fertig macht, sonst `Refs #…`. Mehrere als Liste: `Umgesetzt #12, #13`. Nie `Closes` oder `Fixes`: GitHub schlösse das Issue schon beim Merge, die Nutzer haben es aber erst mit dem Release.
 - **Commits im Pull Request:** gern im Stil von [Conventional Commits](https://www.conventionalcommits.org/de/) auf Deutsch (Empfehlung, keine Prüfung).
 
-### Vom Issue zum Release { #vom-issue-zum-release }
+<a id="vom-issue-zum-release"></a>
+
+### Vom Issue zum Release
 
 Eine fertige Version (kein Release Candidate) schließt die Issues mit `Umgesetzt #…` mit Link auf das Release (Job `issues-schliessen` in `.github/workflows/release.yml`).
 
-## Mit KI-Werkzeugen { #ki-werkzeuge }
+<a id="ki-werkzeuge"></a>
+
+## Mit KI-Werkzeugen
 
 Mit KI-Agenten zu arbeiten ist ausdrücklich in Ordnung, mit jedem Werkzeug. Der Transparenz halber wird es gekennzeichnet: im Commit mit `Co-Authored-By: <Werkzeug oder Modell> <Adresse>`, in der Beschreibung mit einer Zeile wie „🤖 Generated with <Werkzeug>“. Verantwortlich für den Inhalt bleibt, wer den Pull Request einreicht.
 
 Die Regeln für Agenten stehen in [`AGENTS.md`](../AGENTS.md), die Schritte für wiederkehrende Aufgaben in den Skills unter `.agents/skills/`. Die meisten davon kommen aus der [Werkbank](https://github.com/Speicherstadt/werkbank) und sind in allen Projekten gleich; Änderungen daran gehören dorthin.
 
-## Automatische Prüfungen der Regeln { #automatische-pruefungen }
+<a id="automatische-pruefungen"></a>
+
+## Automatische Prüfungen der Regeln
 
 Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch Entwürfe, und schreibt das Ergebnis als einen Kommentar, der sich mit jedem Push ändert. Eingestellt wird er in `.github/werkbank.json`.
 
@@ -63,17 +73,23 @@ Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch En
 
 Vor dem Push meldet `bun <werkbank>/werkzeug/pr-regeln/pruefen.ts --titel "…" --beschreibung <datei>` dasselbe in unter einer Sekunde (Skill `beitrag`).
 
-### Wenn eine Prüfung anschlägt { #wenn-eine-pruefung-anschlaegt }
+<a id="wenn-eine-pruefung-anschlaegt"></a>
+
+### Wenn eine Prüfung anschlägt
 
 Titel, Issue-Verweise und Abhängigkeiten sagen in der Meldung selbst, was zu tun ist. Eine neue oder über die Grenze gewachsene Funktion wird vor dem Merge geteilt; ein Grund in der Beschreibung reicht dort nicht. Bei den übrigen Hinweisen (Code ohne Doku, Fix ohne Test, große Datei, lange Seite): beheben, oder der Grund steht in der Beschreibung.
 
-## Issues schreiben { #issues-schreiben }
+<a id="issues-schreiben"></a>
 
-Ein Issue behandelt ein Thema und passt auf ein bis zwei Bildschirme. Fragen gehören in die Discussions, bestätigte Fehler und konkrete Wünsche in Issues; sie kommen ins Board. Größere Vorhaben und Issues von Agenten gliedern sich in **Anlass**, **Stand** (auf dem aktuellen `main` geprüft, mit Links), **Vorschlag** (mit Grenzen), **Akzeptanzkriterien** (drei bis sechs prüfbare Punkte als `- [ ]`) und **Bezug** (verwandte Issues, Quellen). Agenten legen Issues nur auf Anweisung an; die Schritte stehen im Skill `issue-schreiben`.
+## Issues schreiben
 
-Labels: der Typ (`fehler`, `wunsch`, `frage`, `technik`, `doku`) und `einstieg` für Kleines und Abgegrenztes. Themen: `dateien`, `commits`, `diff`, `releases`, `design`, `betrieb`.
+Ein Issue behandelt ein Thema und passt auf ein bis zwei Bildschirme. Fragen, bestätigte Fehler und konkrete Wünsche gehören in Issues, solange es keine Discussions gibt. Größere Vorhaben und Issues von Agenten gliedern sich in **Anlass**, **Stand** (auf dem aktuellen `main` geprüft, mit Links), **Vorschlag** (mit Grenzen), **Akzeptanzkriterien** (drei bis sechs prüfbare Punkte als `- [ ]`) und **Bezug** (verwandte Issues, Quellen). Agenten legen Issues nur auf Anweisung an; die Schritte stehen im Skill `issue-schreiben`.
 
-## Beiträge annehmen { #beitraege-annehmen }
+Labels (werden mit dem Board angelegt): der Typ (`fehler`, `wunsch`, `frage`, `technik`, `doku`) und `einstieg` für Kleines und Abgegrenztes. Themen: `dateien`, `commits`, `diff`, `releases`, `design`, `betrieb`.
+
+<a id="beitraege-annehmen"></a>
+
+## Beiträge annehmen
 
 Bevor ein Pull Request ins [Review](#review) geht, egal von wem, beantwortet jemand, der ihn nicht geschrieben hat, vier Fragen, jede mit Beleg (Stelle im Diff, Satz aus der Quelle, Regel):
 
@@ -84,7 +100,9 @@ Bevor ein Pull Request ins [Review](#review) geht, egal von wem, beantwortet jem
 
 **Selbstprüfung:** Beitragende beantworten die vier Fragen vor „Ready for review“ selbst (Skill `beitrag-pruefen`), in einem frischen Agenten oder durch jemand anderen, und posten das Ergebnis als Kommentar. Danach bringen sie auch das unabhängige Review mit. Bei Beitragenden ohne Schreibrecht prüfen wir erst, wenn beides vorliegt. Alle offenen Pull Requests nacheinander arbeitet der Skill `prs-abarbeiten` ab.
 
-## Review { #review }
+<a id="review"></a>
+
+## Review
 
 Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review** (Skill `tdd-review`), jeder mit Markdown eine **Doku-Prüfung** (Skill `doku-pruefen`); bei beidem laufen beide nebeneinander.
 
@@ -93,15 +111,21 @@ Jeder Pull Request mit Code bekommt vor dem Merge ein unabhängiges **TDD-Review
 3. **Red → Green:** Test und Fix als eigene Commits auf den Branch des Pull Requests. Keine Tests abschwächen, keine Commits von Beitragenden umschreiben.
 4. **Grün:** Lokal gezielt, die volle Suite in der CI. Einen Job neu starten nur bei einem erkannten Fehler der Infrastruktur, höchstens einmal.
 
-### Runden { #runden }
+<a id="runden"></a>
+
+### Runden
 
 Eine; eine zweite nur, wenn die erste Fixes am Code gebracht hat. Höchstens vier, und weitere nur nach einem schweren Befund.
 
-### Doku-Prüfung { #doku-pruefung }
+<a id="doku-pruefung"></a>
+
+### Doku-Prüfung
 
 Für Markdown gibt es keinen roten Test: Ein Befund braucht ein Zitat und den Beleg dagegen (Code, Quelle, andere Stelle). Geprüft wird, ob es stimmt, kurz ist und jede Regel nur an einem Ort steht.
 
-### Wer mergt was { #wer-mergt-was }
+<a id="wer-mergt-was"></a>
+
+### Wer mergt was
 
 | Änderung | Gemergt wird |
 | --- | --- |

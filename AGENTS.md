@@ -49,11 +49,12 @@ Aus diesem Projekt: `checks` (alle Prüfungen, auch E2E gegen Forgejo im Contain
 
 ## Arbeitsweise
 
-- Deutsch für Kommentare, Doku, Commits, Pull Requests und alles, was Nutzer sehen; Bezeichner englisch.
+- Deutsch für Kommentare, Doku, Commits und Pull Requests; Bezeichner englisch. Die Oberfläche in Englisch und
+  Deutsch (Paraglide), das README auf Englisch.
 - Funktional, keine Klassen; eine Datei über ~400 Zeilen und eine Funktion über ~80 werden geteilt.
 - Fremde, nicht committete Änderungen gehören jemand anderem (oft einem anderen Agenten): beim eigenen Umfang bleiben.
 - Quellen nennen, wo sie ein Detail entscheiden; GitHub-Quellen flach in ein temporäres Verzeichnis klonen.
 - Projekt: Bun, TypeScript strict, Biome. Texte der Oberfläche in `messages/en.json` und `messages/de.json`
-  (Paraglide), beide im selben Pull Request. Jede neue Seite kommt in `e2e/pages.ts` (axe hell und dunkel). Die
+  (Paraglide), beide im selben Pull Request. Jede neue Seite kommt in die axe-Prüfung (Skill `checks`). Die
   Forgejo-Version steht nur in `e2e/forgejo-version.ts`; der API-Client wird mit `bun run api:generate` erzeugt, nie
   von Hand geändert.

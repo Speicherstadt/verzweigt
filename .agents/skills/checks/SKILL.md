@@ -12,6 +12,7 @@ Vor jedem Push alle grün, danach die CI ansehen. Was übersprungen wurde, gehö
 ```sh
 bun install
 git clone --depth 1 --branch v1 https://github.com/firsttris/workflows .checks-tool
+bun install --frozen-lockfile --cwd .checks-tool
 ```
 
 `.checks-tool` liefert `checks` aus firsttris/workflows; `CHECKS_TOOL=<pfad>` zeigt auf einen anderen Klon.
@@ -26,10 +27,12 @@ bun run test        # Vitest, reine Funktionen
 bun run e2e         # baut und startet Forgejo im Container (Docker nötig), Testdaten per API, dann Playwright
 ```
 
-- E2E braucht Docker. Der Container `verzweigt-e2e-forgejo` bleibt nach dem Lauf stehen und wird wiederverwendet;
-  frisch mit `docker rm -f verzweigt-e2e-forgejo`.
+- E2E und `bun scripts/dev-forgejo.ts` teilen sich den Container `verzweigt-e2e-forgejo` (Port 3001, Docker nötig);
+  nicht entfernen, solange jemand damit entwickelt. Läuft auf Port 3100 schon etwas, `VERZWEIGT_PORT=<frei> bun run e2e`,
+  sonst testet Playwright den fremden Server mit. Ein zweites Forgejo parallel ist nicht vorgesehen.
 - Mit vorinstalliertem Chromium einer anderen Revision: `CHROMIUM_PATH=/pfad/zu/chrome bun run e2e`.
-- Eine neue Seite gehört in `e2e/pages.ts` und damit in die axe-Prüfung, sonst meldet `checks pages` sie.
+- Eine neue Seite gehört in `e2e/pages.ts` (axe hell und dunkel) und ihr Pfad in den Kommentar von
+  `e2e/accessibility.spec.ts`; nur diese Datei liest `checks pages`, Splat-Routen mit `${splat}`.
 - Ein neuer Text der Oberfläche steht in `messages/en.json` und `messages/de.json`; Produktnamen bekommen
   `i18n-ignore`.
 

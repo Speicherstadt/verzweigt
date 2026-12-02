@@ -1,6 +1,6 @@
 # Gestaltung
 
-Wie Verzweigt aussieht und warum. Maßstab für neue Seiten und für den Skill `design-pruefen`. Vorlage war das Mockup
+Maßstab für neue Seiten und für den Skill `design-pruefen`. Vorlage war das Mockup
 im Stil von shadcn/ui (Zink, Geist, Seitenleiste links); die Umsetzung steht in `src/styles/` und
 `src/components/ui/`, die Screenshots in `docs/screenshots/`.
 
@@ -22,11 +22,11 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 | `foreground`, `subtle-foreground`, `muted-foreground` | Text in drei Stufen: Inhalt, Navigation, Nebensache |
 | `muted`, `border`, `border-subtle`, `ring` | Flächen für Hover und Code, Linien, Fokus |
 | `accent`, `accent-foreground`, `accent-soft` | Hauptaktion (Klonen), aktiver Tab, Auswahl |
-| `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, Mirror) |
+| `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt) |
 
 - **`neutral`** (Standard): Zink wie shadcn/ui, schwarzer bzw. weißer Akzent.
-- **`speicherstadt`**: Backstein auf warmem Papier; der helle Akzent ist `#b14a27` statt `#c4552f`, wegen des
-  Kontrasts (`CLAUDE.md`, Abweichungen).
+- **`speicherstadt`**: Backstein auf warmem Papier; der helle Akzent ist `#b14a27` statt `#c4552f`: `#c4552f` auf
+  Weiß erreicht nur 4,48:1, unter WCAG AA.
 - Hell, dunkel und „wie das System“ über `color-scheme` am `<html>`, ohne Inline-Skript (strikte CSP).
 - Kontrast nach WCAG AA (4,5:1 für Text, 3:1 für Bedienelemente) in beiden Themes und Modi; axe prüft jede Seite hell
   und dunkel (`e2e/accessibility.spec.ts`). Code nutzt `github-light-default` und `github-dark-default`, weil die
@@ -52,7 +52,8 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   Command, Input, Skeleton). Neue Bausteine zuerst dort, mit Varianten über `class-variance-authority`.
 - Icons aus `lucide-react`, 16 px, immer `aria-hidden` mit sichtbarem Text oder `aria-label` am Button.
 - Befehlspalette (⌘K / Strg+K) und die Suche in der Seitenleiste sind derselbe Dialog.
-- Badges für Sichtbarkeit, Mirror (im Akzent) und Fork; ein Mirror oder Fork nennt seine Quelle als Link.
+- Badges für Sichtbarkeit, Mirror (im Repo-Kopf im Akzent), Fork und Archiviert (`warning`); ein Mirror oder Fork
+  nennt seine Quelle als Link.
 
 ## Zustände
 

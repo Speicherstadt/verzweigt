@@ -10,7 +10,6 @@ Image=docker.io/tristanteu/verzweigt:latest
 AutoUpdate=registry
 PublishPort=3000:3000
 Environment=FORGEJO_URL=https://codeberg.org
-Environment=PUBLIC_URL=http://localhost:3000
 Environment=THEME=neutral
 # Optional: Token mit nur read:misc für das Markdown-Rendering durch Forgejo
 # Environment=FORGEJO_RENDER_TOKEN=

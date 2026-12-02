@@ -1,5 +1,5 @@
 # Verzweigt vor einer Forgejo-Instanz. Start: docker compose up -d (oder podman compose), dann http://localhost:3000.
-# Hinter einem Reverse Proxy mit TLS betreiben; PUBLIC_URL ist die Adresse, unter der Verzweigt erreichbar ist.
+# Hinter einem Reverse Proxy mit TLS betreiben.
 services:
   verzweigt:
     image: docker.io/tristanteu/verzweigt:latest
@@ -8,7 +8,6 @@ services:
       - "3000:3000"
     environment:
       FORGEJO_URL: https://codeberg.org
-      PUBLIC_URL: http://localhost:3000
       # neutral oder speicherstadt
       THEME: neutral
       # Optional: Token mit nur read:misc, damit Forgejo das Markdown rendert (sonst rendert Verzweigt selbst)

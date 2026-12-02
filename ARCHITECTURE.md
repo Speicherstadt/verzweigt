@@ -34,13 +34,13 @@ Browser ──HTML, JSON──▶ Verzweigt (TanStack Start, Bun) ──REST─�
 
 - **Der Browser spricht nie direkt mit Forgejo.** Alle Daten holen Server-Funktionen (`src/server/`). Kein CORS,
   Tokens bleiben auf dem Server, und die Antworten lassen sich vor dem Ausliefern verkleinern.
-- **Keine eigene Datenbank.** Konfiguration nur über Umgebungsvariablen, beim Start mit Zod geprüft
+- **Keine eigene Datenbank.** Konfiguration nur über Umgebungsvariablen, beim ersten Zugriff mit Zod geprüft
   (`src/server/config.ts`):
 
   | Variable | Pflicht | Bedeutung |
   | --- | --- | --- |
   | `FORGEJO_URL` | ja | Basis-URL der Forgejo-Instanz, etwa `https://codeberg.org` |
-  | `PUBLIC_URL` | nein | Öffentliche URL von Verzweigt (Links, später OAuth-Redirect) |
+  | `PUBLIC_URL` | nein | Öffentliche URL von Verzweigt, ab Phase 2 für den OAuth-Redirect; bisher ungenutzt |
   | `SESSION_SECRET` | ab Phase 2 | Schlüssel für das verschlüsselte Sitzungs-Cookie |
   | `FORGEJO_RENDER_TOKEN` | nein | Token nur mit `read:misc` für `POST /markdown`; ohne rendert Verzweigt selbst (marked). Nie im Browser |
   | `THEME` | nein | `neutral` (Standard) oder `speicherstadt` |
@@ -48,8 +48,8 @@ Browser ──HTML, JSON──▶ Verzweigt (TanStack Start, Bun) ──REST─�
 
 ### API-Client
 
-Generiert, nicht von Hand. Forgejo liefert Swagger 2.0 unter `/swagger.v1.json`; `bun run api:generate`
-(`scripts/api-generate.ts`) lädt die Spezifikation der im Skript festgelegten Forgejo-Version, wandelt sie mit
+Generiert, nicht von Hand. `bun run api:generate` (`scripts/api-generate.ts`) lädt die Swagger-2.0-Vorlage
+`templates/swagger/v1_json.tmpl` der Version aus `e2e/forgejo-version.ts` von Codeberg, wandelt sie mit
 `swagger2openapi` nach OpenAPI 3 und erzeugt mit `openapi-typescript` die Typen in `src/server/forgejo/schema.gen.ts`.
 Die erzeugten Typen sind eingecheckt. Aufgerufen wird mit `openapi-fetch` (`src/server/forgejo/client.ts`), sodass
 Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-Tests als Container.
@@ -65,9 +65,8 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
-- **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting: `@git-diff-view/lowlight`
-  ist per Alias durch `src/lib/diff-highlighter-stub.ts` ersetzt, sonst kämen highlight.js und alle Sprachen (rund
-  340 KB gzip) ins Browser-Bundle. Große Diffs werden je Datei eingeklappt und erst beim Aufklappen gezeichnet, die
+- **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting
+  (Bundle-Größe, `CLAUDE.md`, Abweichungen). Große Diffs werden je Datei eingeklappt und erst beim Aufklappen gezeichnet, die
   Dateiliste ist virtualisiert ab 20 Dateien.
 
 ### Login (ab Phase 2)
@@ -82,9 +81,8 @@ Alle Farben, Radien, Schatten und Schriften sind CSS-Variablen in `src/styles/th
 Tokens für hell und dunkel; Tailwind liest sie über `@theme inline`. Mitgeliefert werden:
 
 - `neutral` (Standard): Zink-Grautöne, schwarzer Akzent, wie shadcn/ui.
-- `speicherstadt` als Beispiel: Akzent `#c4552f`, Hintergrund `#f7f3ec`, Fläche `#ffffff`, Text `#1c2230`, Linien
-  `#e4dccf`; dunkel `#10161f` (Hintergrund), `#182130` (Fläche), `#ece7dd` (Text), `#273246` (Linien), `#e0754e`
-  (Akzent).
+- `speicherstadt` als Beispiel: Backstein auf warmem Papier; die Werte stehen in
+  `src/styles/themes/speicherstadt.css`, die Regeln in [`DESIGN.md`](DESIGN.md#tokens).
 
 Ausgewählt wird per `THEME`. Hell oder dunkel folgt dem System und lässt sich umschalten (Cookie, damit SSR die
 richtige Variante ausliefert).
@@ -100,8 +98,8 @@ Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgej
   `frame-ancestors 'none'`, keine Inline-Handler.
 - Keine externen Ressourcen: Die Schrift Geist ist selbst gehostet (`@fontsource-variable/geist`), Bilder aus Forgejo
   laufen über `/$owner/$repo/raw/…` von Verzweigt, Avatare über `/api/avatar` (nur Pfade der konfigurierten Instanz).
-- Markdown-HTML immer gesäubert, Rohdateien mit `Content-Disposition` und `X-Content-Type-Options: nosniff`, HTML und
-  SVG als Text statt zum Ausführen.
+- Markdown-HTML immer gesäubert, Rohdateien mit `Content-Disposition` und `X-Content-Type-Options: nosniff`, einer CSP mit
+  `sandbox`; HTML und andere ausführbare Typen gehen als Text hinaus, SVG als Bild (Skripte darin sperrt die Sandbox).
 - Fehlerseiten ohne interne Details: Die Ursache steht im Server-Log, die Seite sagt nur 404, privat oder „Forgejo
   nicht erreichbar“. Drosselt Forgejo (HTTP 429, etwa die Suche auf Codeberg), zeigt die Seite das; die Repo-Liste
   eines Owners fällt dann auf `/users/{owner}/repos` zurück.
@@ -120,7 +118,8 @@ src/
   routes/           Seiten (TanStack Router, dateibasiert)
   components/ui/    Grundbausteine im shadcn/ui-Stil
   components/       Bausteine der Seiten (Dateiliste, Code, Diff, Palette, Seitenleiste)
-  lib/              reine Funktionen: Routen-Parser, Formatierer, Links, Abfragen
+  lib/              reine Funktionen: Routen-Parser, Formatierer, Links
+  queries/          queryOptions für Loader und Komponenten (TanStack Query)
   server/           Server-Funktionen, Konfiguration, Forgejo-Client, Markdown, Highlighting
   styles/themes/    Themes als CSS-Variablen
 messages/           Texte de und en (Paraglide)
@@ -132,10 +131,9 @@ deploy/             compose.yml und Podman-Quadlet
 ## Tests
 
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
-  Formatierer, Auflösung der Theme-Tokens, Sanitizer.
-- **Playwright** gegen ein echtes Forgejo: `e2e/server.ts` (der `webServer` von Playwright) startet `codeberg.org/forgejo/forgejo` in der Version
-  des API-Clients als Container, legt per API einen Benutzer, eine Organisation und Test-Repos an (Ordner, Markdown,
-  Code, Binärdatei, mehrere Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror) und startet Verzweigt
-  den gebauten Server dagegen. Keine Mocks der Forgejo-API. Jede Seite läuft hell und dunkel durch axe.
-- **Screenshots** der Hauptseiten hell und dunkel entstehen in denselben Tests (`bun run screenshots`) und landen in
+  Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
+- **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror), keine Mocks; Ablauf in
+  [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
+- **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in
   `docs/screenshots/`; in der CI über **Actions → Update screenshots**.

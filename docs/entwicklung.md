@@ -1,6 +1,6 @@
 # Entwicklung
 
-Wie Verzweigt gebaut, gestartet und geprüft wird. Wie die Teile zusammenspielen, steht in
+Wie die Teile zusammenspielen, steht in
 [`ARCHITECTURE.md`](../ARCHITECTURE.md), der Ablauf eines Beitrags in [`mitwirken.md`](mitwirken.md).
 
 ## Voraussetzungen
@@ -33,7 +33,7 @@ Das Skript gibt den Befehl für `bun run dev` mit `FORGEJO_URL` und `FORGEJO_REN
 
 ## Konfiguration
 
-Nur Umgebungsvariablen, beim Start geprüft (`src/server/config.ts`); die Liste steht in
+Nur Umgebungsvariablen, beim ersten Zugriff geprüft (`src/server/config.ts`); die Liste steht in
 [`ARCHITECTURE.md`](../ARCHITECTURE.md#aufbau).
 
 ## Prüfungen
@@ -70,7 +70,7 @@ Prüfungen.
 
 ## Release
 
-**Actions → Bump version → Run workflow** (oder `bun run release:patch|minor|major`) taggt die Version;
+**Actions → Bump version → Run workflow** (lokal nur der Maintainer: `bun run release:patch|minor|major` auf `main`) taggt die Version;
 `.github/workflows/release.yml` baut daraus das Image `tristanteu/verzweigt` für amd64 und arm64 (Docker Hub und
 GHCR) und legt das GitHub-Release an. Dafür braucht das Repository die Secrets `DOCKER_PAT` (Docker Hub) und
 `BUMP_DEPLOY_KEY`.

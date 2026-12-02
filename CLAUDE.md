@@ -63,11 +63,10 @@ Rändern, Funktionskomponenten und Hooks, keine Klassen, Fehler als Werte (`Resu
   TypeScript 5, das Projekt prüft mit TypeScript 7.
 - **Themes mit `light-dark()`** und `color-scheme` statt einer Klasse `.dark`: Hell, dunkel und „wie das System“
   kommen so ohne Inline-Skript aus, das die strikte CSP verbieten würde.
-- **Akzent des Themes `speicherstadt` hell `#b14a27` statt `#c4552f`**: `#c4552f` auf Weiß erreicht nur 4,48:1, unter
-  WCAG AA.
 - **Diffs ohne Syntax-Highlighting**: `@git-diff-view/lowlight` ist per Alias durch `src/lib/diff-highlighter-stub.ts`
   ersetzt, sonst kämen highlight.js und alle Sprachen (rund 340 KB gzip) ins Browser-Bundle.
-- **`Containerfile`** im Wurzelverzeichnis statt `docker/Dockerfile`, wie bei Haben.
+- **`Containerfile`** im Wurzelverzeichnis statt `docker/Dockerfile`: neutral für Docker und Podman, wie in den
+  übrigen Projekten der Speicherstadt.
 
 ## Besonderheiten
 

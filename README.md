@@ -38,7 +38,7 @@ another decade. Verzweigt puts a modern interface in front of it without forking
 - **Fast**: server-side rendering, data prefetched on hover, virtualised lists for folders with thousands of files and
   diffs with hundreds of changed files.
 - **Safe by default**: the browser never talks to Forgejo, a strict Content Security Policy, sanitised Markdown, raw
-  files served as downloads.
+  files served in a sandbox, HTML only as plain text.
 - **Nothing to operate**: one container, configured with environment variables, no database.
 
 Runs anywhere a container runs: Linux servers, NAS (Synology, Unraid), Raspberry Pi (amd64 and arm64 images).
@@ -56,7 +56,10 @@ services:
       - "3000:3000"
     environment:
       FORGEJO_URL: https://codeberg.org
-      PUBLIC_URL: http://localhost:3000
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
 ```
 
 ```bash
@@ -68,7 +71,6 @@ Open http://localhost:3000. For Podman there is a Quadlet in [`deploy/verzweigt.
 | Variable | Required | Meaning |
 | --- | --- | --- |
 | `FORGEJO_URL` | yes | Base URL of the Forgejo instance, for example `https://codeberg.org` |
-| `PUBLIC_URL` | no | The address Verzweigt is reachable at |
 | `THEME` | no | `neutral` (default) or `speicherstadt` |
 | `FORGEJO_RENDER_TOKEN` | no | Token with only `read:misc`, so Forgejo renders Markdown itself; without it Verzweigt renders GitHub-flavoured Markdown on its own |
 
@@ -133,7 +135,7 @@ Yes. Verzweigt runs in front of any Forgejo instance, including Codeberg, and us
 No. Verzweigt needs nothing but the URL of your instance. Forgejo and its own interface keep working.
 
 ### Can I log in, open issues or review pull requests?
-Not yet. Version 1 is read-only for public repositories; login with OAuth2, issues and pull requests follow in the
+Not yet. Verzweigt is read-only for public repositories for now; login with OAuth2, issues and pull requests follow in the
 next phases (see the [roadmap](ROADMAP.md)). Until then every page links to the same page in Forgejo.
 
 ### Does it work with Gitea?
@@ -164,7 +166,7 @@ TanStack Query and Router, Tailwind 4, Radix, Shiki, Paraglide. Details: [Develo
 ## 🤝 Contributing
 
 Issues and pull requests are welcome. A good bug report names the Forgejo instance (or version) and the page URL.
-Please run `bun run build && bun run lint && bun run typecheck && bun run test && bun run e2e` before opening a pull
+Please run the checks from [Development](docs/entwicklung.md#prüfungen) (one-time setup there) before opening a pull
 request.
 
 ---
