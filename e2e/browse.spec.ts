@@ -76,6 +76,14 @@ test("Rohdatei und Download über Verzweigt mit Sandbox-CSP", async ({ request }
   expect(download.headers()["content-disposition"]).toContain('attachment; filename="archive.bin"');
 });
 
+test("Rohdatei: Pfad mit .. verlässt das Repo nicht", async ({ request }) => {
+  // Kodierte Schrägstriche kommen im Splat als „/“ an; „..“ darf den Pfad der Forgejo-API nicht verlassen. Git kennt
+  // keine Pfade mit „..“, Forgejo antwortet für /acme/showcase/raw/branch/main/../… mit 404.
+  const escape = await request.get("/acme/showcase/raw/main/..%2F..%2F..%2F..%2Fversion");
+  expect(escape.status()).toBe(404);
+  expect(await escape.text()).not.toContain("version");
+});
+
 test("Binär- und große Dateien bieten den Download an", async ({ page }) => {
   await page.goto("/acme/showcase/blob/main/data/archive.bin");
   await expect(page.getByText("Binary file")).toBeVisible();
