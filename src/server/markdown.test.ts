@@ -56,7 +56,9 @@ describe("sanitizeMarkdown", () => {
       F,
       `${F}/acme/app/src/branch/main/docs`,
     );
-    expect(html).toContain('srcset="/acme/app/raw/main/docs/logo-dark.png 1x, /acme/app/raw/main/docs/logo-dark@2x.png 2x"');
+    expect(html).toContain(
+      'srcset="/acme/app/raw/main/docs/logo-dark.png 1x, /acme/app/raw/main/docs/logo-dark@2x.png 2x"',
+    );
     expect(html).toContain('src="/acme/app/raw/main/docs/logo.png"');
   });
 });
