@@ -1,0 +1,15 @@
+node_modules/
+.output/
+.nitro/
+.tanstack/
+dist/
+src/paraglide/
+project.inlang/cache/
+project.inlang/.gitignore
+project.inlang/README.md
+test-results/
+playwright-report/
+.e2e/
+.checks-tool/
+.env
+*.log

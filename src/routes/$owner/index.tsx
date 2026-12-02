@@ -1,0 +1,86 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { Building2, Globe, MapPin, User } from "lucide-react";
+import { z } from "zod";
+import { Avatar } from "~/components/Avatar.tsx";
+import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
+import { RepoBrowser } from "~/components/RepoBrowser.tsx";
+import { Badge } from "~/components/ui/badge.tsx";
+import { pageTitle } from "~/lib/title.ts";
+import { m } from "~/paraglide/messages.js";
+import { ownerQuery, repoSearchQuery } from "~/queries/index.ts";
+import { REPO_SORTS } from "~/server/fns/repos.ts";
+
+const searchSchema = z.object({
+  q: z.string().default("").catch(""),
+  sort: z.enum(REPO_SORTS).default("updated").catch("updated"),
+  page: z.number().int().min(1).default(1).catch(1),
+});
+
+export const Route = createFileRoute("/$owner/")({
+  validateSearch: searchSchema,
+  search: { middlewares: [stripSearchParams({ q: "", sort: "updated" as const, page: 1 })] },
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context, params, deps }) => {
+    const owner = await context.queryClient.ensureQueryData(ownerQuery(params.owner));
+    await context.queryClient.ensureQueryData(repoSearchQuery({ ...deps, ownerId: owner.id }));
+    return { title: owner.fullName || owner.login };
+  },
+  head: ({ loaderData }) => pageTitle(loaderData?.title),
+  component: OwnerPage,
+});
+
+function OwnerPage() {
+  const params = Route.useParams();
+  const search = Route.useSearch();
+  const { data: owner } = useSuspenseQuery(ownerQuery(params.owner));
+  const { data } = useSuspenseQuery(repoSearchQuery({ ...search, ownerId: owner.id }));
+  return (
+    <div className="flex flex-col gap-7 px-6 pt-7 pb-12 md:px-9">
+      <header className="flex flex-wrap items-start gap-4">
+        <Avatar src={owner.avatar} name={owner.login} size={64} square={owner.isOrg} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">{owner.fullName || owner.login}</h1>
+            <Badge>
+              {owner.isOrg ? (
+                <Building2 aria-hidden="true" className="size-3" />
+              ) : (
+                <User aria-hidden="true" className="size-3" />
+              )}
+              {owner.isOrg ? m.owner_organization() : m.owner_user()}
+            </Badge>
+          </div>
+          {owner.fullName ? <p className="text-muted-foreground">{owner.login}</p> : null}
+          {owner.description ? <p className="max-w-2xl text-subtle-foreground">{owner.description}</p> : null}
+          <div className="flex flex-wrap gap-4 text-muted-foreground">
+            {owner.location ? (
+              <span className="flex items-center gap-1.5">
+                <MapPin aria-hidden="true" className="size-3.5" />
+                {owner.location}
+              </span>
+            ) : null}
+            {owner.website ? (
+              <a
+                href={owner.website}
+                rel="noopener noreferrer nofollow"
+                className="flex items-center gap-1.5 underline-offset-2 hover:underline"
+              >
+                <Globe aria-hidden="true" className="size-3.5" />
+                {owner.website.replace(/^https?:\/\//, "")}
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <OpenInForgejo page={{ kind: "owner", owner: owner.login }} />
+      </header>
+      <RepoBrowser
+        title={m.owner_repositories()}
+        data={data}
+        search={search}
+        showOwner={false}
+        linkTo={(next) => ({ to: "/$owner", params: { owner: params.owner }, search: next })}
+      />
+    </div>
+  );
+}

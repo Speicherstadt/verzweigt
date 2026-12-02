@@ -1,0 +1,120 @@
+import { Marked } from "marked";
+import sanitizeHtml from "sanitize-html";
+import { rewriteForgejoLink } from "../lib/forgejo-links.ts";
+import { encodePath, parentPath } from "../lib/paths.ts";
+import { config } from "./config.ts";
+import { call, forgejo } from "./forgejo/client.ts";
+import type { Result } from "./forgejo/errors.ts";
+
+/**
+ * Markdown rendert Forgejo selbst (POST /markdown mit Repo-Kontext), damit es aussieht wie dort. Forgejo beantwortet
+ * das nur mit Token; ohne FORGEJO_RENDER_TOKEN rendert Verzweigt mit marked (GFM) und baut die Links wie Forgejo.
+ * In beiden Fällen wird das HTML gesäubert und seine Links auf Verzweigt umgeschrieben (ARCHITECTURE.md, Rendering).
+ */
+
+export type MarkdownContext = { owner: string; repo: string; ref?: string; path?: string };
+
+const ALLOWED_TAGS = [
+  ...sanitizeHtml.defaults.allowedTags,
+  "img",
+  "picture",
+  "source",
+  "del",
+  "ins",
+  "s",
+  "sup",
+  "sub",
+  "kbd",
+  "details",
+  "summary",
+  "input",
+  "span",
+  "div",
+  "h1",
+  "h2",
+];
+
+/** Säubert gerendertes HTML und schreibt Links und Bilder um; `forgejoBase` ist die Basis-URL der Instanz */
+export function sanitizeMarkdown(html: string, forgejoBase: string): string {
+  return sanitizeHtml(html, {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: {
+      "*": ["class", "id", "title", "align", "dir", "lang", "aria-label"],
+      a: ["href", "name", "rel"],
+      img: ["src", "alt", "width", "height", "loading"],
+      source: ["srcset", "media", "type"],
+      input: ["type", "checked", "disabled"],
+      td: ["colspan", "rowspan", "align"],
+      th: ["colspan", "rowspan", "align", "scope"],
+      ol: ["start", "type"],
+      details: ["open"],
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowedSchemesByTag: { img: ["http", "https"] },
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (tagName, attribs) => {
+        if (!attribs.href) return { tagName, attribs };
+        const { href, internal } = rewriteForgejoLink(attribs.href, forgejoBase);
+        return {
+          tagName,
+          attribs: internal ? { ...attribs, href, rel: "" } : { ...attribs, href, rel: "noopener noreferrer nofollow" },
+        };
+      },
+      img: (tagName, attribs) => {
+        const src = attribs.src ? rewriteForgejoLink(attribs.src, forgejoBase, "image").href : "";
+        return { tagName, attribs: { ...attribs, src, loading: "lazy" } };
+      },
+      // Nur Checkboxen von Aufgabenlisten, immer schreibgeschützt
+      input: (tagName, attribs) => ({
+        tagName,
+        attribs:
+          attribs.type === "checkbox"
+            ? { type: "checkbox", disabled: "", ...(attribs.checked !== undefined ? { checked: "" } : {}) }
+            : {},
+      }),
+    },
+    exclusiveFilter: (frame) => frame.tag === "input" && frame.attribs.type !== "checkbox",
+  });
+}
+
+/** URL des Ordners im Forgejo-UI, gegen den relative Links aufgelöst werden (wie Forgejos eigener Kontext) */
+export function contextUrl(forgejoBase: string, context: MarkdownContext): string {
+  const repo = `${forgejoBase}/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}`;
+  if (!context.ref) return repo;
+  const folder = parentPath(context.path ?? "");
+  return `${repo}/src/branch/${encodePath(context.ref)}${folder ? `/${encodePath(folder)}` : ""}`;
+}
+
+/** Relativer Link → absolute Forgejo-URL im Kontext; alles mit Schema, Anker oder Wurzelpfad bleibt */
+export function resolveRelative(href: string, base: string): string {
+  if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(href)) return href;
+  return new URL(href, `${base}/`).toString();
+}
+
+/** Rendert ohne Forgejo: GFM mit marked, relative Links wie Forgejo aufgelöst */
+export function renderLocally(text: string, base: string): string {
+  const marked = new Marked({ gfm: true, async: false });
+  marked.use({
+    walkTokens: (token) => {
+      if (token.type === "link" || token.type === "image") token.href = resolveRelative(token.href, base);
+    },
+  });
+  return marked.parse(text) as string;
+}
+
+/** Rendert Markdown im Kontext eines Repos und Refs; relative Links zeigen dann auf Dateien dieses Refs */
+export async function renderMarkdown(text: string, context: MarkdownContext): Promise<Result<string>> {
+  const { FORGEJO_URL, FORGEJO_RENDER_TOKEN } = config();
+  const base = contextUrl(FORGEJO_URL, context);
+  if (!FORGEJO_RENDER_TOKEN) return { ok: true, data: sanitizeMarkdown(renderLocally(text, base), FORGEJO_URL) };
+  const result = await call(() =>
+    forgejo().POST("/markdown", {
+      body: { Text: text, Mode: "gfm", Context: base, Wiki: false },
+      headers: { Authorization: `token ${FORGEJO_RENDER_TOKEN}` },
+      parseAs: "text",
+    }),
+  );
+  if (!result.ok) return result;
+  return { ok: true, data: sanitizeMarkdown(result.data as unknown as string, FORGEJO_URL) };
+}

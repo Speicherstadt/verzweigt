@@ -1,0 +1,28 @@
+/*
+ * Theme „speicherstadt“, Beispiel für ein eigenes Theme: Backstein-Akzent auf warmem Papier.
+ * Vorgaben: Akzent #c4552f, Hintergrund #f7f3ec, Fläche #ffffff, Text #1c2230, Linien #e4dccf; dunkel #10161f,
+ * #182130, #ece7dd, #273246, Akzent #e0754e. Der helle Akzent ist auf #b14a27 abgedunkelt: #c4552f erreicht mit weißer
+ * Schrift nur 4,48:1, die Grenze für Text ist 4,5:1 (WCAG 1.4.3).
+ */
+[data-theme="speicherstadt"] {
+  --background: light-dark(#f7f3ec, #10161f);
+  --foreground: light-dark(#1c2230, #ece7dd);
+  --surface: light-dark(#ffffff, #182130);
+  --sidebar: light-dark(#f1ebe1, #0c1119);
+  --muted: light-dark(#efe8dc, #1f2a3b);
+  --muted-foreground: light-dark(#5c6270, #a9b0bc);
+  --subtle-foreground: light-dark(#3d4452, #d3d7de);
+  --border: light-dark(#e4dccf, #273246);
+  --border-subtle: light-dark(#efe8dc, #1d2635);
+  --ring: light-dark(#8a7f70, #7c879a);
+  --accent: light-dark(#b14a27, #e0754e);
+  --accent-foreground: light-dark(#ffffff, #10161f);
+  --accent-soft: light-dark(#f6e3da, #3a2419);
+  --added: light-dark(#dcfce7, #052e16);
+  --added-foreground: light-dark(#166534, #86efac);
+  --deleted: light-dark(#fee2e2, #450a0a);
+  --deleted-foreground: light-dark(#991b1b, #fca5a5);
+  --warning: light-dark(#fffbeb, #2a1d05);
+  --warning-border: light-dark(#fde68a, #713f12);
+  --warning-foreground: light-dark(#78350f, #fde68a);
+}
