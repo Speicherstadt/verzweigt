@@ -2,6 +2,10 @@
 
 Jede Phase ist in sich nutzbar. Was eine Phase noch nicht kann, verlinkt auf dieselbe Seite in Forgejo.
 
+Gebaut wird nur, was die API der Forgejo-Version in `e2e/forgejo-version.ts` kann, denn dagegen laufen die Tests.
+Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). Sie prüfen dann die Version der Instanz
+(`GET /api/v1/version`) und verlinken auf älteren Instanzen weiter nach Forgejo.
+
 ## Phase 1: nur lesen, ohne Login (öffentliche Repos)
 
 - Startseite „Erkunden“: Repos der Instanz mit Suche und Sortierung
