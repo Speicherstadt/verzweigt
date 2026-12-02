@@ -3,12 +3,12 @@ import sanitizeHtml from "sanitize-html";
 import { rewriteForgejoLink } from "../lib/forgejo-links.ts";
 import { encodePath, parentPath } from "../lib/paths.ts";
 import { config } from "./config.ts";
-import { call, forgejo } from "./forgejo/client.ts";
+import { call, forgejo, isSignedIn } from "./forgejo/client.ts";
 import type { Result } from "./forgejo/errors.ts";
 
 /**
  * Markdown rendert Forgejo selbst (POST /markdown mit Repo-Kontext), damit es aussieht wie dort. Forgejo beantwortet
- * das nur mit Token; ohne FORGEJO_RENDER_TOKEN rendert Verzweigt mit marked (GFM) und baut die Links wie Forgejo.
+ * das nur mit Token; ohne FORGEJO_RENDER_TOKEN und ohne Anmeldung rendert Verzweigt mit marked (GFM) und baut die Links wie Forgejo.
  * In beiden Fällen wird das HTML gesäubert und seine Links auf Verzweigt umgeschrieben (ARCHITECTURE.md, Rendering).
  */
 
@@ -65,12 +65,15 @@ export function sanitizeMarkdown(html: string, forgejoBase: string, base = forge
       th: ["colspan", "rowspan", "align", "scope"],
       ol: ["start", "type"],
       details: ["open"],
+      pre: ["tabindex"],
     },
     allowedClasses: ALLOWED_CLASSES,
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["http", "https"] },
     allowProtocolRelative: false,
     transformTags: {
+      // Breite Codeblöcke scrollen; mit tabindex auch mit der Tastatur (WCAG 2.1.1, axe scrollable-region-focusable)
+      pre: (tagName, attribs) => ({ tagName, attribs: { ...attribs, tabindex: "0" } }),
       a: (tagName, attribs) => {
         if (!attribs.href) return { tagName, attribs };
         const { href, internal } = rewriteForgejoLink(resolveRelative(attribs.href, base), forgejoBase);
@@ -148,11 +151,13 @@ export function renderLocally(text: string, base: string): string {
 export async function renderMarkdown(text: string, context: MarkdownContext): Promise<Result<string>> {
   const { FORGEJO_URL, FORGEJO_RENDER_TOKEN } = config();
   const base = contextUrl(FORGEJO_URL, context);
-  if (!FORGEJO_RENDER_TOKEN) return { ok: true, data: sanitizeMarkdown(renderLocally(text, base), FORGEJO_URL, base) };
+  // Angemeldet rendert Forgejo auch ohne Render-Token, mit dem Token der Person (src/server/forgejo/client.ts)
+  if (!FORGEJO_RENDER_TOKEN && !(await isSignedIn()))
+    return { ok: true, data: sanitizeMarkdown(renderLocally(text, base), FORGEJO_URL, base) };
   const result = await call(() =>
     forgejo().POST("/markdown", {
       body: { Text: text, Mode: "gfm", Context: base, Wiki: false },
-      headers: { Authorization: `token ${FORGEJO_RENDER_TOKEN}` },
+      headers: FORGEJO_RENDER_TOKEN ? { Authorization: `token ${FORGEJO_RENDER_TOKEN}` } : {},
       parseAs: "text",
     }),
   );

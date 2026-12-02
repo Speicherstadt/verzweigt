@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 import { hasDotSegment } from "../../lib/paths.ts";
+import { currentSession } from "../auth/session.ts";
 import { config } from "../config.ts";
 import { errorFromStatus, type Result } from "./errors.ts";
 import type { paths } from "./schema.gen.ts";
@@ -9,15 +10,31 @@ const TIMEOUT_MS = 15_000;
 
 let client: ReturnType<typeof createClient<paths>> | undefined;
 
+/** Header mit dem Token der angemeldeten Person; anonym leer, mit den Rechten eines Besuchers ohne Anmeldung */
+export async function authHeaders(): Promise<Record<string, string>> {
+  const session = await currentSession();
+  return session ? { authorization: `token ${session.accessToken}` } : {};
+}
+
+/** Ob die laufende Anfrage angemeldet ist; Antworten dürfen dann nur privat zwischengespeichert werden */
+export const isSignedIn = async () => (await currentSession()) !== null;
+
 /**
- * Typisierter Client für /api/v1 der konfigurierten Instanz; nur auf dem Server. Phase 1 fragt anonym, mit den
- * Rechten eines Besuchers ohne Anmeldung; ab Phase 2 kommt das Token der angemeldeten Person je Anfrage dazu.
+ * Typisierter Client für /api/v1 der konfigurierten Instanz; nur auf dem Server. Je Anfrage kommt das Token der
+ * angemeldeten Person dazu (src/server/auth/session.ts), außer der Aufruf setzt selbst eins (Render-Token).
  */
 export function forgejo() {
   if (!client) {
     client = createClient<paths>({
       baseUrl: `${config().FORGEJO_URL}/api/v1`,
       fetch: (request) => fetch(request, { signal: AbortSignal.timeout(TIMEOUT_MS) }),
+    });
+    client.use({
+      async onRequest({ request }) {
+        if (request.headers.has("authorization")) return request;
+        for (const [name, value] of Object.entries(await authHeaders())) request.headers.set(name, value);
+        return request;
+      },
     });
   }
   return client;
@@ -44,6 +61,14 @@ export async function call<T>(request: () => Promise<Fetched<T>>): Promise<Resul
   }
 }
 
+/** Wie `call` für Aufrufe, die mit 204 ohne Text antworten (Stern setzen, Beobachten beenden): Erfolg ist der Status */
+export function callNoContent(request: () => Promise<{ response: Response }>): Promise<Result<true>> {
+  return call(async () => {
+    const { response } = await request();
+    return { data: response.ok ? (true as const) : undefined, response };
+  });
+}
+
 /** Rohe Antwort (Dateien, Diffs) mit derselben Fehlerzuordnung */
 export async function fetchRaw(path: string, init?: RequestInit): Promise<Result<Response>> {
   // Pfade aus der URL nie über „..“ aus /repos/{owner}/{repo}/… hinaus (fetch normalisiert die Segmente)
@@ -51,6 +76,7 @@ export async function fetchRaw(path: string, init?: RequestInit): Promise<Result
   try {
     const response = await fetch(`${config().FORGEJO_URL}/api/v1${path}`, {
       ...init,
+      headers: { ...(await authHeaders()), ...init?.headers },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) return { ok: false, error: errorFromStatus(response.status) };

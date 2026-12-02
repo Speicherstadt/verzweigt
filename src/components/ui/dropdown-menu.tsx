@@ -40,6 +40,18 @@ export function DropdownMenuRadioItem({ className, children, ...props }: Compone
   );
 }
 
+export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof M.Item>) {
+  return (
+    <M.Item
+      className={cn(
+        "flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function DropdownMenuSeparator() {
   return <M.Separator className="my-1 h-px bg-border" />;
 }

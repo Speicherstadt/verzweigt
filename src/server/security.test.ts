@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, createNonce, RAW_CSP, withSecurityHeaders } from "./security.ts";
+import { contentSecurityPolicy, createNonce, isForeignWrite, RAW_CSP, withSecurityHeaders } from "./security.ts";
 
 describe("content security policy", () => {
   it("allows scripts only with the nonce in production", () => {
@@ -21,5 +21,27 @@ describe("content security policy", () => {
     expect(withSecurityHeaders(raw, "n", false).headers.get("content-security-policy")).toBe(RAW_CSP);
     expect(withSecurityHeaders(page, "n", false).headers.get("content-security-policy")).toContain("nonce-n");
     expect(withSecurityHeaders(page, "n", false).headers.get("x-content-type-options")).toBe("nosniff");
+  });
+});
+
+describe("isForeignWrite", () => {
+  const post = (headers: Record<string, string>, method = "POST") =>
+    new Request("http://localhost:3000/_serverFn/x", { method, headers });
+  const PUBLIC = "https://code.example.org";
+
+  it("lässt Lesen immer durch", () => {
+    expect(isForeignWrite(post({ "sec-fetch-site": "cross-site" }, "GET"), PUBLIC)).toBe(false);
+  });
+
+  it("lehnt Schreiben von fremden Seiten und Nachbar-Subdomains ab", () => {
+    expect(isForeignWrite(post({ "sec-fetch-site": "cross-site" }), PUBLIC)).toBe(true);
+    expect(isForeignWrite(post({ "sec-fetch-site": "same-site" }), PUBLIC)).toBe(true);
+    expect(isForeignWrite(post({ "sec-fetch-site": "same-origin" }), PUBLIC)).toBe(false);
+  });
+
+  it("vergleicht ohne Sec-Fetch-Site den Origin mit PUBLIC_URL", () => {
+    expect(isForeignWrite(post({ origin: "https://evil.example" }), PUBLIC)).toBe(true);
+    expect(isForeignWrite(post({ origin: PUBLIC }), PUBLIC)).toBe(false);
+    expect(isForeignWrite(post({}), PUBLIC)).toBe(false);
   });
 });

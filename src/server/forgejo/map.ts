@@ -1,4 +1,4 @@
-import type { CommitSummary, Entry, Owner, Repo, RepoSummary } from "../../lib/types.ts";
+import type { CommitSummary, Entry, Owner, Repo, RepoSummary, Viewer } from "../../lib/types.ts";
 import type { components } from "./schema.gen.ts";
 
 /** Übersetzt Antworten von Forgejo in die kleinen Typen der Oberfläche (src/lib/types.ts) */
@@ -16,6 +16,18 @@ export function toOwner(user: S["User"] | S["Organization"], isOrg: boolean): Ow
     location: u.location ?? "",
     isOrg,
     id: u.id ?? 0,
+  };
+}
+
+/** Die angemeldete Person aus GET /user */
+export function toViewer(user: S["User"]): Viewer | null {
+  if (!user.id || !user.login) return null;
+  return {
+    id: user.id,
+    login: user.login,
+    fullName: user.full_name ?? "",
+    avatar: user.avatar_url ?? "",
+    isAdmin: user.is_admin ?? false,
   };
 }
 
@@ -51,6 +63,10 @@ export function toRepo(repo: S["Repository"]): Repo {
     openPulls: repo.open_pr_counter ?? 0,
     template: repo.template ?? false,
     parent: repo.parent?.full_name ?? "",
+    // Mit externem Tracker liegen die Issues woanders; Verzweigt zeigt dann keinen Tab
+    hasIssues: (repo.has_issues ?? false) && !repo.external_tracker,
+    watchers: repo.watchers_count ?? 0,
+    canPush: repo.permissions?.push ?? false,
   };
 }
 

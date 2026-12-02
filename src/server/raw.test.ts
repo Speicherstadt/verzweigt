@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { contentDisposition, isForgejoAsset, rawContentType } from "./raw.ts";
+import { contentDisposition, isForgejoAsset, rawCacheControl, rawContentType } from "./raw.ts";
 
 describe("rawContentType", () => {
   test("Bilder und Medien behalten ihren Typ", () => {
@@ -38,5 +38,17 @@ describe("isForgejoAsset", () => {
   test("Instanz unter einem Unterpfad", () => {
     expect(isForgejoAsset("https://example.org/git/avatars/1", "https://example.org/git")).toBe(true);
     expect(isForgejoAsset("https://example.org/other/avatars/1", "https://example.org/git")).toBe(false);
+  });
+});
+
+describe("rawCacheControl", () => {
+  test("anonym darf jeder Cache die Datei behalten", () => {
+    expect(rawCacheControl(false, false)).toBe("public, max-age=60");
+    expect(rawCacheControl(true, false)).toBe("public, max-age=31536000, immutable");
+  });
+
+  test("angemeldet nur der Browser, weil die Datei privat sein kann", () => {
+    expect(rawCacheControl(false, true)).toBe("private, max-age=60");
+    expect(rawCacheControl(true, true)).toBe("private, max-age=31536000, immutable");
   });
 });

@@ -13,6 +13,12 @@ describe("sanitizeMarkdown", () => {
     expect(html).toContain("<p>Hi<a");
   });
 
+  it("makes code blocks focusable so they scroll with the keyboard", () => {
+    expect(sanitizeMarkdown('<pre tabindex="-1" onfocus="x()"><code>a</code></pre>', F)).toBe(
+      '<pre tabindex="0"><code>a</code></pre>',
+    );
+  });
+
   it("rewrites Forgejo links and images to Verzweigt", () => {
     const html = sanitizeMarkdown(
       `<p><a href="/acme/app/src/branch/main/docs/a.md">a</a><img src="${F}/acme/app/media/branch/main/logo.png" alt="Logo"></p>`,
@@ -46,7 +52,9 @@ describe("sanitizeMarkdown", () => {
     expect(html).not.toMatch(/fixed|inset-0|z-50/);
     expect(html).toContain('<li class="task-list-item">');
     expect(html).toContain('<blockquote class="attention-header attention-note"><p class="attention-title">');
-    expect(html).toContain('<pre class="code-block"><code class="chroma language-ts display"><span class="kd">');
+    expect(html).toContain(
+      '<pre class="code-block" tabindex="0"><code class="chroma language-ts display"><span class="kd">',
+    );
   });
 
   it("rewrites srcset of <picture> sources like the image", () => {

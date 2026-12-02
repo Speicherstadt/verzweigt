@@ -14,6 +14,9 @@ const schema = z.object({
   // sonst sähen anonyme Besucher, was das Konto des Tokens sehen darf
   FORGEJO_RENDER_TOKEN: z.string().min(1).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
+  // OAuth2-Anwendung in Forgejo für die Anmeldung; mit PUBLIC_URL und SESSION_SECRET zusammen, sonst bleibt sie aus
+  FORGEJO_OAUTH_CLIENT_ID: z.string().min(1).optional(),
+  FORGEJO_OAUTH_CLIENT_SECRET: z.string().min(1).optional(),
   THEME: z.enum(["neutral", "speicherstadt"]).default("neutral"),
 });
 
@@ -27,6 +30,23 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     throw new Error(`Invalid configuration: ${names}`);
   }
   return result.data;
+}
+
+export type LoginConfig = { publicUrl: string; secret: string; clientId: string; clientSecret: string };
+
+/**
+ * Was die Anmeldung braucht, oder null, wenn eine der vier Variablen fehlt: Dann gibt es keinen Knopf „Anmelden“, und
+ * Verzweigt bleibt anonym wie in Phase 1.
+ */
+export function loginConfig(env: Config): LoginConfig | null {
+  const { PUBLIC_URL, SESSION_SECRET, FORGEJO_OAUTH_CLIENT_ID, FORGEJO_OAUTH_CLIENT_SECRET } = env;
+  if (!PUBLIC_URL || !SESSION_SECRET || !FORGEJO_OAUTH_CLIENT_ID || !FORGEJO_OAUTH_CLIENT_SECRET) return null;
+  return {
+    publicUrl: PUBLIC_URL,
+    secret: SESSION_SECRET,
+    clientId: FORGEJO_OAUTH_CLIENT_ID,
+    clientSecret: FORGEJO_OAUTH_CLIENT_SECRET,
+  };
 }
 
 let cached: Config | undefined;
