@@ -6,7 +6,7 @@ Die Regeln für alle Agenten stehen in [`AGENTS.md`](AGENTS.md); lies sie zuerst
 ## Dokumentation
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md) erklärt, wie die Teile zusammenspielen, [`ROADMAP.md`](ROADMAP.md) die Phasen,
-[`docs/entwicklung.md`](docs/entwicklung.md) Bauen und Testen, [`docs/mitwirken.md`](docs/mitwirken.md) den Ablauf.
+[`DESIGN.md`](DESIGN.md) die Gestaltung, [`docs/entwicklung.md`](docs/entwicklung.md) Bauen und Testen, [`docs/mitwirken.md`](docs/mitwirken.md) den Ablauf.
 Vor dem Start die Abschnitte lesen, die die Änderung berühren.
 
 ## Referenzimplementierungen
