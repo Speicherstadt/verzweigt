@@ -14,3 +14,6 @@ playwright-report/
 .env
 *.log
 .claude/worktrees/
+# Doku-Website (zensical build)
+site
+.cache

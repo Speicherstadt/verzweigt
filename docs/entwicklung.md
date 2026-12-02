@@ -1,7 +1,13 @@
+---
+description: >-
+  Verzweigt entwickeln: Voraussetzungen, Start mit Forgejo und Testdaten, Prüfungen, API-Client, Konventionen,
+  Doku-Website und Release (auf Deutsch).
+---
+
 # Entwicklung
 
 Wie die Teile zusammenspielen, steht in
-[`ARCHITECTURE.md`](../ARCHITECTURE.md), der Ablauf eines Beitrags in [`mitwirken.md`](mitwirken.md).
+[`ARCHITECTURE.md`](https://github.com/Speicherstadt/verzweigt/blob/main/ARCHITECTURE.md), der Ablauf eines Beitrags in [`mitwirken.md`](mitwirken.md).
 
 ## Voraussetzungen
 
@@ -34,7 +40,7 @@ Das Skript gibt den Befehl für `bun run dev` mit `FORGEJO_URL` und `FORGEJO_REN
 ## Konfiguration
 
 Nur Umgebungsvariablen, beim ersten Zugriff geprüft (`src/server/config.ts`); die Liste steht in
-[`ARCHITECTURE.md`](../ARCHITECTURE.md#aufbau).
+[`ARCHITECTURE.md`](https://github.com/Speicherstadt/verzweigt/blob/main/ARCHITECTURE.md#aufbau).
 
 ## Prüfungen
 
@@ -69,6 +75,20 @@ Prüfungen.
   `queryOptions` aus `src/queries/`. So rendert der Server die Seite, und der Router lädt beim Hover vor.
 - Listen ab 100 Einträgen (Commits ab 40, Diff-Dateien ab 20) virtualisiert `src/components/VirtualList.tsx`.
 - Farben nur als Tokens aus `src/styles/themes/`; ein neues Theme ist eine Datei mit denselben Tokens.
+
+## Doku-Website
+
+Die Seiten in `docs/` sind zugleich die Website unter <https://speicherstadt.github.io/verzweigt/>, gebaut mit
+[Zensical](https://zensical.org) nach `mkdocs.yml`. Die Seiten für Nutzerinnen und Nutzer sind englisch, die für
+Mitwirkende (diese und `mitwirken.md`) deutsch; jede Seite braucht `description:` im Front Matter, und Links aus
+`docs/` heraus gehen als volle Adresse auf GitHub. Vorschau mit Python 3:
+
+```sh
+pip install -r requirements-docs.txt
+zensical serve
+```
+
+Der Workflow `docs.yml` baut in jedem Pull Request, der `docs/` berührt, mit `--strict` (kaputte Links und Anker) und veröffentlicht nach dem Merge auf GitHub Pages.
 
 ## Release
 
