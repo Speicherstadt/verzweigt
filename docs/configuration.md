@@ -21,7 +21,7 @@ itself (GitHub-flavoured Markdown) and resolves links and images the way Forgejo
 them, so mentions, issue references, emoji and alert boxes look exactly like in Forgejo.
 
 To create the token, sign in to Forgejo with any account (a dedicated one without repositories is best), open
-**Settings → Applications → Generate new token**, choose the permission **misc: Read** and nothing else. The token is
+**Settings → Applications → New access token**, choose the permission **misc: Read** and nothing else. The token is
 used only for rendering, never to fetch data, so visitors never see what that account can see. It stays on the server.
 
 ## Rate limits
