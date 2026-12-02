@@ -1,17 +1,15 @@
-import { Link, useMatchRoute } from "@tanstack/react-router";
-import { Archive, BookMarked, GitCommitHorizontal, GitFork, Globe, Lock, Star, Tag } from "lucide-react";
-import { cn } from "~/lib/cn.ts";
-import { formatCount } from "~/lib/format.ts";
+import { Link } from "@tanstack/react-router";
+import { Archive, BookMarked, GitFork, Globe, Lock } from "lucide-react";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { getLocale } from "~/paraglide/runtime.js";
 import { CloneButton } from "./CloneButton.tsx";
 import { OpenInForgejo } from "./OpenInForgejo.tsx";
+import { RepoSocialButtons } from "./RepoSocialButtons.tsx";
+import { RepoTabs } from "./RepoTabs.tsx";
 import { Badge } from "./ui/badge.tsx";
 
 /** Kopf eines Repos wie in der Vorlage: Pfad, Kennzeichen, Kennzahlen, Klonen, Tabs */
 export function RepoHeader({ repo }: { repo: Repo }) {
-  const locale = getLocale();
   const params = { owner: repo.owner, repo: repo.name };
   return (
     <header className="flex flex-col gap-4 border-b border-border px-6 pt-6 md:px-9">
@@ -30,13 +28,7 @@ export function RepoHeader({ repo }: { repo: Repo }) {
         </h1>
         <RepoBadges repo={repo} />
         <div className="ml-auto flex items-center gap-2">
-          {repo.stars > 0 ? (
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <Star aria-hidden="true" className="size-4" />
-              <span className="sr-only">{m.repo_stars()}</span>
-              {formatCount(repo.stars, locale)}
-            </span>
-          ) : null}
+          <RepoSocialButtons repo={repo} />
           <OpenInForgejo page={{ kind: "repo", ...params }} />
           {repo.empty ? null : <CloneButton https={repo.cloneUrl} ssh={repo.sshUrl} />}
         </div>
@@ -98,59 +90,5 @@ function RepoBadges({ repo }: { repo: Repo }) {
         </Badge>
       ) : null}
     </span>
-  );
-}
-
-const TAB = "flex items-center gap-2 border-b-2 px-1 pb-2.5 text-[13.5px] transition-colors";
-
-function RepoTabs({ repo }: { repo: Repo }) {
-  const matchRoute = useMatchRoute();
-  const params = { owner: repo.owner, repo: repo.name };
-  const base = "/$owner/$repo";
-  const onCommits = Boolean(
-    matchRoute({ to: `${base}/commits/$`, fuzzy: true }) || matchRoute({ to: `${base}/commit/$sha` }),
-  );
-  const onReleases = Boolean(matchRoute({ to: `${base}/releases` }));
-  const tabs = [
-    { key: "code", label: m.repo_tab_code(), icon: BookMarked, active: !onCommits && !onReleases, to: base },
-    {
-      key: "commits",
-      label: m.repo_tab_commits(),
-      icon: GitCommitHorizontal,
-      active: onCommits,
-      to: `${base}/commits/$`,
-    },
-    {
-      key: "releases",
-      label: m.repo_tab_releases(),
-      icon: Tag,
-      active: onReleases,
-      to: `${base}/releases`,
-      count: repo.releases,
-    },
-  ] as const;
-  return (
-    <nav aria-label={m.repo_tabs_label()} className="-mb-px flex gap-6">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.key}
-          to={tab.to}
-          params={{ ...params, _splat: repo.defaultBranch }}
-          aria-current={tab.active ? "page" : undefined}
-          className={cn(
-            TAB,
-            tab.active
-              ? "border-foreground font-medium text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <tab.icon aria-hidden="true" className="size-4" />
-          {tab.label}
-          {"count" in tab && tab.count > 0 ? (
-            <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground">{tab.count}</span>
-          ) : null}
-        </Link>
-      ))}
-    </nav>
   );
 }
