@@ -86,6 +86,19 @@ export function sanitizeMarkdown(html: string, forgejoBase: string, base = forge
           : "";
         return { tagName, attribs: { ...attribs, src, loading: "lazy" } };
       },
+      // <picture><source srcset="./logo-dark.png 2x"> wie das Bild: jede Adresse der Liste auf die Rohdatei
+      source: (tagName, attribs) => {
+        if (!attribs.srcset) return { tagName, attribs };
+        const srcset = attribs.srcset
+          .split(",")
+          .map((candidate) => {
+            const [url = "", ...descriptor] = candidate.trim().split(/\s+/);
+            const href = rewriteForgejoLink(resolveRelative(url, base), forgejoBase, "image").href;
+            return [href, ...descriptor].join(" ");
+          })
+          .join(", ");
+        return { tagName, attribs: { ...attribs, srcset } };
+      },
       // Nur Checkboxen von Aufgabenlisten, immer schreibgeschützt; das Zeichen als Name, damit Screenreader den Zustand
       // ohne übersetzten Text vorlesen (der Server kennt beim Säubern die Sprache nicht)
       input: (tagName, attribs) => {
