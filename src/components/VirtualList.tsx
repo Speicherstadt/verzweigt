@@ -1,10 +1,20 @@
-import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { observeWindowOffset, useWindowVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 /** Bis zu dieser Zahl rendert die Liste alle Einträge; darüber nur die sichtbaren */
 export const VIRTUALIZE_FROM = 100;
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect;
+
+/**
+ * Wie observeWindowOffset, liest die Position aber beim Anmelden einmal: TanStack Virtual hört sonst nur auf
+ * scroll-Ereignisse, und wer vor der Hydration scrollt, sähe eine leere Liste, bis er weiterscrollt.
+ */
+const observeCurrentWindowOffset: typeof observeWindowOffset = (instance, cb) => {
+  const unsubscribe = observeWindowOffset(instance, cb);
+  cb(window.scrollY, false);
+  return unsubscribe;
+};
 
 /**
  * Liste, die ab VIRTUALIZE_FROM Einträgen virtualisiert (TanStack Virtual am Fenster, weil die Seite scrollt). Auf dem
@@ -80,6 +90,7 @@ function Virtualized<T>({
     overscan: 10,
     scrollMargin: margin,
     initialRect: { width: 1200, height: 1200 },
+    observeElementOffset: observeCurrentWindowOffset,
     getItemKey: (index) => getKey(items[index] as T, index),
   });
   return (

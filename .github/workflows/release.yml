@@ -1,0 +1,59 @@
+name: Release
+
+# Ein Tag vX.Y.Z (Button in bump.yml oder bun run release:patch|minor|major) veröffentlicht diese Version: erst die
+# CI (übersprungen, wenn die CI auf main denselben Code schon geprüft hat, https://github.com/firsttris/workflows#tested-on-main),
+# dann der gemeinsame Docker-Release aus firsttris/workflows: prüft den Tag gegen package.json, pusht :x.y.z, :x.y und
+# :latest auf Docker Hub und GHCR (amd64 und arm64) und legt das GitHub-Release an. Von Hand auf main gestartet: das
+# Image als :edge, kein Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tested:
+    uses: firsttris/workflows/.github/workflows/tested-on-main.yml@v1
+    permissions:
+      actions: read
+      contents: read
+
+  checks:
+    needs: tested
+    if: needs.tested.outputs.tested != 'true'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  # Secrets mit Namen statt `inherit`: `inherit` reicht nur an Workflows desselben Owners
+  docker:
+    needs: [tested, checks]
+    if: ${{ !cancelled() && needs.tested.result == 'success' && needs.checks.result != 'failure' }}
+    uses: firsttris/workflows/.github/workflows/docker-release.yml@v1
+    with:
+      image: tristanteu/verzweigt
+      # Docker Hub erlaubt höchstens 100 Zeichen
+      description: "Modern web UI for Forgejo: browse code, commits, diffs and releases through the Forgejo API"
+      dockerfile: Containerfile
+      ghcr: true
+      # Die ARM-Runner von GitHub gibt es nur für öffentliche Repositories; wieder entfernen, sobald es öffentlich ist
+      native-runners: false
+    secrets:
+      DOCKER_PAT: ${{ secrets.DOCKER_PAT }}
+    permissions:
+      contents: write
+      packages: write
+
+  # Nur eine fertige Version: Issues mit `Umgesetzt #…` werden mit Link auf das Release geschlossen (Werkbank)
+  issues-schliessen:
+    needs: docker
+    if: ${{ !cancelled() && needs.docker.result == 'success' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+    uses: Speicherstadt/werkbank/.github/workflows/issues-schliessen.yml@main
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    with:
+      tag: ${{ github.ref_name }}

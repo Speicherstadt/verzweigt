@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as OwnerIndexRouteImport } from './routes/$owner/index'
 import { Route as OwnerRepoRouteRouteImport } from './routes/$owner/$repo/route'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
@@ -24,6 +25,11 @@ import { Route as OwnerRepoTreeSplatRouteImport } from './routes/$owner/$repo/tr
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthzRoute = HealthzRouteImport.update({
+  id: '/healthz',
+  path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerIndexRoute = OwnerIndexRouteImport.update({
@@ -79,6 +85,7 @@ const OwnerRepoTreeSplatRoute = OwnerRepoTreeSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/healthz': typeof HealthzRoute
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
   '/$owner/': typeof OwnerIndexRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/healthz': typeof HealthzRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/$owner': typeof OwnerIndexRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
@@ -105,6 +113,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/healthz': typeof HealthzRoute
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
   '/$owner/': typeof OwnerIndexRoute
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/healthz'
     | '/$owner/$repo'
     | '/api/avatar'
     | '/$owner/'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/healthz'
     | '/api/avatar'
     | '/$owner'
     | '/$owner/$repo/releases'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/healthz'
     | '/$owner/$repo'
     | '/api/avatar'
     | '/$owner/'
@@ -159,6 +171,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HealthzRoute: typeof HealthzRoute
   OwnerRepoRouteRoute: typeof OwnerRepoRouteRouteWithChildren
   ApiAvatarRoute: typeof ApiAvatarRoute
   OwnerIndexRoute: typeof OwnerIndexRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/healthz': {
+      id: '/healthz'
+      path: '/healthz'
+      fullPath: '/healthz'
+      preLoaderRoute: typeof HealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$owner/': {
@@ -272,6 +292,7 @@ const OwnerRepoRouteRouteWithChildren = OwnerRepoRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HealthzRoute: HealthzRoute,
   OwnerRepoRouteRoute: OwnerRepoRouteRouteWithChildren,
   ApiAvatarRoute: ApiAvatarRoute,
   OwnerIndexRoute: OwnerIndexRoute,

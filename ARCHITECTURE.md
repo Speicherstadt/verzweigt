@@ -42,7 +42,7 @@ Browser ──HTML, JSON──▶ Verzweigt (TanStack Start, Bun) ──REST─�
   | `FORGEJO_URL` | ja | Basis-URL der Forgejo-Instanz, etwa `https://codeberg.org` |
   | `PUBLIC_URL` | nein | Öffentliche URL von Verzweigt (Links, später OAuth-Redirect) |
   | `SESSION_SECRET` | ab Phase 2 | Schlüssel für das verschlüsselte Sitzungs-Cookie |
-  | `FORGEJO_TOKEN` | nein | Token für Server-zu-Server-Abrufe, etwa gegen Ratenbegrenzung; nie im Browser |
+  | `FORGEJO_RENDER_TOKEN` | nein | Token nur mit `read:misc` für `POST /markdown`; ohne rendert Verzweigt selbst (marked). Nie im Browser |
   | `THEME` | nein | `neutral` (Standard) oder `speicherstadt` |
   | `FORGEJO_OAUTH_CLIENT_ID`, `FORGEJO_OAUTH_CLIENT_SECRET` | ab Phase 2 | OAuth2-Anwendung in Forgejo |
 
@@ -59,12 +59,16 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 - **Markdown** (READMEs, Release-Notizen, später Issues) rendert Forgejo selbst über `POST /markdown` mit
   Repo-Kontext (`mode: gfm`, `context: owner/repo`), damit es aussieht wie in Forgejo, mit denselben Links,
   Erwähnungen und Emojis. Verzweigt säubert das HTML mit `sanitize-html` und einer festen Liste von Tags und
-  Attributen, bevor es ausgeliefert wird, und schreibt relative Links und Bilder auf die Rohdateien um.
+  Attributen, bevor es ausgeliefert wird, und schreibt relative Links und Bilder auf die Rohdateien um, auch in rohem
+  HTML. Forgejo (Version in `e2e/forgejo-version.ts`) verlangt für `/markdown` ein Token (`read:misc`); ohne
+  `FORGEJO_RENDER_TOKEN` rendert `marked` auf dem Server, mit demselben Sanitizer.
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
-- **Diffs** zeigt `@git-diff-view/react` (Split und Unified). Große Diffs werden je Datei eingeklappt und erst beim
-  Aufklappen gezeichnet, die Dateiliste ist virtualisiert.
+- **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting: `@git-diff-view/lowlight`
+  ist per Alias durch `src/lib/diff-highlighter-stub.ts` ersetzt, sonst kämen highlight.js und alle Sprachen (rund
+  340 KB gzip) ins Browser-Bundle. Große Diffs werden je Datei eingeklappt und erst beim Aufklappen gezeichnet, die
+  Dateiliste ist virtualisiert ab 20 Dateien.
 
 ### Login (ab Phase 2)
 
@@ -95,16 +99,18 @@ Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgej
 - Strikte Content-Security-Policy mit Nonce für die Skripte von SSR und Hydration, `default-src 'self'`,
   `frame-ancestors 'none'`, keine Inline-Handler.
 - Keine externen Ressourcen: Die Schrift Geist ist selbst gehostet (`@fontsource-variable/geist`), Bilder aus Forgejo
-  laufen über `/raw/…` von Verzweigt, Avatare über einen eigenen Proxy-Pfad.
+  laufen über `/$owner/$repo/raw/…` von Verzweigt, Avatare über `/api/avatar` (nur Pfade der konfigurierten Instanz).
 - Markdown-HTML immer gesäubert, Rohdateien mit `Content-Disposition` und `X-Content-Type-Options: nosniff`, HTML und
   SVG als Text statt zum Ausführen.
 - Fehlerseiten ohne interne Details: Die Ursache steht im Server-Log, die Seite sagt nur 404, privat oder „Forgejo
-  nicht erreichbar“.
+  nicht erreichbar“. Drosselt Forgejo (HTTP 429, etwa die Suche auf Codeberg), zeigt die Seite das; die Repo-Liste
+  eines Owners fällt dann auf `/users/{owner}/repos` zurück.
 
 ### Betrieb
 
 - Docker-Image `tristanteu/verzweigt` für amd64 und arm64, gebaut mit dem gemeinsamen Docker-Release aus
-  `firsttris/workflows`. Laufzeit-Image mit Bun und dem gebauten Server, ohne Build-Werkzeuge.
+  `firsttris/workflows`. Laufzeit-Image `oven/bun:…-distroless` mit dem gebauten Server, ohne Build-Werkzeuge und
+  Shell, als `nonroot`; `/healthz` für den Healthcheck.
 - `deploy/compose.yml` und `deploy/verzweigt.container` (Podman-Quadlet) als Beispiele.
 
 ## Verzeichnisse
@@ -127,9 +133,9 @@ deploy/             compose.yml und Podman-Quadlet
 
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Auflösung der Theme-Tokens, Sanitizer.
-- **Playwright** gegen ein echtes Forgejo: `e2e/global-setup.ts` startet `codeberg.org/forgejo/forgejo` in der Version
+- **Playwright** gegen ein echtes Forgejo: `e2e/server.ts` (der `webServer` von Playwright) startet `codeberg.org/forgejo/forgejo` in der Version
   des API-Clients als Container, legt per API einen Benutzer, eine Organisation und Test-Repos an (Ordner, Markdown,
   Code, Binärdatei, mehrere Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror) und startet Verzweigt
-  dagegen. Keine Mocks der Forgejo-API. Jede Seite läuft durch axe.
+  den gebauten Server dagegen. Keine Mocks der Forgejo-API. Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen in denselben Tests (`bun run screenshots`) und landen in
-  `docs/`.
+  `docs/screenshots/`; in der CI über **Actions → Update screenshots**.

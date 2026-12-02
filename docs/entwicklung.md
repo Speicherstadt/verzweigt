@@ -1,0 +1,75 @@
+# Entwicklung
+
+Wie Verzweigt gebaut, gestartet und geprüft wird. Wie die Teile zusammenspielen, steht in
+[`ARCHITECTURE.md`](../ARCHITECTURE.md), der Ablauf eines Beitrags in [`mitwirken.md`](mitwirken.md).
+
+## Voraussetzungen
+
+Bun (Version in `package.json`, `packageManager`) und Docker oder Podman mit Docker-kompatiblem Befehl für die E2E-Tests.
+
+```sh
+bun install
+git clone --depth 1 --branch v1 https://github.com/firsttris/workflows .checks-tool
+```
+
+## Starten
+
+Gegen eine vorhandene Instanz:
+
+```sh
+FORGEJO_URL=https://codeberg.org bun run dev
+```
+
+Gegen ein lokales Forgejo mit denselben Testdaten wie die E2E-Tests (Organisation `acme`, Benutzerin `alice`, Repos
+mit großen Ordnern, Branches, Tags, Releases, Mirror):
+
+```sh
+bun scripts/dev-forgejo.ts
+```
+
+Das Skript gibt den Befehl für `bun run dev` mit `FORGEJO_URL` und `FORGEJO_RENDER_TOKEN` aus. Verzweigt läuft dann auf
+<http://localhost:3000>.
+
+## Konfiguration
+
+Nur Umgebungsvariablen, beim Start geprüft (`src/server/config.ts`); die Liste steht in
+[`ARCHITECTURE.md`](../ARCHITECTURE.md#aufbau).
+
+## Prüfungen
+
+```sh
+bun run build       # auch für Lint und Typecheck: erzeugt src/routeTree.gen.ts und src/paraglide
+bun run lint        # Biome und checks
+bun run typecheck
+bun run test        # Vitest
+bun run e2e         # Playwright gegen Forgejo im Container
+bun run screenshots # docs/screenshots/, hell und dunkel
+```
+
+Die E2E-Tests starten `codeberg.org/forgejo/forgejo` in der Version aus `e2e/forgejo-version.ts` als Container
+`verzweigt-e2e-forgejo` (Port 3001), legen die Testdaten über die API an (`e2e/seed.ts`) und starten den gebauten
+Server auf Port 3100. Der Container bleibt stehen und wird beim nächsten Lauf wiederverwendet.
+
+## API-Client
+
+`bun run api:generate` erzeugt `src/server/forgejo/schema.gen.ts` aus der Swagger-Spezifikation der Forgejo-Version in
+`e2e/forgejo-version.ts`. Für eine neue Forgejo-Version: die Version dort ändern, `bun run api:generate`, dann alle
+Prüfungen.
+
+## Konventionen
+
+- Server-Funktionen in `src/server/fns/` exportieren nur `createServerFn`, Schemas und Konstanten. Was sie benutzen,
+  liegt in `src/server/*.ts`; sonst bleibt es nach dem Entfernen der Handler im Browser-Bundle hängen (Shiki,
+  sanitize-html).
+- Fehler aus Forgejo sind Werte (`Result`); `unwrap` macht daraus die 404-Seite oder die Fehlerseite.
+- Seiten laden ihre Daten im Loader mit `ensureQueryData` und lesen sie mit `useSuspenseQuery`, mit denselben
+  `queryOptions` aus `src/queries/`. So rendert der Server die Seite, und der Router lädt beim Hover vor.
+- Listen ab 100 Einträgen (Commits ab 40, Diff-Dateien ab 20) virtualisiert `src/components/VirtualList.tsx`.
+- Farben nur als Tokens aus `src/styles/themes/`; ein neues Theme ist eine Datei mit denselben Tokens.
+
+## Release
+
+**Actions → Bump version → Run workflow** (oder `bun run release:patch|minor|major`) taggt die Version;
+`.github/workflows/release.yml` baut daraus das Image `tristanteu/verzweigt` für amd64 und arm64 (Docker Hub und
+GHCR) und legt das GitHub-Release an. Dafür braucht das Repository die Secrets `DOCKER_PAT` (Docker Hub) und
+`BUMP_DEPLOY_KEY`.
