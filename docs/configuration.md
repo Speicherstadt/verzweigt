@@ -27,6 +27,6 @@ used only for rendering, never to fetch data, so visitors never see what that ac
 ## Rate limits
 
 Verzweigt calls the Forgejo API anonymously, like a visitor without login. Some public instances limit anonymous
-requests from data centres; Codeberg for example throttles repository search. Verzweigt then shows a notice instead of
+requests; Codeberg for example throttles repository search (HTTP 429). Verzweigt then shows a notice instead of
 the results, and owner pages fall back to listing the owner's repositories. Against your own Forgejo this does not
 happen unless you configured a limit.
