@@ -13,8 +13,8 @@ untrusted.
 - **Strict Content Security Policy.** Scripts run only with the nonce of the request; no inline handlers, no frames
   (`frame-ancestors 'none'`), no plugins.
 - **Raw files in a sandbox.** They are served with their own policy (`sandbox; default-src 'none'`) and
-  `X-Content-Type-Options: nosniff`. HTML, JavaScript and unknown types go out as plain text; images, PDF, audio and
-  video with their type. Paths with `.` or `..` segments are rejected, so a URL cannot leave the repository.
+  `X-Content-Type-Options: nosniff`. HTML, JavaScript and other text files go out as plain text, unknown binary files
+  as `application/octet-stream`; images, PDF, audio and video with their type. Paths with `.` or `..` segments are rejected, so a URL cannot leave the repository.
 - **Sanitised Markdown.** Rendered HTML passes a fixed list of tags, attributes and URL schemes; CSS classes only as
   Forgejo allows them, so a README cannot cover the interface.
 - **Anonymous access only** in this phase: Verzweigt sees what a visitor without login sees. The optional render token
