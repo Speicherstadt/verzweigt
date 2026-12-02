@@ -4,8 +4,8 @@ description: Verzweigt ships two themes, neutral and speicherstadt, each in ligh
 
 # Themes
 
-`THEME` picks one of the shipped themes; light, dark or "like the system" is each visitor's choice in the settings
-menu at the bottom of the sidebar.
+`THEME` picks one of the shipped themes; Light, Dark or System is each visitor's choice under **Appearance** in
+the Preferences menu at the bottom of the sidebar.
 
 | Theme | Look |
 | --- | --- |
