@@ -1,9 +1,10 @@
 /**
  * Testdaten für die E2E-Tests, nur über die Forgejo-API angelegt: Benutzer, Organisation und Repos mit Ordnern,
  * Markdown, Code, Binärdatei, großer Datei, großem Ordner, mehreren Branches, Tags, Releases mit Anhang, vielen Commits
- * (Paginierung), einem großen Diff, einem Mirror, einem leeren und einem privaten Repo.
+ * (Paginierung), einem großen Diff, einem Mirror, einem leeren und einem privaten Repo; Issues in e2e/seed-issues.ts.
  */
 import type { Forgejo } from "./forgejo.ts";
+import { seedIssues } from "./seed-issues.ts";
 
 export const SEED = {
   org: "acme",
@@ -19,13 +20,18 @@ export const SEED = {
   bigDiffFiles: 30,
 } as const;
 
-type Api = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T>;
+export type Api = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T>;
 
-function client({ url, token }: Forgejo): Api {
+/** Aufrufe mit dem Token des Administrators; mit `sudo` im Namen dieser Person (Header Sudo) */
+export function client({ url, token }: Forgejo, sudo?: string): Api {
   return async (method, path, body) => {
     const response = await fetch(`${url}/api/v1${path}`, {
       method,
-      headers: { Authorization: `token ${token}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `token ${token}`,
+        "Content-Type": "application/json",
+        ...(sudo ? { Sudo: sudo } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
@@ -301,6 +307,7 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
     headers: { Authorization: `token ${forgejo.token}` },
   });
   if (existing.ok) {
+    await seedIssues(forgejo);
     const commits = await api<{ sha: string; commit: { message: string } }[]>(
       "GET",
       `/repos/${SEED.org}/${SEED.repo}/commits?limit=100&stat=false&files=false&verification=false&path=fixtures`,
@@ -313,5 +320,6 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   const releaseId = await refsAndReleases(api);
   await attach(forgejo, releaseId);
   await otherRepos(api, forgejo);
+  await seedIssues(forgejo);
   return { bigDiffSha };
 }

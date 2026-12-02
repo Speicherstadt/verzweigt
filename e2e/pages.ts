@@ -1,6 +1,7 @@
 import { bigDiffSha, contextSha, sourcesSha } from "./data.ts";
+import { ISSUES } from "./seed-issues.ts";
 
-/** Alle Seiten aus Phase 1 mit Testdaten; dieselbe Liste prüfen axe (accessibility.spec.ts) und die Screenshots */
+/** Alle Seiten ohne Anmeldung mit Testdaten; dieselbe Liste prüft axe (accessibility.spec.ts) */
 export async function allPages(): Promise<{ name: string; path: string }[]> {
   const [big, small, context] = await Promise.all([bigDiffSha(), sourcesSha(), contextSha()]);
   return [
@@ -22,6 +23,24 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "commit-split", path: `/acme/showcase/commit/${big}?view=split` },
     { name: "commit-context", path: `/acme/showcase/commit/${context}` },
     { name: "releases", path: "/acme/showcase/releases" },
+    { name: "issues", path: "/acme/showcase/issues" },
+    { name: "issues-closed", path: "/acme/showcase/issues?state=closed" },
+    { name: "issue", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
+    { name: "milestones", path: "/acme/showcase/milestones" },
     { name: "not-found", path: "/acme/does-not-exist" },
+  ];
+}
+
+/** Seiten mit Anmeldung als alice (Speicherstand aus auth.setup.ts) */
+export function signedInPages(): { name: string; path: string }[] {
+  return [
+    { name: "dashboard", path: "/" },
+    { name: "explore-signed-in", path: "/explore" },
+    { name: "my-issues", path: "/issues" },
+    { name: "notifications", path: "/notifications?all=true" },
+    { name: "repo-signed-in", path: "/acme/showcase" },
+    { name: "private-repo", path: "/acme/secret" },
+    { name: "issue-triage", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
+    { name: "issue-new", path: "/acme/showcase/issues/new" },
   ];
 }

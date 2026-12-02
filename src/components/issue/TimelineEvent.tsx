@@ -1,0 +1,101 @@
+import { Link } from "@tanstack/react-router";
+import { CircleCheck, CircleDot, GitCommitHorizontal, Link2, Milestone, Pencil, Tag, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
+import type { TimelineItem } from "~/lib/types.ts";
+import { m } from "~/paraglide/messages.js";
+import { Avatar } from "../Avatar.tsx";
+import { LabelBadge } from "../IssueBits.tsx";
+import { RelativeTime } from "../RelativeTime.tsx";
+
+/** Ereignis in der Timeline (alles außer Kommentaren): Symbol, Person, Satz, Zeit */
+export function TimelineEvent({ item, owner, repo }: { item: TimelineItem; owner: string; repo: string }) {
+  const { icon, text } = describeEvent(item, owner, repo);
+  return (
+    <div className="flex items-center gap-3 py-1.5 pl-1 text-muted-foreground sm:pl-11">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted [&_svg]:size-3.5">
+        {icon}
+      </span>
+      <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+        <Avatar src={item.actor.avatar} name={item.actor.login} size={18} />
+        <span className="font-medium text-foreground">{item.actor.login}</span>
+        {text}
+        <RelativeTime iso={item.createdAt} />
+      </p>
+    </div>
+  );
+}
+
+function describeEvent(item: TimelineItem, owner: string, repo: string): { icon: ReactNode; text: ReactNode } {
+  switch (item.kind) {
+    case "close":
+      return { icon: <CircleCheck aria-hidden="true" />, text: m.timeline_closed() };
+    case "reopen":
+      return { icon: <CircleDot aria-hidden="true" />, text: m.timeline_reopened() };
+    case "label":
+      return {
+        icon: <Tag aria-hidden="true" />,
+        text: (
+          <>
+            {item.added ? m.timeline_label_added() : m.timeline_label_removed()}
+            {item.label ? <LabelBadge label={item.label} /> : null}
+          </>
+        ),
+      };
+    case "milestone":
+      return { icon: <Milestone aria-hidden="true" />, text: milestoneText(item) };
+    case "assignee":
+      return {
+        icon: <UserRound aria-hidden="true" />,
+        text: item.added
+          ? m.timeline_assigned({ login: item.assignee?.login ?? "" })
+          : m.timeline_unassigned({ login: item.assignee?.login ?? "" }),
+      };
+    case "title":
+      return {
+        icon: <Pencil aria-hidden="true" />,
+        text: m.timeline_title({ old: item.oldTitle, new: item.newTitle }),
+      };
+    case "commit_ref":
+      return {
+        icon: <GitCommitHorizontal aria-hidden="true" />,
+        text: (
+          <>
+            {m.timeline_commit_ref()}
+            <Link
+              to="/$owner/$repo/commit/$sha"
+              params={{ owner, repo, sha: item.commitSha }}
+              className="font-mono text-xs text-foreground hover:underline"
+            >
+              {item.commitSha.slice(0, 10)}
+            </Link>
+          </>
+        ),
+      };
+    default:
+      return { icon: <Link2 aria-hidden="true" />, text: refText(item) };
+  }
+}
+
+function milestoneText(item: TimelineItem): string {
+  if (!item.milestone) return m.timeline_milestone_removed({ milestone: item.oldMilestone });
+  if (!item.oldMilestone) return m.timeline_milestone_added({ milestone: item.milestone });
+  return m.timeline_milestone_changed({ old: item.oldMilestone, new: item.milestone });
+}
+
+function refText(item: TimelineItem): ReactNode {
+  const ref = item.ref;
+  if (!ref) return m.timeline_referenced();
+  // Ein Pull Request öffnet bis Phase 3 als Issue: Die API liefert ihn auch unter /issues/{index}
+  return (
+    <>
+      {m.timeline_referenced_from()}
+      <Link
+        to="/$owner/$repo/issues/$number"
+        params={{ owner: ref.owner, repo: ref.repo, number: String(ref.number) }}
+        className="min-w-0 truncate text-foreground hover:underline"
+      >
+        {ref.title} <span className="text-muted-foreground">{`${ref.owner}/${ref.repo}#${ref.number}`}</span>
+      </Link>
+    </>
+  );
+}
