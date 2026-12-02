@@ -13,3 +13,4 @@ playwright-report/
 .checks-tool
 .env
 *.log
+.claude/worktrees/
