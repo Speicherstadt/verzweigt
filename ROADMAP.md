@@ -69,8 +69,8 @@ geht über die API, außer:
 - **Konflikte:** nur `mergeable: false` am Pull Request, keine Liste der Dateien. Ein Merge, der nicht geht, antwortet
   mit 405 und je nach Grund verschiedenen Texten, bei Konflikten „Please try again later“ (`routers/api/v1/repo/pull.go`);
   Verzweigt zeigt eine eigene Meldung.
-- **Review als Entwurf** (`PENDING`) braucht einen Text, sonst 422 („requires a body“,
-  `routers/api/v1/repo/pull_review.go`); nur `COMMENT` geht auch mit Zeilenkommentaren allein.
+- **Review als Entwurf** (`PENDING`) braucht wie `REQUEST_CHANGES` einen Text, sonst 422 („requires a body“,
+  `routers/api/v1/repo/pull_review.go`); `APPROVED` geht ohne Text, `COMMENT` mit Zeilenkommentaren allein.
 - **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
 - **Logs von Actions** nur als Ganzes, ohne Stream: Laufende Jobs werden abgefragt.
 - **Projekte** haben in v17 keine API. In v18 kommen Projekte selbst; die Spalten sind bei Forgejo in Arbeit
