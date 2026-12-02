@@ -51,7 +51,7 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 
 - Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren
 - Organisationen: Teams, Mitglieder, Avatar, Webhooks
-- Projekte (Kanban) für Repos, Organisationen und Nutzer (ab Forgejo v18)
+- Projekte für Repos, Organisationen und Nutzer mit ihren Issues (ab Forgejo v18), als Kanban erst mit Spalten in der API
 - Administration: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota
 
 ## Grenzen der API
