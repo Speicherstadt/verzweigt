@@ -27,6 +27,16 @@ describe("authorizeUrl", () => {
 });
 
 describe("safeRedirect", () => {
+  it("lässt keinen Sprung auf eine fremde Adresse zu, auch nicht mit Tab, Zeilenumbruch oder Backslash", () => {
+    for (const evil of ["/\t/evil.example", "/\n/evil.example", "/\r\\evil.example", "/%09/x\\y", "/\u0000/evil"]) {
+      expect(safeRedirect(evil)).toBe("/");
+    }
+  });
+
+  it("behält Suche und Anker", () => {
+    expect(safeRedirect("/acme/showcase/issues?state=closed#top")).toBe("/acme/showcase/issues?state=closed#top");
+  });
+
   it("lässt Pfade auf Verzweigt durch", () => {
     expect(safeRedirect("/acme/showcase?tab=1")).toBe("/acme/showcase?tab=1");
   });

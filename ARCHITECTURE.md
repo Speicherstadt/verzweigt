@@ -74,7 +74,7 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 OAuth2 mit Forgejo als Provider (`src/server/auth/`), mit PKCE (S256):
 
 1. `GET /auth/login?redirect=…` legt `state` und `code_verifier` in ein kurzlebiges, verschlüsseltes Cookie
-   (`verzweigt_oauth`, 10 Minuten) und leitet zu `/login/oauth/authorize` von Forgejo.
+   (`verzweigt_oauth`, 10 Minuten; über HTTPS wie das Sitzungs-Cookie mit dem Präfix `__Host-`) und leitet zu `/login/oauth/authorize` von Forgejo.
 2. `GET /auth/callback` prüft `state`, tauscht den Code gegen Tokens, holt `/user` und setzt das Sitzungs-Cookie
    `verzweigt_session`; die Rückleitung erlaubt nur Pfade von Verzweigt (`safeRedirect`).
 3. `POST /auth/logout` löscht es.
@@ -85,7 +85,13 @@ entschlüsselt es einmal je Anfrage; der Client hängt das Token an jeden Aufruf
 `src/server/forgejo/client.ts`). Das Access-Token gilt bei Forgejo eine Stunde; eine Minute vor Ablauf erneuert
 `loadSession` es mit dem Refresh-Token. Forgejo macht ein Refresh-Token nach Gebrauch ungültig
 (`InvalidateRefreshTokens`), deshalb teilen sich gleichzeitige Anfragen derselben Sitzung eine Erneuerung
-(`refreshOnce`). Ohne Sitzung ruft Verzweigt die API anonym wie in Phase 1.
+(`refreshOnce`). Lehnt Forgejo das Refresh-Token ab, ist die Sitzung vorbei; ist Forgejo nicht erreichbar, bleibt das
+Cookie, und die Anfrage läuft anonym. Ohne Sitzung ruft Verzweigt die API anonym wie in Phase 1.
+
+Forgejo führt je Person und App einen Grant mit Zähler (`routers/web/auth/oauth.go`, `newAccessTokenResponse` und
+`handleRefreshToken`): Jede Anmeldung und jede Erneuerung macht die Refresh-Tokens aller anderen Sitzungen derselben
+Person ungültig. Wer sich auf einem zweiten Gerät anmeldet, ist deshalb auf dem ersten spätestens nach einer Stunde
+abgemeldet, solange `[oauth2] INVALIDATE_REFRESH_TOKENS` in Forgejo auf `true` (Standard) steht.
 
 Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts` nur von den eigenen Seiten an
 (`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit

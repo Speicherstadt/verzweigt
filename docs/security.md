@@ -27,7 +27,8 @@ untrusted.
 - **Forgejo checks the password.** Verzweigt never sees it: it uses OAuth2 with PKCE and a random `state`, and the
   redirect after sign-in may only point to a page of Verzweigt itself.
 - **The token stays on the server.** It lives in a cookie encrypted with AES-256-GCM (key derived from
-  `SESSION_SECRET`), marked `HttpOnly`, `SameSite=Lax` and, when `PUBLIC_URL` uses HTTPS, `Secure`. Scripts in the page
+  `SESSION_SECRET`), marked `HttpOnly`, `SameSite=Lax` and, when `PUBLIC_URL` uses HTTPS, `Secure` with the prefix
+`__Host-`, so a neighbouring subdomain cannot plant its own session. Scripts in the page
   cannot read it, and Verzweigt keeps no session store.
 - **Full rights of the person.** Forgejo grants OAuth2 tokens without scopes the access of the signed-in account, as
   in its own interface. Verzweigt asks Forgejo for every action; what the account may not do fails there.

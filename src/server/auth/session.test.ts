@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cookieOptions, needsRefresh } from "./session.ts";
+import { cookieName, cookieOptions, needsRefresh } from "./session.ts";
 
 const LOGIN = { publicUrl: "https://code.example.org", secret: "s".repeat(32), clientId: "c", clientSecret: "x" };
 
@@ -20,5 +20,12 @@ describe("cookieOptions", () => {
 
   it("lässt secure weg, wenn Verzweigt nur über http erreichbar ist (lokal)", () => {
     expect(cookieOptions({ ...LOGIN, publicUrl: "http://localhost:3000" }, 10).secure).toBe(false);
+  });
+});
+
+describe("cookieName", () => {
+  it("nutzt über HTTPS das Präfix __Host-, lokal über http nicht (Browser verlangen dafür Secure)", () => {
+    expect(cookieName(LOGIN, "verzweigt_session")).toBe("__Host-verzweigt_session");
+    expect(cookieName({ ...LOGIN, publicUrl: "http://localhost:3000" }, "verzweigt_session")).toBe("verzweigt_session");
   });
 });

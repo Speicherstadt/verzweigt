@@ -33,7 +33,17 @@ for visitors.
 4. Generate the session secret, for example with `openssl rand -base64 48`, and set it as `SESSION_SECRET`.
 
 Forgejo issues access tokens for one hour; Verzweigt renews them in the background, and a session lasts as long as
-Forgejo's refresh token (30 days by default). Changing `SESSION_SECRET` signs everyone out. How the session is
+Forgejo's refresh token (30 days by default). Changing `SESSION_SECRET` signs everyone out.
+
+Forgejo keeps one grant per account and application, and by default every sign-in or renewal invalidates the
+refresh tokens of that account's other sessions. Signing in on a second device therefore signs the first one out
+within an hour. To allow several devices, set this in Forgejo's `app.ini` (it makes stolen refresh tokens reusable,
+so weigh it):
+
+```ini
+[oauth2]
+INVALIDATE_REFRESH_TOKENS = false
+``` How the session is
 protected is in [Security](security.md#sign-in).
 
 ## Markdown rendering

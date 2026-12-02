@@ -1,7 +1,7 @@
 import { deleteCookie, getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
 import type { Viewer } from "../../lib/types.ts";
 import { config, type LoginConfig, loginConfig } from "../config.ts";
-import { refreshTokens, type Tokens } from "./oauth.ts";
+import { refreshTokens, type TokenResult, type Tokens } from "./oauth.ts";
 import { seal, unseal } from "./seal.ts";
 
 /**
@@ -10,7 +10,14 @@ import { seal, unseal } from "./seal.ts";
  * Sitzungsspeicher.
  */
 
-export const SESSION_COOKIE = "verzweigt_session";
+/**
+ * Über HTTPS mit dem Präfix __Host-: Dann nimmt der Browser das Cookie nur vom selben Host an, ohne Domain, und eine
+ * Nachbar-Subdomain kann kein eigenes unterschieben (Login-CSRF).
+ */
+export const cookieName = (login: LoginConfig, name: string) =>
+  login.publicUrl.startsWith("https://") ? `__Host-${name}` : name;
+const SESSION_NAME = "verzweigt_session";
+export const sessionCookie = (login: LoginConfig) => cookieName(login, SESSION_NAME);
 const PURPOSE = "session";
 /** So lange gilt das Refresh Token von Forgejo höchstens (REFRESH_TOKEN_EXPIRATION_TIME, 730 Stunden) */
 export const SESSION_MAX_AGE = 730 * 3600;
@@ -35,32 +42,40 @@ export const sealSession = (session: Session, login: LoginConfig) => seal(sessio
 /**
  * Forgejo macht ein Refresh Token beim Erneuern ungültig. Lädt eine Seite mehrere Daten gleichzeitig, erneuert nur die
  * erste Anfrage; die übrigen warten auf ihr Ergebnis. Eine Minute lang beantwortet dasselbe Ergebnis auch Anfragen,
- * die das alte Cookie noch mitschicken.
+ * die das alte Cookie noch mitschicken. War Forgejo nicht erreichbar, wird das Ergebnis nicht behalten: Die nächste
+ * Anfrage versucht es neu.
  */
-const refreshing = new Map<string, Promise<Tokens | null>>();
+const refreshing = new Map<string, Promise<TokenResult>>();
 
-function refreshOnce(login: LoginConfig, refreshToken: string): Promise<Tokens | null> {
+function refreshOnce(login: LoginConfig, refreshToken: string): Promise<TokenResult> {
   const running = refreshing.get(refreshToken);
   if (running) return running;
   const next = refreshTokens(config().FORGEJO_URL, login, refreshToken);
   refreshing.set(refreshToken, next);
-  setTimeout(() => refreshing.delete(refreshToken), 60_000).unref?.();
+  const forget = () => refreshing.delete(refreshToken);
+  next.then((result) => {
+    if (result === "unavailable") forget();
+    else setTimeout(forget, 60_000).unref?.();
+  });
   return next;
 }
 
 async function loadSession(): Promise<Session | null> {
   const login = loginConfig(config());
   if (!login) return null;
-  const stored = await unseal<Session>(getCookie(SESSION_COOKIE), login.secret, PURPOSE);
+  const name = sessionCookie(login);
+  const stored = await unseal<Session>(getCookie(name), login.secret, PURPOSE);
   if (!stored?.accessToken || !stored.viewer) return null;
   if (!needsRefresh(stored, Date.now())) return stored;
   const tokens = await refreshOnce(login, stored.refreshToken);
-  if (!tokens) {
-    deleteCookie(SESSION_COOKIE, { path: "/" });
+  // Nicht erreichbar: Cookie behalten, diese Anfrage läuft anonym; abgelehnt: die Sitzung ist vorbei
+  if (tokens === "unavailable") return null;
+  if (tokens === "rejected") {
+    deleteCookie(name, cookieOptions(login, 0));
     return null;
   }
   const session = { ...stored, ...tokens };
-  setCookie(SESSION_COOKIE, await sealSession(session, login), cookieOptions(login, SESSION_MAX_AGE));
+  setCookie(name, await sealSession(session, login), cookieOptions(login, SESSION_MAX_AGE));
   return session;
 }
 

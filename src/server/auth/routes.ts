@@ -2,7 +2,7 @@ import { config, loginConfig } from "../config.ts";
 import { toViewer } from "../forgejo/map.ts";
 import { authorizeUrl, codeChallenge, exchangeCode, randomToken, safeRedirect } from "./oauth.ts";
 import { seal, unseal } from "./seal.ts";
-import { cookieOptions, SESSION_COOKIE, SESSION_MAX_AGE, sealSession } from "./session.ts";
+import { cookieName, cookieOptions, SESSION_MAX_AGE, sealSession, sessionCookie } from "./session.ts";
 
 /**
  * Die Handler der Routen unter /auth/ (src/routes/auth/): Anmelden schickt zu Forgejo, der Rückweg tauscht den Code
@@ -10,7 +10,7 @@ import { cookieOptions, SESSION_COOKIE, SESSION_MAX_AGE, sealSession } from "./s
  * hält ein eigenes, kurzlebiges Cookie.
  */
 
-const FLOW_COOKIE = "verzweigt_oauth";
+const FLOW_NAME = "verzweigt_oauth";
 const FLOW_PURPOSE = "oauth";
 /** Zeit für die Anmeldung bei Forgejo, danach muss der Ablauf neu beginnen */
 const FLOW_MAX_AGE = 600;
@@ -44,7 +44,7 @@ export async function startLogin(request: Request): Promise<Response> {
     redirect: safeRedirect(new URL(request.url).searchParams.get("redirect")),
   };
   const cookie = serializeCookie(
-    FLOW_COOKIE,
+    cookieName(login, FLOW_NAME),
     await seal(flow, login.secret, FLOW_PURPOSE),
     cookieOptions(login, FLOW_MAX_AGE),
   );
@@ -60,11 +60,17 @@ const readCookie = (request: Request, name: string) =>
     ?.slice(name.length + 1);
 
 async function fetchViewer(accessToken: string) {
-  const response = await fetch(`${config().FORGEJO_URL}/api/v1/user`, {
-    headers: { authorization: `token ${accessToken}` },
-    signal: AbortSignal.timeout(15_000),
-  });
-  return response.ok ? toViewer(await response.json()) : null;
+  try {
+    const response = await fetch(`${config().FORGEJO_URL}/api/v1/user`, {
+      headers: { authorization: `token ${accessToken}` },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) console.error(`Forgejo ${response.status} /api/v1/user`);
+    return response.ok ? toViewer(await response.json()) : null;
+  } catch (error) {
+    console.error("Forgejo /api/v1/user unreachable:", error instanceof Error ? error.message : error);
+    return null;
+  }
 }
 
 /** GET /auth/callback?code=…&state=… */
@@ -72,16 +78,18 @@ export async function finishLogin(request: Request): Promise<Response> {
   const login = loginConfig(config());
   if (!login) return new Response("Not found", { status: 404 });
   const params = new URL(request.url).searchParams;
-  const flow = await unseal<Flow>(readCookie(request, FLOW_COOKIE), login.secret, FLOW_PURPOSE);
-  const clearFlow = serializeCookie(FLOW_COOKIE, "", cookieOptions(login, 0));
+  const flowName = cookieName(login, FLOW_NAME);
+  const flow = await unseal<Flow>(readCookie(request, flowName), login.secret, FLOW_PURPOSE);
+  const clearFlow = serializeCookie(flowName, "", cookieOptions(login, 0));
   const code = params.get("code");
   // Abgebrochen bei Forgejo, abgelaufen oder ein fremder Rückweg (CSRF): zurück, ohne Sitzung
   if (!flow || !code || params.get("state") !== flow.state) return redirectTo(flow?.redirect ?? "/", [clearFlow]);
   const tokens = await exchangeCode(config().FORGEJO_URL, login, code, flow.verifier);
-  const viewer = tokens && (await fetchViewer(tokens.accessToken));
-  if (!tokens || !viewer) return redirectTo(flow.redirect, [clearFlow]);
+  if (typeof tokens === "string") return redirectTo(flow.redirect, [clearFlow]);
+  const viewer = await fetchViewer(tokens.accessToken);
+  if (!viewer) return redirectTo(flow.redirect, [clearFlow]);
   const session = serializeCookie(
-    SESSION_COOKIE,
+    sessionCookie(login),
     await sealSession({ ...tokens, viewer }, login),
     cookieOptions(login, SESSION_MAX_AGE),
   );
@@ -94,5 +102,5 @@ export async function logout(request: Request): Promise<Response> {
   const form = await request.formData().catch(() => null);
   const redirect = safeRedirect(form?.get("redirect")?.toString());
   if (!login) return redirectTo(redirect);
-  return redirectTo(redirect, [serializeCookie(SESSION_COOKIE, "", cookieOptions(login, 0))]);
+  return redirectTo(redirect, [serializeCookie(sessionCookie(login), "", cookieOptions(login, 0))]);
 }

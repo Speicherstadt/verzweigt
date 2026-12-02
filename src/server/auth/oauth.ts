@@ -42,10 +42,18 @@ export function authorizeUrl(forgejoUrl: string, login: LoginConfig, state: stri
   return url.toString();
 }
 
-/** Nur Pfade auf Verzweigt selbst als Ziel nach der Anmeldung, nie eine fremde Adresse (offene Weiterleitung) */
+const LOCAL = "http://verzweigt.invalid";
+
+/**
+ * Nur Pfade auf Verzweigt selbst als Ziel nach der Anmeldung, nie eine fremde Adresse (offene Weiterleitung).
+ * Ziele mit Steuerzeichen oder Backslash werden abgelehnt, weil Browser jene beim Parsen entfernen und diesen als „/“
+ * lesen („/\t/evil“ wird „//evil“); jedes andere muss aufgelöst auf demselben Origin liegen.
+ */
 export function safeRedirect(target: string | null | undefined): string {
-  if (!target?.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) return "/";
-  return target;
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: genau die sollen abgelehnt werden
+  if (!target?.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(target)) return "/";
+  const url = new URL(target, LOCAL);
+  return url.origin === LOCAL ? `${url.pathname}${url.search}${url.hash}` : "/";
 }
 
 export type Tokens = { accessToken: string; refreshToken: string; expiresAt: number };
@@ -59,7 +67,13 @@ export function toTokens(body: TokenResponse, now: number): Tokens | null {
   return { accessToken: body.access_token, refreshToken: body.refresh_token, expiresAt: now + seconds * 1000 };
 }
 
-async function requestTokens(forgejoUrl: string, params: Record<string, string>): Promise<Tokens | null> {
+/**
+ * Tokens, oder warum nicht: „rejected“, wenn Forgejo den Code oder das Refresh Token ablehnt (dann ist die Sitzung
+ * vorbei), „unavailable“ bei Netzwerkfehler, Zeitüberschreitung oder 5xx (dann gilt das Refresh Token weiter).
+ */
+export type TokenResult = Tokens | "rejected" | "unavailable";
+
+async function requestTokens(forgejoUrl: string, params: Record<string, string>): Promise<TokenResult> {
   try {
     const response = await fetch(`${forgejoUrl}/login/oauth/access_token`, {
       method: "POST",
@@ -69,12 +83,12 @@ async function requestTokens(forgejoUrl: string, params: Record<string, string>)
     });
     if (!response.ok) {
       console.error(`OAuth token endpoint ${response.status}`);
-      return null;
+      return response.status >= 500 ? "unavailable" : "rejected";
     }
-    return toTokens((await response.json()) as TokenResponse, Date.now());
+    return toTokens((await response.json()) as TokenResponse, Date.now()) ?? "rejected";
   } catch (error) {
     console.error("OAuth token endpoint unreachable:", error instanceof Error ? error.message : error);
-    return null;
+    return "unavailable";
   }
 }
 
