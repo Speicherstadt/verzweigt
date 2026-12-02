@@ -10,6 +10,7 @@ Bun (Version in `package.json`, `packageManager`) und Docker oder Podman mit Doc
 ```sh
 bun install
 git clone --depth 1 --branch v1 https://github.com/firsttris/workflows .checks-tool
+bun install --frozen-lockfile --cwd .checks-tool
 ```
 
 ## Starten

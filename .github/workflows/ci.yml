@@ -36,6 +36,7 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: git clone --depth 1 --branch v1 https://github.com/firsttris/workflows .checks-tool
+      - run: bun install --frozen-lockfile --cwd .checks-tool
       # routeTree.gen.ts und src/paraglide entstehen beim Bauen; checks pages liest den Routenbaum
       - run: bun run build
       - run: bun run lint
