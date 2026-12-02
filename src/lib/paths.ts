@@ -53,6 +53,15 @@ export function encodePath(path: string): string {
   return splitSplat(path).map(encodeURIComponent).join("/");
 }
 
+/**
+ * Ob ein URL-Pfad ein Segment „.“ oder „..“ enthält, auch kodiert („%2e“). fetch löst solche Segmente auf, bevor die
+ * Anfrage Forgejo erreicht; ein Pfad aus der URL (raw/main/..%2F..) käme so aus dem Repo heraus. Git kennt keine
+ * Pfade mit diesen Segmenten.
+ */
+export function hasDotSegment(path: string): boolean {
+  return path.split("/").some((segment) => /^(\.|%2e){1,2}$/i.test(segment));
+}
+
 /** Splat aus Ref und Pfad für Links */
 export function joinSplat(ref: string, path = ""): string {
   return [ref, ...splitSplat(path)].join("/");

@@ -3,6 +3,7 @@ import {
   breadcrumbs,
   encodePath,
   formatLineRange,
+  hasDotSegment,
   joinSplat,
   looksLikeSha,
   parentPath,
@@ -86,5 +87,14 @@ describe("line ranges", () => {
     expect(selectLine(undefined, 7, true)).toEqual({ start: 7, end: 7 });
     expect(selectLine({ start: 7, end: 7 }, 3, true)).toEqual({ start: 3, end: 7 });
     expect(selectLine({ start: 3, end: 7 }, 12, false)).toEqual({ start: 12, end: 12 });
+  });
+});
+
+describe("hasDotSegment", () => {
+  it("finds . and .. segments, also encoded", () => {
+    expect(hasDotSegment("/repos/a/b/raw/../../version")).toBe(true);
+    expect(hasDotSegment("/repos/a/b/raw/./x")).toBe(true);
+    expect(hasDotSegment("/repos/a/b/raw/%2E%2e/x")).toBe(true);
+    expect(hasDotSegment("/repos/a/b/raw/.github/a..b/...")).toBe(false);
   });
 });

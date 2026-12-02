@@ -1,4 +1,5 @@
 import createClient from "openapi-fetch";
+import { hasDotSegment } from "../../lib/paths.ts";
 import { config } from "../config.ts";
 import { errorFromStatus, type Result } from "./errors.ts";
 import type { paths } from "./schema.gen.ts";
@@ -45,6 +46,8 @@ export async function call<T>(request: () => Promise<Fetched<T>>): Promise<Resul
 
 /** Rohe Antwort (Dateien, Diffs) mit derselben Fehlerzuordnung */
 export async function fetchRaw(path: string, init?: RequestInit): Promise<Result<Response>> {
+  // Pfade aus der URL nie über „..“ aus /repos/{owner}/{repo}/… hinaus (fetch normalisiert die Segmente)
+  if (hasDotSegment(path.split("?", 1)[0] ?? "")) return { ok: false, error: "not_found" };
   try {
     const response = await fetch(`${config().FORGEJO_URL}/api/v1${path}`, {
       ...init,
