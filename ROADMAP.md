@@ -40,3 +40,21 @@ Jede Phase ist in sich nutzbar. Was eine Phase noch nicht kann, verlinkt auf die
 - Repo-Einstellungen
 - Verweise in die Administration von Forgejo
 - Webhooks
+
+## Grenzen der API
+
+Gegen Forgejo 17.0.2 geprüft; was hier fehlt, verlinkt Verzweigt auf die Seite in Forgejo oder löst es selbst.
+
+- **Diskussion als erledigt markieren** gibt es nur im Web-UI (`POST …/resolve_conversation`,
+  `routers/web/web.go`); die API liefert den Zustand nur lesend (`resolver` am Review-Kommentar). Verzweigt zeigt ihn
+  und verlinkt zum Markieren nach Forgejo, bis die API es kann.
+- **Konflikte:** nur `mergeable: false` am Pull Request, keine Liste der Dateien. Ein Merge, der nicht geht, antwortet
+  mit 405 und je nach Grund verschiedenen Texten, bei Konflikten „Please try again later“ (`routers/api/v1/repo/pull.go`);
+  Verzweigt zeigt eine eigene Meldung.
+- **Review als Entwurf** (`PENDING`) braucht einen Text, sonst 422 („requires a body“,
+  `routers/api/v1/repo/pull_review.go`); nur `COMMENT` geht auch mit Zeilenkommentaren allein.
+- **Threads:** Die API kennt keine Antworten; Verzweigt gruppiert Zeilenkommentare nach Datei und Zeile. Die Timeline
+  enthält sie nicht, sie kommen je Review aus `…/reviews/{id}/comments`. Bearbeiten über
+  `PATCH /repos/{owner}/{repo}/issues/comments/{id}`.
+- **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
+- **Logs von Actions** nur als Ganzes, ohne Stream: Laufende Jobs werden abgefragt.
