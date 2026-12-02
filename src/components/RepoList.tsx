@@ -20,7 +20,7 @@ export function RepoList({ repos, showOwner = true }: { repos: RepoSummary[]; sh
           <Link
             to="/$owner/$repo"
             params={{ owner: repo.owner, repo: repo.name }}
-            className="flex items-center gap-3.5 px-4 py-3 hover:bg-muted/60"
+            className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-4 py-3 hover:bg-muted/60 sm:flex-nowrap"
           >
             <Avatar name={repo.name} size={32} square />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -30,7 +30,8 @@ export function RepoList({ repos, showOwner = true }: { repos: RepoSummary[]; sh
               </span>
               {repo.description ? <span className="truncate text-muted-foreground">{repo.description}</span> : null}
             </span>
-            <span className="hidden items-center gap-1.5 sm:flex">
+            {/* Auf dem Telefon unter dem Namen, damit privat, Mirror und Fork erkennbar bleiben */}
+            <span className="order-last flex basis-full items-center gap-1.5 pl-[46px] empty:hidden sm:order-none sm:basis-auto sm:pl-0">
               {repo.private ? (
                 <Badge>
                   <Lock aria-hidden="true" className="size-3" />

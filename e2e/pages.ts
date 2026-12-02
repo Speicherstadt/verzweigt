@@ -1,8 +1,8 @@
-import { bigDiffSha, sourcesSha } from "./data.ts";
+import { bigDiffSha, contextSha, sourcesSha } from "./data.ts";
 
 /** Alle Seiten aus Phase 1 mit Testdaten; dieselbe Liste prüfen axe (accessibility.spec.ts) und die Screenshots */
 export async function allPages(): Promise<{ name: string; path: string }[]> {
-  const [big, small] = await Promise.all([bigDiffSha(), sourcesSha()]);
+  const [big, small, context] = await Promise.all([bigDiffSha(), sourcesSha(), contextSha()]);
   return [
     { name: "explore", path: "/" },
     { name: "owner", path: "/acme" },
@@ -20,6 +20,7 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "commits", path: "/acme/showcase/commits/main" },
     { name: "commit", path: `/acme/showcase/commit/${small}` },
     { name: "commit-split", path: `/acme/showcase/commit/${big}?view=split` },
+    { name: "commit-context", path: `/acme/showcase/commit/${context}` },
     { name: "releases", path: "/acme/showcase/releases" },
     { name: "not-found", path: "/acme/does-not-exist" },
   ];

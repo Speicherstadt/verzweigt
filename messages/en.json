@@ -8,10 +8,21 @@
   "breadcrumbs_label": "Path",
   "clone": "Clone",
   "commit_label": "Commit",
-  "commit_parents": "{count} parent(s)",
+  "commit_parents": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} parent",
+        "n=other": "{count} parents"
+      }
+    }
+  ],
   "commits_empty": "No commits",
   "commits_on": "Commits on {date}",
+  "close": "Close",
   "copy": "Copy",
+  "copied": "Copied",
   "diff_added": "added",
   "diff_binary": "Binary file changed",
   "diff_collapse": "Collapse file",
@@ -20,7 +31,16 @@
   "diff_modified": "modified",
   "diff_renamed": "renamed",
   "diff_split": "Split",
-  "diff_summary": "{files} files changed",
+  "diff_summary": [
+    {
+      "declarations": ["input files", "local n = files: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{files} file changed",
+        "n=other": "{files} files changed"
+      }
+    }
+  ],
   "diff_too_large": "This diff is too large to show.",
   "diff_truncated": "The diff is too large; not all files are shown. Open it in Forgejo for the rest.",
   "diff_unified": "Unified",

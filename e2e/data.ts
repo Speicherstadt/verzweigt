@@ -19,6 +19,14 @@ export async function bigDiffSha(): Promise<string> {
   return sha;
 }
 
+/** Ein Commit am Changelog: ändert eine Datei mit Kontextzeilen (Zeilennummern in beiden Spalten) */
+export async function contextSha(): Promise<string> {
+  const commits = await commitsOf("CHANGELOG.md");
+  const sha = commits.find((c) => c.commit.message.trim() === `Changelog: entry ${SEED.changelogCommits}`)?.sha;
+  if (!sha) throw new Error("changelog commit missing");
+  return sha;
+}
+
 /** Der erste Commit mit Quellen, README und Bild (kleiner Diff) */
 export async function sourcesSha(): Promise<string> {
   const commits = await commitsOf("src");

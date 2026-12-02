@@ -55,7 +55,7 @@ function CommitPage() {
           <span className="ml-auto flex flex-wrap items-center gap-3 text-muted-foreground">
             {commit.parents.length > 0 ? (
               <span>
-                {m.commit_parents({ count: String(commit.parents.length) })}{" "}
+                {m.commit_parents({ count: commit.parents.length })}{" "}
                 {commit.parents.map((parent) => (
                   <Link
                     key={parent}
@@ -77,7 +77,7 @@ function CommitPage() {
       </section>
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-muted-foreground">
-          {m.diff_summary({ files: String(commit.stats.files) })}{" "}
+          {m.diff_summary({ files: commit.stats.files })}{" "}
           <span className="font-mono text-added-foreground">+{commit.stats.additions}</span>{" "}
           <span className="font-mono text-deleted-foreground">−{commit.stats.deletions}</span>
         </p>

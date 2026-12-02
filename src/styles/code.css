@@ -26,3 +26,8 @@
   --diff-expand-content--: var(--muted);
   font-family: var(--font-mono);
 }
+
+/* Die Bibliothek halbiert die Deckkraft der Zeilennummern (2,1:1); die Farbe kommt schon gedämpft aus dem Token */
+.diff-tailwindcss-wrapper .diff-style-root .opacity-\[0\.5\] {
+  opacity: 1;
+}

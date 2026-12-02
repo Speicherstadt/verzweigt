@@ -22,6 +22,7 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 | `foreground`, `subtle-foreground`, `muted-foreground` | Text in drei Stufen: Inhalt, Navigation, Nebensache |
 | `muted`, `border`, `border-subtle`, `ring` | Flächen für Hover und Code, Linien, Fokus |
 | `accent`, `accent-foreground`, `accent-soft` | Hauptaktion (Klonen), aktiver Tab, Auswahl |
+| `radius`, `font-ui`, `font-code` | Radius und Schriften; für alle Themes in `src/styles/app.css`, ein Theme darf sie überschreiben |
 | `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt) |
 
 - **`neutral`** (Standard): Zink wie shadcn/ui, schwarzer bzw. weißer Akzent.
@@ -35,7 +36,7 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 ## Typografie
 
 - Geist für die Oberfläche, Geist Mono für Code, SHAs, Pfade und Klon-Adressen; beide selbst gehostet.
-- Grundgröße 14 px, Nebentexte 12 px (`text-xs`); Überschriften nur so groß wie nötig (Repo-Name `text-xl`).
+- Grundgröße 14 px am `body` bei 16 px `rem`, damit die Maße von Tailwind stimmen; Nebentexte 12 px (`text-xs`); Überschriften nur so groß wie nötig (Repo-Name `text-xl`).
 - Zeiten relativ („vor 3 Tagen“), das genaue Datum im `title` und im `<time>` (`RelativeTime`).
 
 ## Layout

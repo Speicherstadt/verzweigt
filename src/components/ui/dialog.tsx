@@ -5,6 +5,7 @@ import { cn } from "~/lib/cn.ts";
 export const Dialog = D.Root;
 export const DialogTitle = D.Title;
 export const DialogDescription = D.Description;
+export const DialogClose = D.Close;
 
 export function DialogContent({ className, children, ...props }: ComponentProps<typeof D.Content>) {
   return (

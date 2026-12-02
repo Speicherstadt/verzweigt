@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { GitCommitHorizontal } from "lucide-react";
+import { cn } from "~/lib/cn.ts";
 import { commitTitle, dayKey, formatDate, shortSha } from "~/lib/format.ts";
 import type { CommitSummary } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -33,20 +34,26 @@ export function CommitList({ owner, repo, commits }: { owner: string; repo: stri
   const locale = getLocale();
   if (commits.length === 0)
     return <EmptyState icon={<GitCommitHorizontal aria-hidden="true" />} title={m.commits_empty()} />;
+  const rows = groupByDay(commits);
+  // Jede Zeile steht einzeln in der (virtualisierten) Liste; Rahmen und Rundung je Tag kommen daher aus den Nachbarn
+  const edges = (index: number) => ({
+    first: rows[index - 1]?.kind !== "commit",
+    last: rows[index + 1]?.kind !== "commit",
+  });
   return (
     <VirtualList
-      items={groupByDay(commits)}
+      items={rows}
       threshold={VIRTUALIZE_COMMITS_FROM}
       estimateSize={56}
       getKey={(row) => (row.kind === "day" ? `d:${row.day}` : row.commit.sha)}
-      render={(row) =>
+      render={(row, index) =>
         row.kind === "day" ? (
           <h2 className="flex items-center gap-2 px-4 pt-5 pb-2 text-[13px] font-medium text-muted-foreground">
             <GitCommitHorizontal aria-hidden="true" className="size-4" />
             {m.commits_on({ date: formatDate(row.iso, locale) })}
           </h2>
         ) : (
-          <CommitRow owner={owner} repo={repo} commit={row.commit} />
+          <CommitRow owner={owner} repo={repo} commit={row.commit} {...edges(index)} />
         )
       }
       as="div"
@@ -54,10 +61,28 @@ export function CommitList({ owner, repo, commits }: { owner: string; repo: stri
   );
 }
 
-function CommitRow({ owner, repo, commit }: { owner: string; repo: string; commit: CommitSummary }) {
+function CommitRow({
+  owner,
+  repo,
+  commit,
+  first,
+  last,
+}: {
+  owner: string;
+  repo: string;
+  commit: CommitSummary;
+  first: boolean;
+  last: boolean;
+}) {
   const params = { owner, repo, sha: commit.sha };
   return (
-    <div className="mx-4 flex items-center gap-3 border-x border-b border-border bg-surface px-4 py-2.5 first-of-type:rounded-t-lg">
+    <div
+      className={cn(
+        "mx-4 flex items-center gap-3 border-x border-b border-border bg-surface px-4 py-2.5",
+        first && "rounded-t-lg border-t",
+        last && "rounded-b-lg",
+      )}
+    >
       <Avatar src={commit.authorAvatar} name={commit.authorName} size={28} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Link to="/$owner/$repo/commit/$sha" params={params} className="truncate font-medium hover:underline">

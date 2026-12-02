@@ -49,7 +49,7 @@ export function RepoBrowser({
           {title}
         </h2>
         <span className="text-muted-foreground">{data.total}</span>
-        <search className="ml-auto flex min-w-0 flex-1 sm:max-w-xs">
+        <search className="ml-auto flex min-w-48 flex-1 basis-full sm:basis-auto sm:max-w-xs">
           <form onSubmit={submit} className="flex min-w-0 flex-1 items-center gap-2">
             <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border px-2.5 text-muted-foreground">
               <Search aria-hidden="true" className="size-3.5" />

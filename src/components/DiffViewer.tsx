@@ -1,7 +1,7 @@
 import { DiffModeEnum, DiffView } from "@git-diff-view/react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, FileWarning } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { collapsedByDefault } from "~/lib/diff.ts";
 import { joinSplat } from "~/lib/paths.ts";
@@ -139,13 +139,40 @@ function FileDiffBody({ file, mode, dark }: { file: DiffFile; mode: DiffMode; da
     );
   }
   return (
-    <DiffView
-      data={{ oldFile: { fileName: file.oldName }, newFile: { fileName: file.newName }, hunks: [file.patch] }}
-      diffViewMode={mode === "split" ? DiffModeEnum.Split : DiffModeEnum.Unified}
-      diffViewTheme={dark ? "dark" : "light"}
-      diffViewHighlight={false}
-      diffViewWrap={false}
-      diffViewFontSize={12.5}
-    />
+    <ScrollableByKeyboard label={file.newName || file.oldName}>
+      <DiffView
+        data={{ oldFile: { fileName: file.oldName }, newFile: { fileName: file.newName }, hunks: [file.patch] }}
+        diffViewMode={mode === "split" ? DiffModeEnum.Split : DiffModeEnum.Unified}
+        diffViewTheme={dark ? "dark" : "light"}
+        diffViewHighlight={false}
+        diffViewWrap={false}
+        diffViewFontSize={12.5}
+      />
+    </ScrollableByKeyboard>
   );
+}
+
+/**
+ * Die Bibliothek scrollt breite Diffs in eigenen Containern, die die Tastatur nicht erreicht (axe
+ * scrollable-region-focusable, etwa auf dem Telefon); sie bekommen tabindex und einen Namen.
+ */
+function ScrollableByKeyboard({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const mark = () => {
+      for (const element of root.querySelectorAll<HTMLElement>(".diff-table-scroll-container:not([tabindex])")) {
+        element.tabIndex = 0;
+        element.setAttribute("role", "region");
+        element.setAttribute("aria-label", label);
+      }
+    };
+    mark();
+    // Die Ansicht baut ihre Container bei Modus, Theme und Messung neu
+    const observer = new MutationObserver(mark);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [label]);
+  return <div ref={ref}>{children}</div>;
 }

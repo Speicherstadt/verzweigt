@@ -7,6 +7,16 @@
 @import "./markdown.css";
 @import "./code.css";
 
+/*
+ * Schrift und Radius gelten für jedes Theme; ein Theme kann sie überschreiben. Eigene Namen, weil Tailwind --font-sans
+ * und --font-mono selbst an :root setzt (in @theme unten) und sie sonst auf sich selbst verwiesen.
+ */
+:root {
+  --radius: 0.5rem;
+  --font-ui: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+}
+
 /* Hell, dunkel oder wie das System: light-dark() in den Themes folgt color-scheme */
 :root[data-mode="light"] {
   color-scheme: light;
@@ -51,8 +61,8 @@
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
   --shadow-popover: var(--shadow-popover);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
 }
 
 @layer base {
@@ -63,11 +73,13 @@
     font-family: var(--font-sans);
     background: var(--background);
     color: var(--foreground);
-    font-size: 14px;
     -webkit-font-smoothing: antialiased;
   }
+  /* 14 px Text bei 16 px rem, damit die Maße von Tailwind stimmen (DESIGN.md, Typografie) */
   body {
     min-height: 100dvh;
+    font-size: 14px;
+    line-height: 1.5;
   }
   a {
     color: inherit;

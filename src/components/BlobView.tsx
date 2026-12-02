@@ -1,4 +1,4 @@
-import { Check, Copy, Download, FileQuestion, FileText } from "lucide-react";
+import { Download, FileQuestion, FileText } from "lucide-react";
 import { useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { formatBytes } from "~/lib/format.ts";
@@ -6,11 +6,11 @@ import { encodePath, joinSplat } from "~/lib/paths.ts";
 import type { Blob } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { getLocale } from "~/paraglide/runtime.js";
-import { useCopy } from "./CloneButton.tsx";
+import { CopyButton } from "./CloneButton.tsx";
 import { CodeView } from "./CodeView.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { Markdown } from "./Markdown.tsx";
-import { Button, buttonVariants } from "./ui/button.tsx";
+import { buttonVariants } from "./ui/button.tsx";
 
 /** URL der Rohdatei über Verzweigt (src/routes/$owner/$repo/raw.$.ts) */
 export function rawUrl(owner: string, repo: string, ref: string, path: string, download = false): string {
@@ -34,9 +34,8 @@ export function BlobView({
 }) {
   const locale = getLocale();
   const [preview, setPreview] = useState(true);
-  const [copied, copy] = useCopy();
   const raw = rawUrl(owner, repo, gitRef, path);
-  const copyText = async () => copy(await (await fetch(raw)).text());
+  const copyText = async () => (await fetch(raw)).text();
   const lineCount = "lineCount" in blob ? blob.lineCount : undefined;
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={path}>
@@ -76,11 +75,7 @@ export function BlobView({
           >
             <Download aria-hidden="true" />
           </a>
-          {blob.kind === "code" || blob.kind === "markdown" ? (
-            <Button variant="outline" size="icon-sm" onClick={() => void copyText()} aria-label={m.copy()}>
-              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-            </Button>
-          ) : null}
+          {blob.kind === "code" || blob.kind === "markdown" ? <CopyButton text={copyText} /> : null}
         </div>
       </div>
       <BlobBody

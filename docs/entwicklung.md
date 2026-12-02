@@ -49,7 +49,9 @@ bun run screenshots # docs/screenshots/, hell und dunkel
 
 Die E2E-Tests starten `codeberg.org/forgejo/forgejo` in der Version aus `e2e/forgejo-version.ts` als Container
 `verzweigt-e2e-forgejo` (Port 3001), legen die Testdaten über die API an (`e2e/seed.ts`) und starten den gebauten
-Server auf Port 3100. Der Container bleibt stehen und wird beim nächsten Lauf wiederverwendet.
+Server auf Port 3100, dazu einen zweiten mit `THEME=speicherstadt` auf 3101. axe prüft jede Seite hell und
+dunkel auf dem Desktop, im Theme `speicherstadt` und in Telefon-Breite (Projekte in `playwright.config.ts`).
+Der Container bleibt stehen und wird beim nächsten Lauf wiederverwendet.
 
 ## API-Client
 

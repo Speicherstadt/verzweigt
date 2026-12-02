@@ -26,12 +26,15 @@ export function DropdownMenuRadioItem({ className, children, ...props }: Compone
   return (
     <M.RadioItem
       className={cn(
-        "flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-muted data-[state=checked]:font-medium",
+        "group flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-muted data-[state=checked]:font-medium",
         className,
       )}
       {...props}
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-transparent data-[state=checked]:bg-foreground" />
+      <span
+        aria-hidden="true"
+        className="size-1.5 rounded-full bg-transparent group-data-[state=checked]:bg-foreground"
+      />
       {children}
     </M.RadioItem>
   );

@@ -8,10 +8,21 @@
   "breadcrumbs_label": "Pfad",
   "clone": "Klonen",
   "commit_label": "Commit",
-  "commit_parents": "{count} Eltern",
+  "commit_parents": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} übergeordneter Commit",
+        "n=other": "{count} übergeordnete Commits"
+      }
+    }
+  ],
   "commits_empty": "Keine Commits",
   "commits_on": "Commits am {date}",
+  "close": "Schließen",
   "copy": "Kopieren",
+  "copied": "Kopiert",
   "diff_added": "neu",
   "diff_binary": "Binärdatei geändert",
   "diff_collapse": "Datei einklappen",
@@ -20,7 +31,16 @@
   "diff_modified": "geändert",
   "diff_renamed": "umbenannt",
   "diff_split": "Geteilt",
-  "diff_summary": "{files} Dateien geändert",
+  "diff_summary": [
+    {
+      "declarations": ["input files", "local n = files: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{files} Datei geändert",
+        "n=other": "{files} Dateien geändert"
+      }
+    }
+  ],
   "diff_too_large": "Der Diff ist zu groß für die Anzeige.",
   "diff_truncated": "Der Diff ist zu groß, nicht alle Dateien werden gezeigt. Den Rest zeigt Forgejo.",
   "diff_unified": "Einspaltig",

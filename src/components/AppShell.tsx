@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Search } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import type { Mode } from "~/lib/preferences.ts";
 import type { AppInfo } from "~/lib/types.ts";
@@ -9,7 +9,7 @@ import { LogoMark } from "./Logo.tsx";
 import { PaletteContext } from "./palette-context.ts";
 import { SidebarContent } from "./Sidebar.tsx";
 import { Button } from "./ui/button.tsx";
-import { Dialog, DialogContent, DialogTitle } from "./ui/dialog.tsx";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "./ui/dialog.tsx";
 
 /** Seitenleiste links (ab md), auf dem Telefon eine Kopfzeile mit Menü; dazu die Befehlspalette */
 export function AppShell({ app, mode, children }: { app: AppInfo; mode: Mode; children: ReactNode }) {
@@ -61,6 +61,11 @@ export function AppShell({ app, mode, children }: { app: AppInfo; mode: Mode; ch
           }}
         >
           <DialogTitle className="sr-only">{m.nav_menu()}</DialogTitle>
+          <DialogClose asChild>
+            <Button variant="ghost" size="icon-sm" aria-label={m.close()} className="absolute top-3 right-3 z-10">
+              <X aria-hidden="true" />
+            </Button>
+          </DialogClose>
           <div className="h-[70dvh]">
             <SidebarContent app={app} mode={mode} />
           </div>

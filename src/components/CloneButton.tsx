@@ -16,8 +16,27 @@ export function useCopy(): [boolean, (text: string) => void] {
   return [copied, copy];
 }
 
-function CloneRow({ label, url }: { label: string; url: string }) {
+/** Kopier-Knopf mit Haken und einer Ansage für Screenreader; `text` darf den Text erst beim Klick holen */
+export function CopyButton({ text }: { text: () => string | Promise<string> }) {
   const [copied, copy] = useCopy();
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="icon-sm"
+        onClick={() => void Promise.resolve(text()).then(copy)}
+        aria-label={m.copy()}
+      >
+        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      </Button>
+      <span role="status" className="sr-only">
+        {copied ? m.copied() : ""}
+      </span>
+    </>
+  );
+}
+
+function CloneRow({ label, url }: { label: string; url: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
@@ -29,9 +48,7 @@ function CloneRow({ label, url }: { label: string; url: string }) {
           onFocus={(event) => event.currentTarget.select()}
           className="h-8 min-w-0 flex-1 rounded-md border border-border bg-muted px-2 font-mono text-xs"
         />
-        <Button variant="outline" size="icon-sm" onClick={() => copy(url)} aria-label={m.copy()}>
-          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        </Button>
+        <CopyButton text={() => url} />
       </div>
     </div>
   );
