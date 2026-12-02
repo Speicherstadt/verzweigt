@@ -1,6 +1,6 @@
 # Baut docs/ mit Zensical und veröffentlicht sie auf GitHub Pages: https://speicherstadt.github.io/verzweigt/
-# In Pull Requests nur bauen, nicht veröffentlichen: so fällt ein kaputter Link oder eine fehlende Seite in der
-# Navigation schon vor dem Merge auf (--strict).
+# In Pull Requests nur bauen, nicht veröffentlichen: so fällt ein kaputter Link schon vor dem Merge auf (--strict).
+# Eine Seite, die in nav fehlt, bricht den Build nicht ab (Zensical 0.1.4); sie gehört von Hand in mkdocs.yml.
 # Voraussetzung einmalig: Settings → Pages → Source "GitHub Actions" (configure-pages mit enablement schaltet das
 # beim ersten Lauf selbst ein); Pages aus einem privaten Repo braucht einen bezahlten Plan.
 name: Docs

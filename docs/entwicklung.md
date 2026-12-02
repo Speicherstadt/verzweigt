@@ -88,8 +88,7 @@ pip install -r requirements-docs.txt
 zensical serve
 ```
 
-Der Workflow `docs.yml` baut in jedem Pull Request, der `docs/` berührt, mit `--strict` (kaputte Links, Seiten ohne
-Navigation) und veröffentlicht nach dem Merge auf GitHub Pages.
+Der Workflow `docs.yml` baut in jedem Pull Request, der `docs/` berührt, mit `--strict` (kaputte Links und Anker) und veröffentlicht nach dem Merge auf GitHub Pages.
 
 ## Release
 
