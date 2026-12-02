@@ -14,7 +14,7 @@
     "lint": "bun --bun biome check --error-on-warnings && checks",
     "format": "bun --bun biome format --write",
     "test": "bun --bun vitest run",
-    "e2e": "bun --bun playwright test",
+    "e2e": "bun run build && bun --bun playwright test",
     "screenshots": "SCREENSHOTS=1 bun --bun playwright test screenshots.spec.ts",
     "api:generate": "bun scripts/api-generate.ts",
     "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide",

@@ -31,6 +31,7 @@ export function AppShell({ app, mode, children }: { app: AppInfo; mode: Mode; ch
           <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-sidebar px-4 py-2 md:hidden">
             <Link to="/" className="flex items-center gap-2 font-semibold">
               <LogoMark className="size-7" />
+              {/* i18n-ignore: Produktname */}
               Verzweigt
             </Link>
             <span className="flex-1" />

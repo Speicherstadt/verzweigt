@@ -1,7 +1,7 @@
 import { encodePath } from "../lib/paths.ts";
 import { config } from "./config.ts";
-import { resolveSplat } from "./fns/refs.ts";
 import { fetchRaw } from "./forgejo/client.ts";
+import { resolveSplat } from "./refs.ts";
 import { RAW_CSP } from "./security.ts";
 
 /**

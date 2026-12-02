@@ -1,0 +1,27 @@
+import { test } from "@playwright/test";
+
+/**
+ * Screenshots der Hauptseiten für README und docs/, hell und dunkel. Läuft nur mit SCREENSHOTS=1 (bun run screenshots);
+ * die Bilder landen in docs/screenshots/.
+ */
+
+const PAGES = [
+  { name: "explore", path: "/" },
+  { name: "repo", path: "/acme/showcase" },
+  { name: "blob", path: "/acme/showcase/blob/main/src/main.ts#L4-L7" },
+  { name: "commits", path: "/acme/showcase/commits/main" },
+];
+
+test.skip(!process.env.SCREENSHOTS, "nur mit SCREENSHOTS=1");
+test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+
+for (const scheme of ["light", "dark"] as const) {
+  for (const { name, path } of PAGES) {
+    test(`${name} ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await page.screenshot({ path: `docs/screenshots/${name}-${scheme}.png` });
+    });
+  }
+}

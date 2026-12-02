@@ -50,6 +50,7 @@ export function SidebarContent({ app, mode }: { app: AppInfo; mode: Mode }) {
       <Link to="/" className="flex items-center gap-2.5 rounded-md px-1.5 py-1">
         <LogoMark />
         <span className="flex min-w-0 flex-col leading-tight">
+          {/* i18n-ignore: Produktname */}
           <span className="font-semibold">Verzweigt</span>
           <span className="truncate text-xs text-muted-foreground">{app.instance}</span>
         </span>

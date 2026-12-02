@@ -9,7 +9,8 @@ import { type BundledLanguage, bundledLanguagesInfo, createHighlighter, type Hig
 export const HIGHLIGHT_MAX_BYTES = 512 * 1024;
 export const HIGHLIGHT_MAX_LINES = 10_000;
 
-const THEMES = { light: "github-light", dark: "github-dark" } as const;
+// Die „default“-Varianten, weil Kommentare in github-dark auf dunklem Grund unter 4,5:1 Kontrast liegen
+const THEMES = { light: "github-light-default", dark: "github-dark-default" } as const;
 
 /** Dateinamen ohne Endung, die Shiki unter anderem Namen kennt */
 const BY_NAME: Record<string, string> = {

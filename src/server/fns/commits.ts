@@ -4,7 +4,7 @@ import { diffStats, parseDiff } from "../../lib/diff.ts";
 import type { CommitDetail, CommitSummary, Page } from "../../lib/types.ts";
 import { call, fetchRaw, forgejo } from "../forgejo/client.ts";
 import { toCommitSummary } from "../forgejo/map.ts";
-import { resolveSplat } from "./refs.ts";
+import { resolveSplat } from "../refs.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 /** Commit-Listen und einzelne Commits mit Diff */

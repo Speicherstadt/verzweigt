@@ -29,7 +29,7 @@ describe("sanitizeMarkdown", () => {
       F,
     );
     expect(html).toContain('rel="noopener noreferrer nofollow"');
-    expect(html).toContain('<input type="checkbox" disabled checked />');
+    expect(html).toContain('<input type="checkbox" disabled aria-label="☑" checked />');
     expect(html).not.toContain('type="text"');
   });
 });

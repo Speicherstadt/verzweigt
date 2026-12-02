@@ -76,8 +76,8 @@ export async function startForgejo(port: number): Promise<string> {
   return url;
 }
 
-/** Legt den Administrator an (falls nötig) und gibt ein Token mit allen Rechten zurück */
-export async function adminToken(url: string): Promise<string> {
+/** Legt den Administrator an, falls es ihn noch nicht gibt */
+function ensureAdmin(): void {
   try {
     docker(
       "exec",
@@ -101,16 +101,27 @@ export async function adminToken(url: string): Promise<string> {
     const { stdout = "", stderr = "", message = "" } = error as { stdout?: string; stderr?: string; message?: string };
     if (!`${stdout}${stderr}${message}`.includes("already exists")) throw error;
   }
+}
+
+/** Neues Token des Administrators mit den angegebenen Rechten */
+export async function createToken(url: string, scopes: string[]): Promise<string> {
+  ensureAdmin();
   const basic = Buffer.from(`${ADMIN.username}:${ADMIN.password}`).toString("base64");
   const response = await fetch(`${url}/api/v1/users/${ADMIN.username}/tokens`, {
     method: "POST",
     headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ name: `e2e-${Date.now()}`, scopes: ["all"] }),
+    body: JSON.stringify({ name: `e2e-${scopes.join("-")}-${Date.now()}`, scopes }),
   });
   if (!response.ok) throw new Error(`Token: ${response.status} ${await response.text()}`);
   const { sha1 } = (await response.json()) as { sha1: string };
   return sha1;
 }
+
+/** Token mit allen Rechten, für die Testdaten */
+export const adminToken = (url: string) => createToken(url, ["all"]);
+
+/** Token nur für POST /markdown (FORGEJO_RENDER_TOKEN) */
+export const renderToken = (url: string) => createToken(url, ["read:misc"]);
 
 export function stopForgejo(): void {
   try {

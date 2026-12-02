@@ -11,7 +11,13 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
 
 export default defineConfig({
   server: { port: 3000 },
-  resolve: { alias: { "~": fileURLToPath(new URL("./src", import.meta.url)) } },
+  resolve: {
+    alias: {
+      "~": fileURLToPath(new URL("./src", import.meta.url)),
+      // Diffs ohne Highlighting: highlight.js nicht mitliefern (src/lib/diff-highlighter-stub.ts)
+      "@git-diff-view/lowlight": fileURLToPath(new URL("./src/lib/diff-highlighter-stub.ts", import.meta.url)),
+    },
+  },
   define: { __VERZWEIGT_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     paraglideVitePlugin({

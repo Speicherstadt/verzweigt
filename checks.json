@@ -3,11 +3,20 @@
     "include": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
     "exclude": ["**/*.test.*", "**/*.gen.ts", "src/paraglide/**"]
   },
-  "pages": { "routeTree": "src/routeTree.gen.ts", "specs": ["e2e/accessibility.spec.ts"] },
+  "pages": {
+    "routeTree": "src/routeTree.gen.ts",
+    "specs": ["e2e/accessibility.spec.ts"],
+    "ignore": ["^/api/", "/raw/\\$$"]
+  },
   "i18n": {
     "project": "project.inlang",
     "include": ["src/**/*.{ts,tsx}"],
     "exclude": ["**/*.test.*", "**/*.gen.ts", "src/paraglide/**"]
   },
-  "cycles": { "modules": ["src/components", "src/lib", "src/server", "src/routes"], "aliases": { "~/": "src/" } }
+  "cycles": {
+    "modules": ["src/components", "src/lib", "src/server", "src/routes", "src/queries"],
+    "aliases": {
+      "~/": "src/"
+    }
+  }
 }

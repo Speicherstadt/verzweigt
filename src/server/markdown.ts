@@ -43,7 +43,7 @@ export function sanitizeMarkdown(html: string, forgejoBase: string): string {
       a: ["href", "name", "rel"],
       img: ["src", "alt", "width", "height", "loading"],
       source: ["srcset", "media", "type"],
-      input: ["type", "checked", "disabled"],
+      input: ["type", "checked", "disabled", "aria-label"],
       td: ["colspan", "rowspan", "align"],
       th: ["colspan", "rowspan", "align", "scope"],
       ol: ["start", "type"],
@@ -65,14 +65,21 @@ export function sanitizeMarkdown(html: string, forgejoBase: string): string {
         const src = attribs.src ? rewriteForgejoLink(attribs.src, forgejoBase, "image").href : "";
         return { tagName, attribs: { ...attribs, src, loading: "lazy" } };
       },
-      // Nur Checkboxen von Aufgabenlisten, immer schreibgeschützt
-      input: (tagName, attribs) => ({
-        tagName,
-        attribs:
-          attribs.type === "checkbox"
-            ? { type: "checkbox", disabled: "", ...(attribs.checked !== undefined ? { checked: "" } : {}) }
-            : {},
-      }),
+      // Nur Checkboxen von Aufgabenlisten, immer schreibgeschützt; das Zeichen als Name, damit Screenreader den Zustand
+      // ohne übersetzten Text vorlesen (der Server kennt beim Säubern die Sprache nicht)
+      input: (tagName, attribs) => {
+        if (attribs.type !== "checkbox") return { tagName, attribs: {} };
+        const checked = attribs.checked !== undefined;
+        return {
+          tagName,
+          attribs: {
+            type: "checkbox",
+            disabled: "",
+            "aria-label": checked ? "☑" : "☐",
+            ...(checked ? { checked: "" } : {}),
+          },
+        };
+      },
     },
     exclusiveFilter: (frame) => frame.tag === "input" && frame.attribs.type !== "checkbox",
   });

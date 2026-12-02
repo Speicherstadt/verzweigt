@@ -48,7 +48,9 @@ export function CloneButton({ https, ssh }: { https: string; ssh: string }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="flex w-80 flex-col gap-3 p-3">
+        {/* i18n-ignore: Protokollnamen */}
         {https ? <CloneRow label="HTTPS" url={https} /> : null}
+        {/* i18n-ignore: Protokollnamen */}
         {ssh ? <CloneRow label="SSH" url={ssh} /> : null}
       </PopoverContent>
     </Popover>
