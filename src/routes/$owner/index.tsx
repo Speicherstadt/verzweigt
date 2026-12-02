@@ -23,7 +23,7 @@ export const Route = createFileRoute("/$owner/")({
   loaderDeps: ({ search }) => search,
   loader: async ({ context, params, deps }) => {
     const owner = await context.queryClient.ensureQueryData(ownerQuery(params.owner));
-    await context.queryClient.ensureQueryData(repoSearchQuery({ ...deps, ownerId: owner.id }));
+    await context.queryClient.ensureQueryData(repoSearchQuery({ ...deps, ownerId: owner.id, owner: owner.login }));
     return { title: owner.fullName || owner.login };
   },
   head: ({ loaderData }) => pageTitle(loaderData?.title),
@@ -34,7 +34,7 @@ function OwnerPage() {
   const params = Route.useParams();
   const search = Route.useSearch();
   const { data: owner } = useSuspenseQuery(ownerQuery(params.owner));
-  const { data } = useSuspenseQuery(repoSearchQuery({ ...search, ownerId: owner.id }));
+  const { data } = useSuspenseQuery(repoSearchQuery({ ...search, ownerId: owner.id, owner: owner.login }));
   return (
     <div className="flex flex-col gap-7 px-6 pt-7 pb-12 md:px-9">
       <header className="flex flex-wrap items-start gap-4">

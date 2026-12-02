@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { Hourglass, Search } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import type { Page, RepoSummary } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -79,7 +79,16 @@ export function RepoBrowser({
           </select>
         </label>
       </div>
-      <RepoList repos={data.items} showOwner={showOwner} />
+      {data.limited ? (
+        <p
+          role="status"
+          className="flex items-center gap-2 border-b border-border bg-warning px-4 py-2.5 text-warning-foreground"
+        >
+          <Hourglass aria-hidden="true" className="size-4 shrink-0" />
+          {m.repos_limited()}
+        </p>
+      ) : null}
+      {data.limited && data.items.length === 0 ? null : <RepoList repos={data.items} showOwner={showOwner} />}
       <div className="px-4 pb-3">
         <Pagination
           page={data.page}

@@ -59,4 +59,16 @@ describe("local rendering", () => {
     expect(html).toContain('src="/acme/app/raw/main/logo.png"');
     expect(html).toContain('type="checkbox"');
   });
+
+  it("resolves relative paths in raw HTML against the context", () => {
+    const base = "https://forgejo.example/acme/showcase/src/branch/main/docs";
+    const html = sanitizeMarkdown(
+      '<img src="./assets/logo.svg"><a href="guide.md">g</a><a href="#top">t</a>',
+      "https://forgejo.example",
+      base,
+    );
+    expect(html).toContain('src="/acme/showcase/raw/main/docs/assets/logo.svg"');
+    expect(html).toContain('href="/acme/showcase/blob/main/docs/guide.md"');
+    expect(html).toContain('href="#top"');
+  });
 });

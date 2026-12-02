@@ -15,6 +15,8 @@ export const repoSearchSchema = z.object({
   page: z.number().int().min(1).max(10_000).default(1),
   limit: z.number().int().min(1).max(50).default(20),
   ownerId: z.number().int().optional(),
+  /** Login zur ownerId, für die Liste ohne Suche, wenn Forgejo die Suche drosselt */
+  owner: z.string().max(100).optional(),
 });
 
 export type RepoSearch = z.input<typeof repoSearchSchema>;
@@ -22,6 +24,11 @@ export type RepoSearch = z.input<typeof repoSearchSchema>;
 /** Alphabetisch aufsteigend, alles andere absteigend (neueste, meiste Sterne zuerst) */
 const orderFor = (sort: RepoSort) => (sort === "alpha" ? "asc" : "desc");
 
+/**
+ * Repos über GET /repos/search. Manche Instanzen drosseln die Suche für anonyme Abrufe (Codeberg antwortet mit 429).
+ * Dann zeigt eine Owner-Seite ohne Suchbegriff die einfache Liste GET /users/{owner}/repos (in Forgejos Reihenfolge),
+ * Erkunden eine leere Liste mit Hinweis; beide mit `limited`, statt die ganze Seite als Fehler zu zeigen.
+ */
 export const searchRepos = createServerFn({ method: "GET" })
   .validator(repoSearchSchema)
   .handler(async ({ data }): Promise<Page<RepoSummary>> => {
@@ -41,9 +48,19 @@ export const searchRepos = createServerFn({ method: "GET" })
         },
       }),
     );
+    const page = { page: data.page, limit: data.limit };
+    if (!result.ok && result.error === "rate_limited") {
+      if (!data.owner || data.q) return { items: [], total: 0, ...page, limited: true };
+      const list = await call(() =>
+        forgejo().GET("/users/{username}/repos", {
+          params: { path: { username: data.owner ?? "" }, query: { page: data.page, limit: data.limit } },
+        }),
+      );
+      const { data: repos, total } = unwrapPage(list);
+      return { items: repos.map(toRepoSummary), total, ...page, limited: true };
+    }
     const { data: body, total } = unwrapPage(result);
-    const items = (body.data ?? []).map(toRepoSummary);
-    return { items, total, page: data.page, limit: data.limit };
+    return { items: (body.data ?? []).map(toRepoSummary), total, ...page };
   });
 
 const ownerSchema = z.object({ owner: z.string().min(1).max(100) });

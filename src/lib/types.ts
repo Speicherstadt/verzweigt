@@ -46,7 +46,14 @@ export type Repo = RepoSummary & {
   parent: string;
 };
 
-export type Page<T> = { items: T[]; total: number; page: number; limit: number };
+export type Page<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  /** Forgejo hat die Suche gedrosselt; die Liste ist leer oder ungefiltert (siehe searchRepos) */
+  limited?: boolean;
+};
 
 export type Entry = {
   name: string;

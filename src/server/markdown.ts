@@ -35,7 +35,7 @@ const ALLOWED_TAGS = [
 ];
 
 /** Säubert gerendertes HTML und schreibt Links und Bilder um; `forgejoBase` ist die Basis-URL der Instanz */
-export function sanitizeMarkdown(html: string, forgejoBase: string): string {
+export function sanitizeMarkdown(html: string, forgejoBase: string, base = forgejoBase): string {
   return sanitizeHtml(html, {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: {
@@ -55,14 +55,17 @@ export function sanitizeMarkdown(html: string, forgejoBase: string): string {
     transformTags: {
       a: (tagName, attribs) => {
         if (!attribs.href) return { tagName, attribs };
-        const { href, internal } = rewriteForgejoLink(attribs.href, forgejoBase);
+        const { href, internal } = rewriteForgejoLink(resolveRelative(attribs.href, base), forgejoBase);
         return {
           tagName,
           attribs: internal ? { ...attribs, href, rel: "" } : { ...attribs, href, rel: "noopener noreferrer nofollow" },
         };
       },
       img: (tagName, attribs) => {
-        const src = attribs.src ? rewriteForgejoLink(attribs.src, forgejoBase, "image").href : "";
+        // Relative Pfade auch aus rohem HTML im Markdown (<img src="./assets/logo.svg">) im Kontext auflösen
+        const src = attribs.src
+          ? rewriteForgejoLink(resolveRelative(attribs.src, base), forgejoBase, "image").href
+          : "";
         return { tagName, attribs: { ...attribs, src, loading: "lazy" } };
       },
       // Nur Checkboxen von Aufgabenlisten, immer schreibgeschützt; das Zeichen als Name, damit Screenreader den Zustand
@@ -114,7 +117,7 @@ export function renderLocally(text: string, base: string): string {
 export async function renderMarkdown(text: string, context: MarkdownContext): Promise<Result<string>> {
   const { FORGEJO_URL, FORGEJO_RENDER_TOKEN } = config();
   const base = contextUrl(FORGEJO_URL, context);
-  if (!FORGEJO_RENDER_TOKEN) return { ok: true, data: sanitizeMarkdown(renderLocally(text, base), FORGEJO_URL) };
+  if (!FORGEJO_RENDER_TOKEN) return { ok: true, data: sanitizeMarkdown(renderLocally(text, base), FORGEJO_URL, base) };
   const result = await call(() =>
     forgejo().POST("/markdown", {
       body: { Text: text, Mode: "gfm", Context: base, Wiki: false },
@@ -123,5 +126,5 @@ export async function renderMarkdown(text: string, context: MarkdownContext): Pr
     }),
   );
   if (!result.ok) return result;
-  return { ok: true, data: sanitizeMarkdown(result.data as unknown as string, FORGEJO_URL) };
+  return { ok: true, data: sanitizeMarkdown(result.data as unknown as string, FORGEJO_URL, base) };
 }

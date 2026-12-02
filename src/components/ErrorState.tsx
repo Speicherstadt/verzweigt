@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { CloudOff, FileQuestion, Lock, TriangleAlert } from "lucide-react";
+import { CloudOff, FileQuestion, Hourglass, Lock, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { m } from "~/paraglide/messages.js";
 import { errorCodeOf } from "~/server/forgejo/errors.ts";
@@ -51,6 +51,16 @@ export function ErrorState({ error }: { error: unknown }) {
   if (code === "forbidden")
     return (
       <Shell icon={<Lock aria-hidden="true" />} title={m.error_forbidden_title()} text={m.error_forbidden_text()} />
+    );
+  if (code === "rate_limited")
+    return (
+      <Shell
+        icon={<Hourglass aria-hidden="true" />}
+        title={m.error_rate_limited_title()}
+        text={m.error_rate_limited_text()}
+      >
+        {retry}
+      </Shell>
     );
   if (code === "unavailable")
     return (
