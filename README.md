@@ -1,156 +1,139 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="Verzweigt logo" width="96">
+<h1>Verzweigt: Forgejo, with a modern face.</h1>
 
-<h1>Verzweigt: a modern web UI for Forgejo</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repo-dark.png">
+  <img src="docs/screenshots/repo-light.png" alt="Verzweigt showing a Forgejo repository: file list, last commit, README and a sidebar with recent commits" width="900">
+</picture>
 
-**A fast, modern web interface for any Forgejo instance (Codeberg, self-hosted), built only on the Forgejo API.**<br>
-Browse repositories, code, commits, diffs and releases with a clean shadcn look, light and dark, English and German.<br>
-Open source (AGPL-3.0), one container, no database, nothing to change on your Forgejo.
+**A fast, modern web interface for any Forgejo instance, Codeberg or self-hosted, built only on the Forgejo API.**
+
+Browse repositories, code, commits, diffs and releases in a clean interface, light and dark, in English and German.
+One container in front of your Forgejo: no database, no plugin, nothing to change on the forge.
 
 [![CI](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Speicherstadt/verzweigt?logo=github&label=release)](https://github.com/Speicherstadt/verzweigt/releases/latest)
-[![Docker pulls](https://img.shields.io/docker/pulls/tristanteu/verzweigt?logo=docker&logoColor=white)](https://hub.docker.com/r/tristanteu/verzweigt)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-speicherstadt.github.io-4f46e5)](https://speicherstadt.github.io/verzweigt/)
+[![Docker pulls](https://img.shields.io/docker/pulls/tristanteu/verzweigt?logo=docker&logoColor=white)](https://hub.docker.com/r/tristanteu/verzweigt)
+
+[Why?](#why-verzweigt) •
+[Features](#features) •
+[Quick start](#quick-start) •
+[FAQ](#faq) •
+[Documentation](https://speicherstadt.github.io/verzweigt/) •
+[Development](#development)
+
+</div>
+
+## Why Verzweigt?
+
+**Forgejo is a great forge. Its interface deserves to feel like one.**
+
+Forgejo is lightweight, community-run and easy to host, but its web interface is server-rendered templates with a
+look from another decade. Verzweigt puts a modern interface in front of it, without forking or patching Forgejo.
+
+- **Works with any Forgejo**: it only talks to the public API, so it runs in front of Codeberg or your own instance,
+  and Forgejo's own interface keeps working next to it.
+- **Fast**: rendered on the server, data prefetched on hover, virtualised lists for folders with thousands of files and
+  diffs with hundreds of changed files.
+- **Safe by default**: the browser never talks to Forgejo, a strict Content Security Policy, sanitised Markdown, raw
+  files in a sandbox ([Security](https://speicherstadt.github.io/verzweigt/security.html)).
+- **Nothing to operate**: one container, a few environment variables, no state to back up.
+
+## Features
+
+Read-only for public repositories today ([phase 1 of the roadmap](ROADMAP.md)); every page links to the same page in
+Forgejo for everything else.
+
+| Area | What Verzweigt does |
+|---|---|
+| 🧭 Explore | Repository search across the instance with sorting, pages for organisations and users, recently viewed repositories, command palette (⌘K / Ctrl+K) |
+| 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges (`#L10-L20`), raw view, download and copy; branches and tags in a searchable picker; mirrors and forks with their source |
+| 📝 Markdown | READMEs and release notes rendered like in Forgejo, relative links and images resolved; with a [render token](https://speicherstadt.github.io/verzweigt/configuration.html#markdown-rendering) by Forgejo itself |
+| 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes; releases with notes and attachments |
+| 🎨 Interface | Light, dark or system; English and German; [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens; checked with axe in both modes and at phone width |
+| 🔒 Operation | One container for amd64 and arm64, [Compose and Podman Quadlet](https://speicherstadt.github.io/verzweigt/installation.html), health check, [hardened defaults](https://speicherstadt.github.io/verzweigt/security.html) |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/explore-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/explore-dark.png"><img src="docs/screenshots/explore-light.png" alt="Explore page listing the repositories of a Forgejo instance with search and sorting"></picture></a><br><sub><b>Explore</b>: every repository of the instance, searchable and sorted</sub></td>
+    <td width="50%"><a href="docs/screenshots/repo-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repo-dark.png"><img src="docs/screenshots/repo-light.png" alt="Repository overview with file list, README and recent commits"></picture></a><br><sub><b>Repository</b>: files, README and the latest commits at a glance</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/blob-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/blob-dark.png"><img src="docs/screenshots/blob-light.png" alt="Source file with syntax highlighting and line numbers"></picture></a><br><sub><b>Code</b>: highlighted on the server, every line linkable</sub></td>
+    <td width="50%"><a href="docs/screenshots/commits-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/commits-dark.png"><img src="docs/screenshots/commits-light.png" alt="Commit history grouped by day"></picture></a><br><sub><b>History</b>: commits grouped by day, for a folder or a file too</sub></td>
+  </tr>
+</table>
+
+## Verzweigt and the alternatives
+
+| | What it is | Where Verzweigt differs |
+|---|---|---|
+| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | Verzweigt is read-only for now, but faster to navigate and modern in look; Forgejo stays reachable |
+| [Gitea](https://about.gitea.com) | The project Forgejo forked from, with a similar interface | Verzweigt is a front end, not a forge; it is tested against Forgejo |
+| [GitHub](https://github.com) | Hosted forge with a polished interface | Verzweigt brings a similar experience to a forge you host yourself |
+
+## Quick start
 
 ```bash
 docker run -p 3000:3000 -e FORGEJO_URL=https://codeberg.org tristanteu/verzweigt
 ```
 
-[Install](#-install) •
-[Features](#-features) •
-[Screenshots](#-screenshots) •
-[Alternatives](#-verzweigt-and-the-alternatives) •
-[FAQ](#-faq) •
-[Roadmap](ROADMAP.md)
+Open http://localhost:3000. For a permanent setup use [`deploy/compose.yml`](deploy/compose.yml) or the Podman
+Quadlet [`deploy/verzweigt.container`](deploy/verzweigt.container), behind a reverse proxy for HTTPS; the steps are in
+[Installation](https://speicherstadt.github.io/verzweigt/installation.html), every setting in [Configuration](https://speicherstadt.github.io/verzweigt/configuration.html).
 
-<img src="docs/screenshots/repo-light.png" alt="Verzweigt showing a Forgejo repository: file list, last commit, README and sidebar with recent commits" width="900">
+## FAQ
 
-</div>
+<details>
+<summary><b>Do I have to change my Forgejo installation?</b></summary>
 
-## 💡 Why Verzweigt?
+No. Verzweigt needs nothing but the URL of your instance. Forgejo and its own interface keep working; Verzweigt runs
+next to it, for example on its own subdomain.
+</details>
 
-Forgejo is a great, lightweight Git forge, but its web interface is server-rendered Go templates with a look from
-another decade. Verzweigt puts a modern interface in front of it without forking or patching Forgejo.
+<details>
+<summary><b>Can I log in, open issues or review pull requests?</b></summary>
 
-- **Works with any Forgejo**: it only talks to the public Forgejo API, so it runs in front of Codeberg or your own
-  instance, and Forgejo keeps working as before.
-- **Fast**: server-side rendering, data prefetched on hover, virtualised lists for folders with thousands of files and
-  diffs with hundreds of changed files.
-- **Safe by default**: the browser never talks to Forgejo, a strict Content Security Policy, sanitised Markdown, raw
-  files served in a sandbox, HTML only as plain text.
-- **Nothing to operate**: one container, configured with environment variables, no database.
+Not yet. Verzweigt shows what a visitor without login sees. Login with OAuth2, private repositories and issues follow
+in phase 2, pull requests in phase 3 ([roadmap](ROADMAP.md)). Until then every page links to the same page in Forgejo.
+</details>
 
-Runs anywhere a container runs: Linux servers, NAS (Synology, Unraid), Raspberry Pi (amd64 and arm64 images).
+<details>
+<summary><b>Does it work with Gitea?</b></summary>
 
-## 🚀 Install
-
-With Docker Compose ([`deploy/compose.yml`](deploy/compose.yml)):
-
-```yaml
-services:
-  verzweigt:
-    image: docker.io/tristanteu/verzweigt:latest
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      FORGEJO_URL: https://codeberg.org
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop: [ALL]
-```
-
-```bash
-docker compose up -d
-```
-
-Open http://localhost:3000. For Podman there is a Quadlet in [`deploy/verzweigt.container`](deploy/verzweigt.container).
-
-| Variable | Required | Meaning |
-| --- | --- | --- |
-| `FORGEJO_URL` | yes | Base URL of the Forgejo instance, for example `https://codeberg.org` |
-| `THEME` | no | `neutral` (default) or `speicherstadt` |
-| `FORGEJO_RENDER_TOKEN` | no | Token with only `read:misc`, so Forgejo renders Markdown itself; without it Verzweigt renders GitHub-flavoured Markdown on its own |
-
-## ✨ Features
-
-### 🧭 Explore
-
-- **Repository search** across the instance with sorting, and pages for organisations and users.
-- **Command palette** (⌘K / Ctrl+K) to jump to any repository or page.
-- **Recently viewed** repositories in the sidebar.
-
-### 📂 Code
-
-- **File browser** with syntax highlighting (Shiki, rendered on the server), linkable line ranges (`#L10-L20`), raw
-  view, download and copy.
-- **Branches and tags** in a searchable picker.
-- **README and Markdown** rendered like in Forgejo, with relative links and images resolved.
-- **Binary and large files** offered as downloads; images shown inline.
-- **Mirrors and forks** marked, with a link to the source.
-
-### 🕓 History
-
-- **Commit list** grouped by day, for the whole repository, a folder or a single file.
-- **Commit view** with split and unified diffs, collapsible files, virtualised for large changes.
-- **Releases** with Markdown notes and attachments.
-
-### 🎨 Interface
-
-- **Light, dark or system** colour scheme, **English and German**, themes as CSS tokens.
-- **Accessible**: every page is checked with axe in light and dark mode.
-- **Open in Forgejo** on every page, for everything Verzweigt does not do yet.
-
-## 📸 Screenshots
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/explore-light.png" alt="Explore page listing the repositories of a Forgejo instance with search and sorting"></td>
-    <td><img src="docs/screenshots/repo-dark.png" alt="Repository overview in dark mode with file list and README"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/blob-light.png" alt="Source file with syntax highlighting and line numbers"></td>
-    <td><img src="docs/screenshots/commits-dark.png" alt="Commit history grouped by day in dark mode"></td>
-  </tr>
-</table>
-
-## 🔀 Verzweigt and the alternatives
-
-Verzweigt is made for people who like Forgejo but want a modern interface for browsing code.
-
-| | What it is | Where Verzweigt differs |
-|---|---|---|
-| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | Verzweigt is read-only for now, but faster to navigate and modern in look; Forgejo stays reachable |
-| [Gitea](https://about.gitea.com) | The project Forgejo forked from, with a similar UI | Verzweigt is a separate front end, not a forge |
-| [GitHub](https://github.com) | Hosted forge with a polished UI | Verzweigt brings a similar experience to your own, self-hosted Forgejo |
-
-## ❓ FAQ
-
-### Is there a modern web UI for Forgejo or Codeberg?
-Yes. Verzweigt runs in front of any Forgejo instance, including Codeberg, and uses only its public API.
-
-### Do I have to change my Forgejo installation?
-No. Verzweigt needs nothing but the URL of your instance. Forgejo and its own interface keep working.
-
-### Can I log in, open issues or review pull requests?
-Not yet. Verzweigt is read-only for public repositories for now; login with OAuth2, issues and pull requests follow in the
-next phases (see the [roadmap](ROADMAP.md)). Until then every page links to the same page in Forgejo.
-
-### Does it work with Gitea?
 It is built and tested against Forgejo only. Much of the API is shared with Gitea, but that is not tested.
+</details>
 
-## 📚 Documentation
+<details>
+<summary><b>Is it safe?</b></summary>
 
-| | |
-|---|---|
-| [Architecture](ARCHITECTURE.md) | how the parts fit together, rendering, security, operation |
-| [Roadmap](ROADMAP.md) | the phases: read-only, login and issues, pull requests, operation |
-| [Development](docs/entwicklung.md) | building, checks, tests, releases (German) |
-| [Contributing](docs/mitwirken.md) | how a change gets in (German) |
+Verzweigt shows content anyone can push, so it treats every file as untrusted: the browser only talks to Verzweigt,
+scripts run only with the nonce of the request, raw files are served in a sandbox and HTML only as plain text,
+Markdown passes a sanitiser, and paths cannot leave the repository. Details in [Security](https://speicherstadt.github.io/verzweigt/security.html). There is
+no independent audit yet, but the code is open for anyone to check. Please report
+problems privately via [security advisories](https://github.com/Speicherstadt/verzweigt/security/advisories/new).
+</details>
 
-## 🛠️ Development
+<details>
+<summary><b>Is Verzweigt developed with AI?</b></summary>
+
+Yes, largely with coding agents, but not unchecked: every change comes with tests (unit tests and end-to-end tests
+against a real Forgejo, with axe for accessibility), fresh agents review it and report only what a failing test
+proves, and a human merges. How that works is in [Contributing](docs/mitwirken.md) (German).
+</details>
+
+## Documentation
+
+Everything in detail, with search: **https://speicherstadt.github.io/verzweigt/**. To get started [Installation](https://speicherstadt.github.io/verzweigt/installation.html) and
+[Configuration](https://speicherstadt.github.io/verzweigt/configuration.html), for the background [Security](https://speicherstadt.github.io/verzweigt/security.html), the
+[architecture](ARCHITECTURE.md) and the [roadmap](ROADMAP.md).
+
+## Development
 
 Requires Bun 1.4 and Docker (for the end-to-end tests).
 
@@ -160,14 +143,10 @@ bun install
 bun scripts/dev-forgejo.ts
 ```
 
-The last command starts a Forgejo with test data and prints the command for `bun run dev`. TanStack Start, React 19,
-TanStack Query and Router, Tailwind 4, Radix, Shiki, Paraglide. Details: [Development](docs/entwicklung.md).
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome. A good bug report names the Forgejo instance (or version) and the page URL.
-Please run the checks from [Development](docs/entwicklung.md#prüfungen) (one-time setup there) before opening a pull
-request.
+The last command starts a Forgejo with test data and prints the command for `bun run dev`. Built with TanStack Start,
+React 19, Tailwind 4, Radix, Shiki and Paraglide. Building, checks and releases: [Development](docs/entwicklung.md),
+how a change gets in: [Contributing](docs/mitwirken.md) (both in German). Issues and pull requests are welcome; a good
+bug report names the Forgejo instance (or version) and the page URL.
 
 ---
 

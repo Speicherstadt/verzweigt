@@ -1,0 +1,85 @@
+# Baut docs/ mit Zensical und veröffentlicht sie auf GitHub Pages: https://speicherstadt.github.io/verzweigt/
+# In Pull Requests nur bauen, nicht veröffentlichen: so fällt ein kaputter Link oder eine fehlende Seite in der
+# Navigation schon vor dem Merge auf (--strict).
+# Voraussetzung einmalig: Settings → Pages → Source "GitHub Actions" (configure-pages mit enablement schaltet das
+# beim ersten Lauf selbst ein); Pages aus einem privaten Repo braucht einen bezahlten Plan.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Veröffentlichen läuft nie parallel; Pull Requests haben je eine eigene Gruppe und brechen veraltete Läufe ab
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # configure-pages braucht Schreibrecht auf Pages; in Pull Requests läuft der Schritt nicht
+    permissions:
+      contents: read
+      pages: write
+    # Adresse der Doku aus der Repo-Variable DOKU_URL (mkdocs.yml: site_url), sonst die Vorgabe
+    env:
+      DOKU_URL: ${{ vars.DOKU_URL || 'https://speicherstadt.github.io/verzweigt/' }}
+    steps:
+      - name: DOKU_URL endet mit /
+        run: |
+          case "$DOKU_URL" in
+            https://*/) ;;
+            *) echo "::error::DOKU_URL muss mit https:// beginnen und mit / enden, ist aber: $DOKU_URL"; exit 1 ;;
+          esac
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+      - run: pip install -r requirements-docs.txt
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
+        with:
+          enablement: true
+      - run: zensical build --strict
+      # Jede Seite mit eigener Beschreibung im Front Matter, sonst stünde überall site_description
+      - run: test -z "$(grep -L '^description:' docs/*.md)"
+      # Jeder Hinweis im GitHub-Stil ist ein Kasten; ein Absatz, der mit dem Marker beginnt, hieße, pymdownx.quotes fehlt
+      - run: "! grep -rlE '<p>\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\\]' site --include='*.html'"
+      # Datenschutz: Schriften kommen von der Doku selbst (privacy-Plugin), nicht von Google Fonts
+      - run: "! grep -rlE '//fonts\\.(googleapis|gstatic)\\.com' site --include='*.html'"
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
