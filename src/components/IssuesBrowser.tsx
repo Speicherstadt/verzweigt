@@ -1,11 +1,11 @@
 import type { LinkProps } from "@tanstack/react-router";
 import { CircleCheck, CircleDot, Search, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
-import { cn } from "~/lib/cn.ts";
 import type { IssueSummary, Page } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { IssueList } from "./IssueList.tsx";
 import { Pagination } from "./Pagination.tsx";
+import { segmentClass } from "./ui/segmented.ts";
 
 export type IssueBrowserSearch = { state: "open" | "closed"; q: string; page: number };
 
@@ -46,10 +46,7 @@ export function IssuesBrowser({
       type="button"
       aria-pressed={search.state === state}
       onClick={() => go({ state, page: 1 })}
-      className={cn(
-        "flex items-center gap-1.5 rounded-md px-2 py-1",
-        search.state === state ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-      )}
+      className={segmentClass(search.state === state)}
     >
       {state === "open" ? (
         <CircleDot aria-hidden="true" className="size-4" />
@@ -68,7 +65,7 @@ export function IssuesBrowser({
           {stateButton("closed", counts?.closed)}
           <search className="ml-auto flex min-w-48 flex-1 basis-full sm:max-w-xs sm:basis-auto">
             <form onSubmit={submit} className="flex min-w-0 flex-1">
-              <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border px-2.5 text-muted-foreground">
+              <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border px-2.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
                 <Search aria-hidden="true" className="size-3.5" />
                 <input
                   type="search"
@@ -93,7 +90,7 @@ export function IssuesBrowser({
                   type="button"
                   onClick={filter.remove}
                   aria-label={m.issues_remove_filter()}
-                  className="rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <X aria-hidden="true" className="size-3.5" />
                 </button>

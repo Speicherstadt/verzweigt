@@ -27,7 +27,7 @@ export function DashboardPage({ page }: { page: number }) {
     <div className="flex flex-col gap-7 px-6 pt-7 pb-12 md:px-9">
       <div className="flex flex-wrap items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{m.dashboard_title()}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{m.dashboard_title()}</h1>
           <p className="mt-1 text-muted-foreground">
             {m.dashboard_subtitle({ name: viewer?.fullName || viewer?.login || "" })}
           </p>
@@ -39,7 +39,7 @@ export function DashboardPage({ page }: { page: number }) {
           <h2 id="activity-heading" className="pb-3 font-semibold">
             {m.dashboard_activity()}
           </h2>
-          <div className="rounded-lg border border-border bg-surface">
+          <div className="rounded-xl border border-border bg-surface">
             <ActivityList items={data.feed.items} />
           </div>
           <Pagination

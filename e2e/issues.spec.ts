@@ -123,7 +123,8 @@ test.describe("als alice", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
     await expect(page.getByText("opened issue").first()).toBeVisible();
-    await expect(page.getByText(ISSUES.darkMode.title).first()).toBeVisible();
+    // Der Feed zeigt die neuesten 20 Einträge; welche das sind, hängt von früheren Tests ab
+    await expect(page.getByRole("link", { name: new RegExp(`${SEED.org}/${SEED.repo}#\\d+`) }).first()).toBeVisible();
     await page.getByRole("link", { name: "Explore" }).click();
     await expect(page).toHaveURL(/\/explore$/);
   });

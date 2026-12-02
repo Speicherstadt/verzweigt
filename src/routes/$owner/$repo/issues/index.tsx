@@ -4,7 +4,6 @@ import { Milestone as MilestoneIcon, Plus } from "lucide-react";
 import { z } from "zod";
 import { FilterChip } from "~/components/IssueBits.tsx";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { buttonVariants } from "~/components/ui/button.tsx";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
@@ -72,7 +71,6 @@ function IssuesPage() {
           {m.milestones_title()}
         </Link>
         <span className="flex-1" />
-        <OpenInForgejo page={{ kind: "issues", ...params }} />
         {viewer && !repo.archived ? (
           <Link to="/$owner/$repo/issues/new" params={params} className={buttonVariants({ size: "sm" })}>
             <Plus aria-hidden="true" />

@@ -5,7 +5,6 @@ import { CommentForm } from "~/components/issue/CommentForm.tsx";
 import { IssueHeader } from "~/components/issue/IssueHeader.tsx";
 import { IssueSidebar } from "~/components/issue/IssueSidebar.tsx";
 import { IssueTimeline } from "~/components/issue/IssueTimeline.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { issueQuery, viewerQuery } from "~/queries/index.ts";
@@ -31,24 +30,19 @@ function IssueRoute() {
   const isAuthor = viewer?.login === issue.author.login;
   return (
     <div className="flex flex-col gap-6 px-6 pt-6 pb-12 md:px-9">
-      <div className="flex flex-col gap-1">
-        <div className="flex justify-end">
-          <OpenInForgejo page={{ kind: "issue", owner, repo, number: issue.number }} />
-        </div>
-        <IssueHeader owner={owner} repo={repo} issue={issue} canEdit={isAuthor || canTriage} />
-      </div>
+      <IssueHeader owner={owner} repo={repo} issue={issue} canEdit={isAuthor || canTriage} />
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <IssueTimeline owner={owner} repo={repo} page={page} viewer={viewer} />
           {canComment ? (
             <CommentForm owner={owner} repo={repo} issue={issue} canClose={isAuthor || canTriage} />
           ) : viewer ? (
-            <p className="flex items-center gap-2 rounded-lg border border-border px-4 py-3 text-muted-foreground">
+            <p className="flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-muted-foreground">
               <LockKeyhole aria-hidden="true" className="size-4" />
               {m.issue_locked()}
             </p>
           ) : (
-            <p className="rounded-lg border border-border px-4 py-3 text-muted-foreground">
+            <p className="rounded-xl border border-border px-4 py-3 text-muted-foreground">
               <a
                 href={`/auth/login?redirect=${encodeURIComponent(`/${owner}/${repo}/issues/${issue.number}`)}`}
                 className="font-medium text-foreground underline-offset-4 hover:underline"

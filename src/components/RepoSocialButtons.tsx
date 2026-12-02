@@ -47,7 +47,7 @@ export function RepoSocialButtons({ repo }: { repo: Repo }) {
         onClick={() => watch.mutate(!watching)}
       >
         <Eye aria-hidden="true" className={watching ? "text-foreground" : undefined} />
-        {m.repo_watch()}
+        <span className="sr-only sm:not-sr-only">{m.repo_watch()}</span>
       </Button>
       <Button
         variant="outline"
@@ -58,7 +58,7 @@ export function RepoSocialButtons({ repo }: { repo: Repo }) {
         onClick={() => star.mutate(!starred)}
       >
         <Star aria-hidden="true" className={starred ? "fill-current" : undefined} />
-        {m.repo_star()}
+        <span className="sr-only sm:not-sr-only">{m.repo_star()}</span>
         <span className="text-muted-foreground tabular-nums">{formatCount(repo.stars, locale)}</span>
       </Button>
     </>

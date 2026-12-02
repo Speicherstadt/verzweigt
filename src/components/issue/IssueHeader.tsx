@@ -49,6 +49,9 @@ export function IssueHeader({
               aria-label={m.issue_title_label()}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setDraft(null);
+              }}
               maxLength={255}
               required
               autoFocus

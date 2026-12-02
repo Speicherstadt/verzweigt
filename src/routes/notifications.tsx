@@ -17,6 +17,7 @@ import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
 import { Button } from "~/components/ui/button.tsx";
+import { segmentClass } from "~/components/ui/segmented.ts";
 import { cn } from "~/lib/cn.ts";
 import { pageTitle } from "~/lib/title.ts";
 import type { Notification } from "~/lib/types.ts";
@@ -59,10 +60,7 @@ function NotificationsPage() {
       to="/notifications"
       search={{ all, page: 1 }}
       aria-current={search.all === all ? "page" : undefined}
-      className={cn(
-        "rounded-md px-2 py-1",
-        search.all === all ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-      )}
+      className={segmentClass(search.all === all)}
     >
       {label}
     </Link>
@@ -73,7 +71,12 @@ function NotificationsPage() {
         <h1 className="text-xl font-semibold">{m.nav_notifications()}</h1>
         <span className="flex-1" />
         <OpenInForgejo page={{ kind: "notifications" }} />
-        <Button variant="outline" size="sm" disabled={markAll.isPending} onClick={() => markAll.mutate()}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={markAll.isPending || !data.items.some((item) => item.unread)}
+          onClick={() => markAll.mutate()}
+        >
           <CheckCheck aria-hidden="true" />
           {m.notifications_mark_all()}
         </Button>
@@ -141,6 +144,10 @@ function NotificationRow({ item, pending, onRead }: { item: Notification; pendin
       : ({ to: "/$owner/$repo", params: { owner: item.owner, repo: item.repo } } as const);
   return (
     <li className={cn("flex items-center gap-3 px-4 py-3", item.unread ? "" : "text-muted-foreground")}>
+      <span
+        aria-hidden="true"
+        className={cn("size-2 shrink-0 rounded-full", item.unread ? "bg-accent" : "bg-transparent")}
+      />
       <NotificationIcon item={item} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-xs text-muted-foreground">
@@ -149,6 +156,7 @@ function NotificationRow({ item, pending, onRead }: { item: Notification; pendin
         </span>
         <Link {...link} onClick={item.unread ? onRead : undefined} className="truncate font-medium hover:underline">
           {item.title}
+          {item.unread ? <span className="sr-only"> ({m.notifications_unread()})</span> : null}
         </Link>
       </div>
       {item.pinned ? (

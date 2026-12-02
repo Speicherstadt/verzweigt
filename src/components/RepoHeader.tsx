@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useMatchRoute } from "@tanstack/react-router";
 import { Archive, BookMarked, GitFork, Globe, Lock } from "lucide-react";
+import type { Page } from "~/lib/forgejo-links.ts";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { CloneButton } from "./CloneButton.tsx";
@@ -11,6 +12,7 @@ import { Badge } from "./ui/badge.tsx";
 /** Kopf eines Repos wie in der Vorlage: Pfad, Kennzeichen, Kennzahlen, Klonen, Tabs */
 export function RepoHeader({ repo }: { repo: Repo }) {
   const params = { owner: repo.owner, repo: repo.name };
+  const forgejoPage = useForgejoPage(params);
   return (
     <header className="flex flex-col gap-4 border-b border-border px-6 pt-6 md:px-9">
       <div className="flex flex-wrap items-center gap-3">
@@ -27,9 +29,9 @@ export function RepoHeader({ repo }: { repo: Repo }) {
           </Link>
         </h1>
         <RepoBadges repo={repo} />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <RepoSocialButtons repo={repo} />
-          <OpenInForgejo page={{ kind: "repo", ...params }} />
+          <OpenInForgejo page={forgejoPage} />
           {repo.empty ? null : <CloneButton https={repo.cloneUrl} ssh={repo.sshUrl} />}
         </div>
       </div>
@@ -91,4 +93,18 @@ function RepoBadges({ repo }: { repo: Repo }) {
       ) : null}
     </span>
   );
+}
+
+/**
+ * „In Forgejo öffnen“ im Kopf zeigt auf die Unterseite, auf der man ist, wo Forgejo dieselbe hat; die Seiten der Issues
+ * brauchen so keinen zweiten Link. Die übrigen Seiten haben ihren eigenen mit Ref und Pfad.
+ */
+function useForgejoPage(params: { owner: string; repo: string }): Page {
+  const matchRoute = useMatchRoute();
+  const issue = matchRoute({ to: "/$owner/$repo/issues/$number" });
+  if (issue && /^\d+$/.test(issue.number)) return { kind: "issue", ...params, number: Number(issue.number) };
+  if (matchRoute({ to: "/$owner/$repo/issues/new" })) return { kind: "new-issue", ...params };
+  if (matchRoute({ to: "/$owner/$repo/issues" })) return { kind: "issues", ...params };
+  if (matchRoute({ to: "/$owner/$repo/milestones" })) return { kind: "milestones", ...params };
+  return { kind: "repo", ...params };
 }

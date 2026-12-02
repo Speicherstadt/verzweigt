@@ -122,7 +122,7 @@ function Picker({ label, children }: { label: string; children: ReactNode }) {
       <PopoverTrigger
         aria-label={label}
         title={label}
-        className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-4"
+        className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-4"
       >
         <Settings2 aria-hidden="true" />
       </PopoverTrigger>

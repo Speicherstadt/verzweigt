@@ -6,6 +6,7 @@ import { m } from "~/paraglide/messages.js";
 import { addComment, editIssue } from "~/server/fns/issue-actions.ts";
 import { MarkdownEditor } from "../MarkdownEditor.tsx";
 import { Button } from "../ui/button.tsx";
+import { useDraftGuard } from "./use-draft-guard.ts";
 import { useIssueAction } from "./use-issue-action.ts";
 
 /**
@@ -30,6 +31,7 @@ export function CommentForm({
     if (text.trim()) await addComment({ data: { ...key, body: text } });
     await editIssue({ data: { ...key, state: issue.state === "open" ? "closed" : "open" } });
   });
+  useDraftGuard(body.trim() !== "");
   const pending = comment.isPending || toggle.isPending;
   const error = comment.error ?? toggle.error;
   const submit = () => {

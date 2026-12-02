@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issueInfos, pushCommits, toActivity } from "./activity.ts";
+import { issueInfos, plainText, pushCommits, toActivity } from "./activity.ts";
 
 describe("issueInfos", () => {
   it("liest das JSON-Array neuer Einträge, auch mit „|“ im Titel", () => {
@@ -63,5 +63,18 @@ describe("toActivity", () => {
 
   it("macht unbekannte Arten zu „other“", () => {
     expect(toActivity({ ...base, op_type: "mirror_sync_push" }).op).toBe("other");
+  });
+});
+
+describe("plainText", () => {
+  it("zeigt Markdown aus Kommentaren als Klartext", () => {
+    expect(plainText("First **comment** with `code`, _emphasis_ and a [link](https://example.org)")).toBe(
+      "First comment with code, emphasis and a link",
+    );
+    expect(plainText("## Title\n\n> quoted\n- item\n![logo](logo.png)")).toBe("Title quoted item logo");
+  });
+
+  it("lässt einzelne Sternchen und Unterstriche in Wörtern stehen", () => {
+    expect(plainText("2 * 3 = snake_case_name")).toBe("2 * 3 = snake_case_name");
   });
 });

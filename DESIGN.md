@@ -23,11 +23,13 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 | `muted`, `border`, `border-subtle`, `ring` | Flächen für Hover und Code, Linien, Fokus |
 | `accent`, `accent-foreground`, `accent-soft` | Hauptaktion (Klonen), aktiver Tab, Auswahl |
 | `radius`, `font-ui`, `font-code` | Radius und Schriften; für alle Themes in `src/styles/app.css`, ein Theme darf sie überschreiben |
-| `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt) |
+| `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt); `added` auch für „offen“ (Issues, Fortschritt der Meilensteine), `deleted-foreground` für Fehlermeldungen nach einem Schreibvorgang |
 
 - **`neutral`** (Standard): Zink wie shadcn/ui, schwarzer bzw. weißer Akzent.
 - **`speicherstadt`**: Backstein auf warmem Papier; der helle Akzent ist `#b14a27` statt `#c4552f`: `#c4552f` auf
   Weiß erreicht nur 4,48:1, unter WCAG AA.
+- **Ausnahme Labels:** Sie tragen die Farbe aus Forgejo als Inline-Style, die Schrift schwarz oder weiß nach Kontrast
+  (`src/lib/label.ts`); Geschlossenes ist `muted`.
 - Hell, dunkel und „wie das System“ über `color-scheme` am `<html>`, ohne Inline-Skript (strikte CSP).
 - Kontrast nach WCAG AA (4,5:1 für Text, 3:1 für Bedienelemente) in beiden Themes und Modi; axe prüft jede Seite hell
   und dunkel (`e2e/accessibility.spec.ts`). Code nutzt `github-light-default` und `github-dark-default`, weil die
@@ -44,7 +46,7 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Seitenleiste links, 248 px, ab `md`; darunter eine Kopfzeile mit Logo, Suche und Menü, die Seitenleiste im Dialog.
 - Inhalt mit `px-6` (ab `md` `px-9`), ohne feste Maximalbreite: Code und Diffs brauchen die Breite. Die
   Repo-Übersicht hat ab `lg` eine Seitenleiste von 280 px („Über“, letzte Commits).
-- Radius `0.5rem`, Linien statt Schatten; Schatten nur an Popovers und Dialogen.
+- Radius `0.5rem`, Karten und Listen `rounded-xl`, Linien statt Schatten; Schatten nur an Popovers und Dialogen.
 - Dicht, aber klickbar: Zeilen der Dateiliste 40 px, Icon-Buttons 32 px (`icon-sm`) oder 36 px.
 
 ## Bausteine
@@ -52,6 +54,11 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Grundbausteine in `src/components/ui/` im Stil von shadcn/ui auf Radix (Button, Badge, Dialog, Popover, Menü,
   Command, Input, Skeleton). Neue Bausteine zuerst dort, mit Varianten über `class-variance-authority`.
 - Icons aus `lucide-react`, 16 px, immer `aria-hidden` mit sichtbarem Text oder `aria-label` am Button.
+- Umschalter zwischen Ansichten einer Liste (offen/geschlossen, ungelesen/alle) überall gleich: `segmentClass` aus
+  `src/components/ui/segmented.ts`, aktiv auf `muted`.
+- „In Forgejo öffnen“ einmal je Seite: im Repo-Kopf zeigt es auf die Unterseite (`useForgejoPage`), wo Forgejo dieselbe
+  hat.
+- Schreiben: Strg+Enter sendet, Esc bricht das Bearbeiten ab; ungespeicherter Text fragt vor dem Verlassen nach.
 - Befehlspalette (⌘K / Strg+K) und die Suche in der Seitenleiste sind derselbe Dialog.
 - Badges für Sichtbarkeit, Mirror (im Repo-Kopf im Akzent), Fork und Archiviert (`warning`); ein Mirror oder Fork
   nennt seine Quelle als Link.

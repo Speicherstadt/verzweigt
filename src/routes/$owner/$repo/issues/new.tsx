@@ -1,6 +1,7 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
+import { useDraftGuard } from "~/components/issue/use-draft-guard.ts";
 import { MarkdownEditor } from "~/components/MarkdownEditor.tsx";
 import { mutationErrorText } from "~/components/mutation-error.ts";
 import { Button } from "~/components/ui/button.tsx";
@@ -28,10 +29,13 @@ function NewIssuePage() {
   const titleId = useId();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const guard = useDraftGuard(title.trim() !== "" || body.trim() !== "");
   const create = useMutation({
     mutationFn: () => createIssue({ data: { ...params, title, body } }),
-    onSuccess: ({ number }) =>
-      navigate({ to: "/$owner/$repo/issues/$number", params: { ...params, number: String(number) } }),
+    onSuccess: ({ number }) => {
+      guard.release();
+      return navigate({ to: "/$owner/$repo/issues/$number", params: { ...params, number: String(number) } });
+    },
   });
   const submit = (event?: FormEvent) => {
     event?.preventDefault();

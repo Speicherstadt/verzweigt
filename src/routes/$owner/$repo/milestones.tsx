@@ -3,10 +3,9 @@ import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router
 import { CalendarClock, Milestone as MilestoneIcon } from "lucide-react";
 import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
-import { cn } from "~/lib/cn.ts";
+import { segmentClass } from "~/components/ui/segmented.ts";
 import { pageTitle } from "~/lib/title.ts";
 import type { Milestone } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -36,20 +35,14 @@ function MilestonesPage() {
       params={params}
       search={{ state, page: 1 }}
       aria-current={search.state === state ? "page" : undefined}
-      className={cn(
-        "rounded-md px-2 py-1",
-        search.state === state ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-      )}
+      className={segmentClass(search.state === state)}
     >
       {state === "open" ? m.issues_open() : m.issues_closed()}
     </Link>
   );
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
-      <div className="flex items-center gap-2">
-        <h2 className="text-lg font-semibold">{m.milestones_title()}</h2>
-        <OpenInForgejo page={{ kind: "milestones", ...params }} className="ml-auto" />
-      </div>
+      <h2 className="text-lg font-semibold">{m.milestones_title()}</h2>
       <section className="overflow-hidden rounded-xl border border-border bg-surface">
         <nav aria-label={m.milestones_title()} className="flex gap-2 border-b border-border px-3 py-2.5">
           {stateLink("open")}

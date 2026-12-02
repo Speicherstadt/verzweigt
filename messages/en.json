@@ -272,5 +272,6 @@
         "n=other": "{count} comments"
       }
     }
-  ]
+  ],
+  "draft_discard": "Discard your unsaved text?"
 }

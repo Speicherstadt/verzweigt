@@ -8,6 +8,7 @@ import { Markdown } from "../Markdown.tsx";
 import { MarkdownEditor } from "../MarkdownEditor.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
 import { Button } from "../ui/button.tsx";
+import { useDraftGuard } from "./use-draft-guard.ts";
 
 /** Text des Issues oder ein Kommentar: Kopf mit Person und Zeit, Markdown, auf Wunsch zum Bearbeiten */
 export function CommentCard({
@@ -36,6 +37,7 @@ export function CommentCard({
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
+  useDraftGuard(draft !== null && draft !== body);
   const save = async () => {
     if (draft === null || saving) return;
     setSaving(true);
@@ -52,7 +54,7 @@ export function CommentCard({
   return (
     <article className="flex gap-3">
       <Avatar src={author.avatar} name={author.login} size={32} className="mt-0.5 hidden sm:flex" />
-      <div className="min-w-0 flex-1 rounded-lg border border-border bg-surface">
+      <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-surface">
         <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border-subtle bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{author.login}</span>
           <RelativeTime iso={createdAt} />
@@ -62,7 +64,7 @@ export function CommentCard({
             <Button
               variant="ghost"
               size="icon-sm"
-              className="-my-1 ml-auto size-7"
+              className="-my-1.5 ml-auto"
               aria-label={m.comment_edit()}
               title={m.comment_edit()}
               onClick={() => setDraft(body)}
@@ -81,6 +83,7 @@ export function CommentCard({
               label={m.comment_edit()}
               autoFocus
               onSubmitShortcut={save}
+              onCancel={() => setDraft(null)}
             />
             {error ? (
               <p role="alert" className="text-deleted-foreground">

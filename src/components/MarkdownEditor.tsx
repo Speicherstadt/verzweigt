@@ -1,13 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
-import { useId, useState } from "react";
-import { cn } from "~/lib/cn.ts";
+import { Tabs } from "radix-ui";
+import { useState } from "react";
 import { m } from "~/paraglide/messages.js";
 import { previewMarkdown } from "~/server/fns/issue-actions.ts";
 import { Markdown } from "./Markdown.tsx";
+import { mutationErrorText } from "./mutation-error.ts";
+import { segmentClass } from "./ui/segmented.ts";
 
 /**
  * Textfeld für Markdown mit Vorschau; die Vorschau rendert der Server wie den fertigen Text (Forgejo oder marked,
- * gesäubert). Der Text gehört dem Aufrufer (`value`, `onChange`).
+ * gesäubert). Der Text gehört dem Aufrufer (`value`, `onChange`). Die Tabs sind Radix Tabs (Pfeiltasten wie WAI-ARIA).
  */
 export function MarkdownEditor({
   owner,
@@ -18,6 +20,7 @@ export function MarkdownEditor({
   placeholder,
   autoFocus,
   onSubmitShortcut,
+  onCancel,
 }: {
   owner: string;
   repo: string;
@@ -28,72 +31,62 @@ export function MarkdownEditor({
   autoFocus?: boolean;
   /** Strg+Enter bzw. ⌘+Enter */
   onSubmitShortcut?: () => void;
+  /** Esc, etwa um das Bearbeiten abzubrechen */
+  onCancel?: () => void;
 }) {
-  const id = useId();
-  const [tab, setTab] = useState<"write" | "preview">("write");
+  const [tab, setTab] = useState("write");
   const preview = useMutation({ mutationFn: (text: string) => previewMarkdown({ data: { owner, repo, text } }) });
-  const showPreview = () => {
-    setTab("preview");
-    preview.mutate(value);
+  const changeTab = (next: string) => {
+    setTab(next);
+    if (next === "preview") preview.mutate(value);
   };
-  const tabClass = (active: boolean) =>
-    cn(
-      "rounded-md px-2.5 py-1 text-sm",
-      active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
-    );
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-surface focus-within:ring-2 focus-within:ring-ring">
-      <div role="tablist" aria-label={label} className="flex gap-1 border-b border-border p-1.5">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "write"}
-          aria-controls={`${id}-write`}
-          className={tabClass(tab === "write")}
-          onClick={() => setTab("write")}
-        >
+    <Tabs.Root
+      value={tab}
+      onValueChange={changeTab}
+      className="flex flex-col rounded-xl border border-border bg-surface focus-within:ring-2 focus-within:ring-ring"
+    >
+      <Tabs.List aria-label={label} className="flex gap-1 border-b border-border p-1.5">
+        <Tabs.Trigger value="write" className={segmentClass(tab === "write")}>
           {m.editor_write()}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "preview"}
-          aria-controls={`${id}-preview`}
-          className={tabClass(tab === "preview")}
-          onClick={showPreview}
-        >
+        </Tabs.Trigger>
+        <Tabs.Trigger value="preview" className={segmentClass(tab === "preview")}>
           {m.editor_preview()}
-        </button>
-      </div>
-      {tab === "write" ? (
-        <div id={`${id}-write`} role="tabpanel">
-          <textarea
-            aria-label={label}
-            value={value}
-            placeholder={placeholder}
-            // biome-ignore lint/a11y/noAutofocus: nur nach einem Klick auf „Bearbeiten“ oder „Neues Issue“
-            autoFocus={autoFocus}
-            onChange={(event) => onChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && onSubmitShortcut) {
-                event.preventDefault();
-                onSubmitShortcut();
-              }
-            }}
-            className="block min-h-36 w-full resize-y rounded-b-lg bg-transparent px-3 py-2.5 font-sans text-sm placeholder:text-muted-foreground focus:outline-none"
-          />
-        </div>
-      ) : (
-        <div id={`${id}-preview`} role="tabpanel" className="min-h-36 px-4 py-3">
-          {preview.isPending ? (
-            <p className="text-muted-foreground">{m.editor_loading()}</p>
-          ) : preview.data ? (
-            <Markdown html={preview.data} />
-          ) : (
-            <p className="text-muted-foreground">{m.editor_nothing()}</p>
-          )}
-        </div>
-      )}
-    </div>
+        </Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="write" className="outline-none">
+        <textarea
+          aria-label={label}
+          value={value}
+          placeholder={placeholder}
+          // biome-ignore lint/a11y/noAutofocus: nur nach einem Klick auf „Bearbeiten“
+          autoFocus={autoFocus}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && onSubmitShortcut) {
+              event.preventDefault();
+              onSubmitShortcut();
+            } else if (event.key === "Escape" && onCancel) {
+              event.preventDefault();
+              onCancel();
+            }
+          }}
+          className="block min-h-36 w-full resize-y rounded-b-xl bg-transparent px-3 py-2.5 font-sans text-sm placeholder:text-muted-foreground focus:outline-none"
+        />
+      </Tabs.Content>
+      <Tabs.Content value="preview" className="min-h-36 px-4 py-3 outline-none">
+        {preview.isPending ? (
+          <p className="text-muted-foreground">{m.editor_loading()}</p>
+        ) : preview.isError ? (
+          <p role="alert" className="text-deleted-foreground">
+            {mutationErrorText(preview.error)}
+          </p>
+        ) : preview.data ? (
+          <Markdown html={preview.data} />
+        ) : (
+          <p className="text-muted-foreground">{m.editor_nothing()}</p>
+        )}
+      </Tabs.Content>
+    </Tabs.Root>
   );
 }
