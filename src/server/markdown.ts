@@ -34,6 +34,23 @@ const ALLOWED_TAGS = [
   "h2",
 ];
 
+/**
+ * Klassen wie in Forgejos Sanitizer (modules/markup/sanitizer.go), alle anderen fallen weg: Beliebige Klassen wären
+ * Utility-Klassen von Verzweigt, mit denen ein README die Oberfläche überdecken könnte (fixed inset-0 z-50).
+ */
+const ALLOWED_CLASSES: Record<string, (string | RegExp)[]> = {
+  "*": [],
+  pre: ["code-block", "is-loading"],
+  code: ["chroma", "display", "is-loading", "code-inner", /^language-[\w-]+$/],
+  span: ["emoji", "color-preview", "ambiguous-code-point", /^[a-z][a-z0-9]{0,2}$/],
+  p: ["attention-title"],
+  blockquote: ["attention-header", /^attention-\w+$/],
+  strong: [/^attention-\w+$/],
+  li: ["task-list-item", "unchecked", "checked", "indeterminate"],
+  a: ["ref-issue", "ref-external-issue", "mention"],
+  img: ["emoji"],
+};
+
 /** Säubert gerendertes HTML und schreibt Links und Bilder um; `forgejoBase` ist die Basis-URL der Instanz */
 export function sanitizeMarkdown(html: string, forgejoBase: string, base = forgejoBase): string {
   return sanitizeHtml(html, {
@@ -49,6 +66,7 @@ export function sanitizeMarkdown(html: string, forgejoBase: string, base = forge
       ol: ["start", "type"],
       details: ["open"],
     },
+    allowedClasses: ALLOWED_CLASSES,
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["http", "https"] },
     allowProtocolRelative: false,
