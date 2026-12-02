@@ -2,6 +2,10 @@
 
 Jede Phase ist in sich nutzbar. Was eine Phase noch nicht kann, verlinkt auf dieselbe Seite in Forgejo.
 
+Gebaut wird nur, was die API der Forgejo-Version in `e2e/forgejo-version.ts` kann, denn dagegen laufen die Tests.
+Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). Sie prüfen dann die Version der Instanz
+(`GET /api/v1/version`) und verlinken auf älteren Instanzen weiter nach Forgejo.
+
 ## Phase 1: nur lesen, ohne Login (öffentliche Repos)
 
 - Startseite „Erkunden“: Repos der Instanz mit Suche und Sortierung
@@ -30,13 +34,53 @@ Jede Phase ist in sich nutzbar. Was eine Phase noch nicht kann, verlinkt auf die
 - Liste der Pull Requests mit Filtern
 - Ansicht eines Pull Requests mit Diff, Commits und Prüfungen
 - Review-Kommentare an Zeilen
-- Reviews absenden (kommentieren, zustimmen, Änderungen anfordern)
+- Reviews absenden (kommentieren, zustimmen, Änderungen anfordern, Entwurf)
+- Antworten in Threads, Diskussionen als erledigt markieren (ab Forgejo v18)
 - Merge-Varianten (Merge, Rebase, Squash, Fast-forward)
 - Hinweise auf Konflikte
 
 ## Phase 4: Betrieb
 
-- Forgejo Actions: Läufe, Jobs und Logs
-- Repo-Einstellungen
-- Verweise in die Administration von Forgejo
-- Webhooks
+- Forgejo Actions: Läufe, Jobs und Logs, neu starten und abbrechen
+- Secrets, Variablen und Runner für Repo, Organisation und Nutzer
+- Repo-Einstellungen: Allgemeines, Bereiche, Merge-Varianten, Archivieren, Übertragen
+- Zugriff: Mitarbeitende, Deploy Keys, Branch- und Tag-Schutz
+- Webhooks und Push-Mirrors
+
+## Phase 5: Konten und Organisationen
+
+- Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren
+- Organisationen: Teams, Mitglieder, Avatar, Webhooks
+- Projekte für Repos, Organisationen und Nutzer mit ihren Issues (ab Forgejo v18), als Kanban erst mit Spalten in der API
+- Administration: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota
+
+## Grenzen der API
+
+Gegen Forgejo 17.0.2 geprüft, mit einem Skript gegen das Forgejo der E2E-Tests und am Quelltext. Alles oben Genannte
+geht über die API, außer:
+
+- **Diskussion als erledigt markieren** gibt es in v17 nur im Web-UI (`POST …/resolve_conversation`,
+  `routers/web/web.go`); die API liefert den Zustand nur lesend (`resolver` am Review-Kommentar). Ab v18 kann die API
+  markieren ([forgejo#14873](https://codeberg.org/forgejo/forgejo/pulls/14873)) und auf Threads antworten
+  ([forgejo#14850](https://codeberg.org/forgejo/forgejo/pulls/14850)).
+- **Threads** kennt die API in v17 nicht: Verzweigt gruppiert Zeilenkommentare wie Forgejo nach Review, Datei und
+  Zeile (`models/issues/comment_code.go`); ein Kommentar über die API ist immer ein neues Review. Die Timeline
+  enthält Zeilenkommentare nicht, sie kommen je Review aus `…/reviews/{id}/comments`. Bearbeiten über
+  `PATCH /repos/{owner}/{repo}/issues/comments/{id}`.
+- **Konflikte:** nur `mergeable: false` am Pull Request, keine Liste der Dateien. Ein Merge, der nicht geht, antwortet
+  mit 405 und je nach Grund verschiedenen Texten, bei Konflikten „Please try again later“ (`routers/api/v1/repo/pull.go`);
+  Verzweigt zeigt eine eigene Meldung.
+- **Review als Entwurf** (`PENDING`) braucht wie `REQUEST_CHANGES` einen Text, sonst 422 („requires a body“,
+  `routers/api/v1/repo/pull_review.go`); `APPROVED` geht ohne Text, `COMMENT` mit Zeilenkommentaren allein.
+- **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
+- **Logs von Actions** nur als Ganzes, ohne Stream: Laufende Jobs werden abgefragt.
+- **Projekte** haben in v17 keine API. In v18 kommen Projekte selbst; die Spalten sind bei Forgejo in Arbeit
+  ([forgejo#15458](https://codeberg.org/forgejo/forgejo/pulls/15458),
+  [forgejo#15457](https://codeberg.org/forgejo/forgejo/pulls/15457)).
+- **Nur im Web-UI**, vermutlich mit Absicht, damit ein Token keine weiteren Zugänge schafft: Access Tokens anlegen
+  (braucht Login mit Passwort, `reqBasicOrRevProxyAuth` in `routers/api/v1/api.go`), Zwei-Faktor, Passkeys und
+  Passwort. Die Einstellungen der Instanz liest die API nur (`/settings/…`); sie stehen in `app.ini`.
+
+Was fehlt, verlinkt Verzweigt auf dieselbe Seite in Forgejo. Eine Lücke schließt ein Beitrag zur API von Forgejo,
+kein eigener Dienst neben Forgejo: Der müsste an den Rechten vorbei in die Datenbank schreiben, bräche mit jedem
+Schema und liefe nicht vor fremden Instanzen wie Codeberg ([Ziel](ARCHITECTURE.md#ziel)).
