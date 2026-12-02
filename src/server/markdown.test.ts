@@ -32,6 +32,33 @@ describe("sanitizeMarkdown", () => {
     expect(html).toContain('<input type="checkbox" disabled aria-label="☑" checked />');
     expect(html).not.toContain('type="text"');
   });
+
+  it("keeps only the classes Forgejo's sanitizer allows", () => {
+    // Forgejo (modules/markup/sanitizer.go) erlaubt class nur mit festen Mustern; beliebige Klassen aus einem README
+    // wären hier Utility-Klassen von Verzweigt (fixed inset-0 z-50) und könnten die Oberfläche überdecken
+    const html = sanitizeMarkdown(
+      '<div class="fixed inset-0 z-50">x</div><ul><li class="task-list-item">t</li></ul>' +
+        '<blockquote class="attention-header attention-note"><p class="attention-title">Note</p></blockquote>' +
+        '<pre class="code-block"><code class="chroma language-ts display"><span class="kd">const</span></code></pre>',
+      F,
+    );
+    expect(html).toContain("<div>x</div>");
+    expect(html).not.toMatch(/fixed|inset-0|z-50/);
+    expect(html).toContain('<li class="task-list-item">');
+    expect(html).toContain('<blockquote class="attention-header attention-note"><p class="attention-title">');
+    expect(html).toContain('<pre class="code-block"><code class="chroma language-ts display"><span class="kd">');
+  });
+
+  it("rewrites srcset of <picture> sources like the image", () => {
+    // Das übliche README-Muster für helle und dunkle Logos; relativ bliebe der Pfad an der Seite von Verzweigt hängen
+    const html = sanitizeMarkdown(
+      '<picture><source media="(prefers-color-scheme: dark)" srcset="./logo-dark.png 1x, logo-dark@2x.png 2x"><img src="./logo.png"></picture>',
+      F,
+      `${F}/acme/app/src/branch/main/docs`,
+    );
+    expect(html).toContain('srcset="/acme/app/raw/main/docs/logo-dark.png 1x, /acme/app/raw/main/docs/logo-dark@2x.png 2x"');
+    expect(html).toContain('src="/acme/app/raw/main/docs/logo.png"');
+  });
 });
 
 describe("local rendering", () => {
