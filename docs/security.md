@@ -19,8 +19,8 @@ untrusted.
   Forgejo allows them, so a README cannot cover the interface.
 - **Anonymous access only** in this phase: Verzweigt sees what a visitor without login sees. The optional render token
   is used for Markdown alone ([Configuration](configuration.md#markdown-rendering)).
-- **Error pages without internals**: details go to the server log, the page says only "not found", "private" or
-  "Forgejo is unreachable".
+- **Error pages without internals**: details go to the server log, the page says only "Not found", "No access",
+  "Too many requests" or "Forgejo unreachable".
 
 Found a problem? Please report it privately through
 [GitHub security advisories](https://github.com/Speicherstadt/verzweigt/security/advisories/new).

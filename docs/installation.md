@@ -53,7 +53,7 @@ pass them through unchanged.
 ## Health check
 
 `GET /healthz` answers `200` while the server runs; the image uses it as its `HEALTHCHECK`. It does not ask Forgejo,
-so a Forgejo outage shows on the pages ("Forgejo is unreachable"), not in the health check.
+so a Forgejo outage shows on the pages ("Forgejo unreachable"), not in the health check.
 
 ## Updates
 
