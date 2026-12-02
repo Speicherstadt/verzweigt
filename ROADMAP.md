@@ -33,9 +33,9 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 
 - Liste der Pull Requests mit Filtern
 - Ansicht eines Pull Requests mit Diff, Commits und Prüfungen
-- Review-Kommentare an Zeilen, Antworten in Threads
+- Review-Kommentare an Zeilen
 - Reviews absenden (kommentieren, zustimmen, Änderungen anfordern, Entwurf)
-- Diskussionen als erledigt markieren (ab Forgejo v18)
+- Antworten in Threads, Diskussionen als erledigt markieren (ab Forgejo v18)
 - Merge-Varianten (Merge, Rebase, Squash, Fast-forward)
 - Hinweise auf Konflikte
 
@@ -63,8 +63,9 @@ geht über die API, außer:
   `routers/web/web.go`); die API liefert den Zustand nur lesend (`resolver` am Review-Kommentar). Ab v18 kann die API
   markieren ([forgejo#14873](https://codeberg.org/forgejo/forgejo/pulls/14873)) und auf Threads antworten
   ([forgejo#14850](https://codeberg.org/forgejo/forgejo/pulls/14850)).
-- **Threads** kennt die API in v17 nicht: Verzweigt gruppiert Zeilenkommentare nach Datei und Zeile. Die Timeline
-  enthält sie nicht, sie kommen je Review aus `…/reviews/{id}/comments`. Bearbeiten über
+- **Threads** kennt die API in v17 nicht: Verzweigt gruppiert Zeilenkommentare wie Forgejo nach Review, Datei und
+  Zeile (`models/issues/comment_code.go`); ein Kommentar über die API ist immer ein neues Review. Die Timeline
+  enthält Zeilenkommentare nicht, sie kommen je Review aus `…/reviews/{id}/comments`. Bearbeiten über
   `PATCH /repos/{owner}/{repo}/issues/comments/{id}`.
 - **Konflikte:** nur `mergeable: false` am Pull Request, keine Liste der Dateien. Ein Merge, der nicht geht, antwortet
   mit 405 und je nach Grund verschiedenen Texten, bei Konflikten „Please try again later“ (`routers/api/v1/repo/pull.go`);
