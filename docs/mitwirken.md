@@ -11,12 +11,12 @@ description: >-
 
 **Programmieren musst du nicht.** Fehler melden, die Doku korrigieren und neue Versionen testen hilft genauso. Ein [Issue](#issues-schreiben) genügt.
 
-Vor jedem Push dieselben Prüfungen wie in der CI; die Befehle stehen im Skill [`checks`](../.agents/skills/checks/SKILL.md). Was übersprungen wurde, gehört in die Beschreibung des Pull Requests.
+Vor jedem Push dieselben Prüfungen wie in der CI; die Befehle stehen im Skill [`checks`](https://github.com/Speicherstadt/verzweigt/blob/main/.agents/skills/checks/SKILL.md). Was übersprungen wurde, gehört in die Beschreibung des Pull Requests.
 
 - Ein Pull Request, ein Thema; er trägt nur seine eigenen Commits. Eine Phase der [Roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md) ist ein Thema: Sie entsteht in einem Pull Request, damit aufeinander aufbauende Pull Requests nicht aufeinander warten und sich gegenseitig Konflikte bringen. Darin Commits nach Teilthema; sobald das Fundament der Phase steht (etwa Login und Sitzung), prüft es ein frischer Agent, bevor der Rest darauf aufbaut.
 - **Aufräumen gehört dazu (Pfadfinder-Regel):** Was beim Arbeiten in den berührten Dateien auffällt, etwa ein wackeliger Test, eine zu lange Funktion oder toter Code, wird im selben Pull Request mit verbessert und in der Beschreibung unter „Aufgeräumt“ genannt. Das Verhalten ändert sich dabei nicht, die Tests zeigen es; ein wackeliger Test wird an der Ursache behoben, nicht abgeschwächt. Nicht über die berührten Dateien hinaus.
 - **Tests für das, was sich ändert.** Ein Bugfix beginnt mit einem Test, der fehlschlägt (bei unklarer Ursache Skill `fehler-eingrenzen`). Der erwartete Wert kommt aus einer Quelle, die unabhängig vom Code ist, etwa einem Beispiel aus der Norm oder einem von Hand gerechneten Fall; ein Test, der ihn genauso berechnet wie der Code, kann nie fehlschlagen.
-- **Die Doku in `docs/`**, die das Verhalten beschreibt, im selben Pull Request, kurz und für Menschen; Schritte für Agenten gehören in einen Skill, Interna eines Skripts in seine Kommentare. Das README, wenn eine sichtbare Funktion dazukommt, sich ändert oder wegfällt.
+- **Die Doku in `docs/`**, die das Verhalten beschreibt, im selben Pull Request, kurz und für Menschen; Schritte für Agenten gehören in einen Skill, Interna eines Skripts in seine Kommentare. Das README und die englischen Seiten der [Doku-Website](entwicklung.md#doku-website), wenn eine sichtbare Funktion dazukommt, sich ändert oder wegfällt.
 - **Änderungen am Aussehen** mit Screenshots vorher und nachher in der Beschreibung; die Bilder für „vorher“ entstehen vor der ersten Änderung. Danach **Actions → Update screenshots → Run workflow** und die neuen Bilder in `docs/screenshots/` ansehen.
 - **Texte der Oberfläche** in Englisch und Deutsch (`messages/en.json`, `messages/de.json`) im selben Pull Request; eine neue Seite kommt in die axe-Prüfung (Skill `checks`).
 - **Keine Mocks der Forgejo-API:** Seiten werden gegen ein echtes Forgejo im Container getestet (`e2e/`), Testdaten entstehen über die API (`e2e/seed.ts`).
@@ -51,7 +51,7 @@ Eine fertige Version (kein Release Candidate) schließt die Issues mit `Umgesetz
 
 Mit KI-Agenten zu arbeiten ist ausdrücklich in Ordnung, mit jedem Werkzeug. Der Transparenz halber wird es gekennzeichnet: im Commit mit `Co-Authored-By: <Werkzeug oder Modell> <Adresse>`, in der Beschreibung mit einer Zeile wie „🤖 Generated with <Werkzeug>“. Verantwortlich für den Inhalt bleibt, wer den Pull Request einreicht.
 
-Die Regeln für Agenten stehen in [`AGENTS.md`](../AGENTS.md), die Schritte für wiederkehrende Aufgaben in den Skills unter `.agents/skills/`. Die meisten davon kommen aus der [Werkbank](https://github.com/Speicherstadt/werkbank) und sind in allen Projekten gleich; Änderungen daran gehören dorthin.
+Die Regeln für Agenten stehen in [`AGENTS.md`](https://github.com/Speicherstadt/verzweigt/blob/main/AGENTS.md), die Schritte für wiederkehrende Aufgaben in den Skills unter `.agents/skills/`. Die meisten davon kommen aus der [Werkbank](https://github.com/Speicherstadt/werkbank) und sind in allen Projekten gleich; Änderungen daran gehören dorthin.
 
 <a id="automatische-pruefungen"></a>
 
