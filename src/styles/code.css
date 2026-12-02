@@ -1,0 +1,33 @@
+/* Code mit Shiki (src/server/highlight.ts): jede Farbe kommt als --shiki-light und --shiki-dark */
+.code-line span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+/* Zeilen der Dateiansicht; markiert über #L10-L20 */
+.code-row[data-selected="true"] {
+  background: light-dark(#fff8c5, #3b3415);
+}
+
+/* Diffs von @git-diff-view/react mit den Farben des Themes */
+.diff-tailwindcss-wrapper[data-theme] .diff-style-root {
+  --diff-border--: var(--border);
+  --diff-add-content--: color-mix(in srgb, var(--added) 55%, var(--surface));
+  --diff-del-content--: color-mix(in srgb, var(--deleted) 55%, var(--surface));
+  --diff-add-lineNumber--: var(--added);
+  --diff-del-lineNumber--: var(--deleted);
+  --diff-add-content-highlight--: color-mix(in srgb, var(--added-foreground) 30%, var(--added));
+  --diff-del-content-highlight--: color-mix(in srgb, var(--deleted-foreground) 30%, var(--deleted));
+  --diff-plain-content--: var(--surface);
+  --diff-plain-lineNumber--: var(--surface);
+  --diff-plain-lineNumber-color--: var(--muted-foreground);
+  --diff-hunk-content--: var(--muted);
+  --diff-hunk-lineNumber--: var(--muted);
+  --diff-hunk-content-color--: var(--muted-foreground);
+  --diff-expand-content--: var(--muted);
+  font-family: var(--font-mono);
+}
+
+/* Die Bibliothek halbiert die Deckkraft der Zeilennummern (2,1:1); die Farbe kommt schon gedämpft aus dem Token */
+.diff-tailwindcss-wrapper .diff-style-root .opacity-\[0\.5\] {
+  opacity: 1;
+}

@@ -1,0 +1,29 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { allPages } from "./pages.ts";
+
+/**
+ * Jede Seite läuft durch axe (WCAG 2.1 A und AA), hell und dunkel. checks pages (checks.json) prüft, dass jede Route
+ * hier vorkommt; die Pfade stehen in e2e/pages.ts und zur Sicherheit noch einmal hier:
+ * "/" "/acme" "/acme/showcase" "/acme/showcase/tree/main/src" "/acme/showcase/blob/main/src/main.ts"
+ * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases"
+ * "/acme/showcase/tree/${splat}" "/acme/showcase/blob/${splat}" (Ref und Pfad im Splat)
+ */
+
+const pages = await allPages();
+
+for (const scheme of ["light", "dark"] as const) {
+  for (const page of pages) {
+    test(`axe ${scheme}: ${page.name}`, async ({ page: browser }) => {
+      await browser.emulateMedia({ colorScheme: scheme });
+      await browser.goto(page.path);
+      await browser.waitForLoadState("networkidle");
+      const results = await new AxeBuilder({ page: browser })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
+        [],
+      );
+    });
+  }
+}

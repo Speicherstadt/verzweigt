@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { forgejoUrl, rewriteForgejoLink } from "./forgejo-links.ts";
+
+const F = "https://git.example.org";
+
+describe("forgejoUrl", () => {
+  it("maps every page to Forgejo's own URL", () => {
+    expect(forgejoUrl(F, { kind: "explore" })).toBe(`${F}/explore/repos`);
+    expect(forgejoUrl(F, { kind: "owner", owner: "acme" })).toBe(`${F}/acme`);
+    expect(forgejoUrl(F, { kind: "repo", owner: "acme", repo: "app" })).toBe(`${F}/acme/app`);
+    expect(
+      forgejoUrl(F, { kind: "tree", owner: "acme", repo: "app", ref: "feature/x", refKind: "branch", path: "src" }),
+    ).toBe(`${F}/acme/app/src/branch/feature/x/src`);
+    expect(
+      forgejoUrl(F, { kind: "blob", owner: "acme", repo: "app", ref: "v1.0.0", refKind: "tag", path: "a b.md" }),
+    ).toBe(`${F}/acme/app/src/tag/v1.0.0/a%20b.md`);
+    expect(
+      forgejoUrl(F, { kind: "commits", owner: "acme", repo: "app", ref: "main", refKind: "branch", path: "" }),
+    ).toBe(`${F}/acme/app/commits/branch/main`);
+    expect(forgejoUrl(F, { kind: "commit", owner: "acme", repo: "app", sha: "abc1234" })).toBe(
+      `${F}/acme/app/commit/abc1234`,
+    );
+    expect(forgejoUrl(F, { kind: "releases", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/releases`);
+  });
+});
+
+describe("rewriteForgejoLink", () => {
+  it("points files, folders and images at Verzweigt", () => {
+    expect(rewriteForgejoLink("/acme/app/src/branch/main/docs/guide.md#setup", F)).toEqual({
+      href: "/acme/app/blob/main/docs/guide.md#setup",
+      internal: true,
+    });
+    expect(rewriteForgejoLink(`${F}/acme/app/media/branch/main/logo.png`, F)).toEqual({
+      href: "/acme/app/raw/main/logo.png",
+      internal: true,
+    });
+    expect(rewriteForgejoLink(`${F}/acme/app/src/branch/main/logo.png`, F, "image").href).toBe(
+      "/acme/app/raw/main/logo.png",
+    );
+    expect(rewriteForgejoLink("/acme/app/raw/tag/v1/a.txt", F).href).toBe("/acme/app/raw/v1/a.txt");
+    expect(rewriteForgejoLink("/acme/app/commit/abc1234", F).href).toBe("/acme/app/commit/abc1234");
+  });
+
+  it("keeps what Verzweigt cannot show at Forgejo", () => {
+    expect(rewriteForgejoLink("/acme/app/issues/3", F)).toEqual({ href: `${F}/acme/app/issues/3`, internal: false });
+    expect(rewriteForgejoLink("/acme", F)).toEqual({ href: `${F}/acme`, internal: false });
+  });
+
+  it("leaves external links and anchors alone", () => {
+    expect(rewriteForgejoLink("https://example.com/x", F)).toEqual({ href: "https://example.com/x", internal: false });
+    expect(rewriteForgejoLink("//evil.example/x", F).internal).toBe(false);
+    expect(rewriteForgejoLink("#user-content-setup", F)).toEqual({ href: "#user-content-setup", internal: true });
+  });
+});

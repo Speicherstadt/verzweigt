@@ -1,0 +1,116 @@
+name: CI
+
+# Lint, Typecheck, Unit und E2E laufen parallel; dazu der Bau des Images. Reine Doku-Änderungen bauen auf main nicht.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  # Der Release-Workflow lässt vor dem Veröffentlichen dieselben Prüfungen laufen
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Ein neuer Push bricht den veralteten Lauf ab; das Release (workflow_call) läuft immer zu Ende
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+
+jobs:
+  # Biome und die Prüfungen aus firsttris/workflows (checks: Dateigröße, Seiten in der axe-Spec, Texte, Ringe).
+  # checks kommt aus einem flachen Klon statt als Abhängigkeit (CLAUDE.md, Abweichungen)
+  lint:
+    # Entwürfe bauen nicht; „Ready for review“ startet den Lauf
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: git clone --depth 1 --branch v1 https://github.com/firsttris/workflows .checks-tool
+      - run: bun install --frozen-lockfile --cwd .checks-tool
+      # routeTree.gen.ts und src/paraglide entstehen beim Bauen; checks pages liest den Routenbaum
+      - run: bun run build
+      - run: bun run lint
+
+  typecheck:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # Routenbaum und Paraglide-Texte sind erzeugt und nicht eingecheckt
+      - run: bun run build
+      - run: bun run typecheck
+
+  unit:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run i18n:compile
+      - run: bun run test
+
+  # Gegen ein echtes Forgejo im Container (e2e/server.ts). Direkt auf dem Runner statt im Playwright-Image, weil
+  # e2e/forgejo.ts Docker braucht (docker run, docker exec) (CLAUDE.md, Abweichungen)
+  e2e:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - id: playwright
+        run: echo "version=$(bun --bun playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - id: browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-chromium
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: bun --bun playwright install --with-deps chromium
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: bun --bun playwright install-deps chromium
+      # Forgejo vorab ziehen, damit der Start des Webservers nicht am Download hängt
+      - run: docker pull "codeberg.org/forgejo/forgejo:$(sed -n 's/.*FORGEJO_VERSION = "\(.*\)".*/\1/p' e2e/forgejo-version.ts)"
+      - run: bun run e2e
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-bericht
+          path: |
+            test-results
+            playwright-report
+          if-no-files-found: ignore
+
+  # Das Image baut und startet; geprüft wird /healthz und die Startseite gegen ein Forgejo, das es nicht gibt (Fehlerseite)
+  container:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t verzweigt:ci -f Containerfile .
+      - run: |
+          set -euo pipefail
+          docker run -d --name verzweigt -p 3000:3000 -e FORGEJO_URL=http://127.0.0.1:9 verzweigt:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/healthz && break; sleep 1; done
+          curl -fsS http://localhost:3000/healthz
+          status="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/)"
+          test "$status" = 500 || { docker logs verzweigt; exit 1; }

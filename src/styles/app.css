@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@git-diff-view/react/styles/diff-view-pure.css";
+@import "./themes/neutral.css";
+@import "./themes/speicherstadt.css";
+@import "./markdown.css";
+@import "./code.css";
+
+/*
+ * Schrift und Radius gelten für jedes Theme; ein Theme kann sie überschreiben. Eigene Namen, weil Tailwind --font-sans
+ * und --font-mono selbst an :root setzt (in @theme unten) und sie sonst auf sich selbst verwiesen.
+ */
+:root {
+  --radius: 0.5rem;
+  --font-ui: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* Hell, dunkel oder wie das System: light-dark() in den Themes folgt color-scheme */
+:root[data-mode="light"] {
+  color-scheme: light;
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+:root[data-mode="system"] {
+  color-scheme: light dark;
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="system"] {
+    --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-sidebar: var(--sidebar);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-added: var(--added);
+  --color-added-foreground: var(--added-foreground);
+  --color-deleted: var(--deleted);
+  --color-deleted-foreground: var(--deleted-foreground);
+  --color-warning: var(--warning);
+  --color-warning-border: var(--warning-border);
+  --color-warning-foreground: var(--warning-foreground);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --shadow-popover: var(--shadow-popover);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    font-family: var(--font-sans);
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* 14 px Text bei 16 px rem, damit die Maße von Tailwind stimmen (DESIGN.md, Typografie) */
+  body {
+    min-height: 100dvh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}

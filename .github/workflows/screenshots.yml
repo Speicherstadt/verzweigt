@@ -1,0 +1,29 @@
+name: Update screenshots
+
+# Nimmt die Screenshots (e2e/screenshots.spec.ts) gegen das Forgejo der E2E-Tests auf und committet geänderte Bilder in
+# docs/screenshots/. Nicht der gemeinsame screenshots.yml aus firsttris/workflows: der läuft im Playwright-Image ohne
+# Docker, Forgejo braucht aber docker run und docker exec (CLAUDE.md, Abweichungen).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun --bun playwright install --with-deps chromium
+      - run: bun run build
+      - run: bun run screenshots
+      - uses: firsttris/workflows/actions/commit-changes@v1
+        with:
+          paths: docs/screenshots
+          message: "docs: Screenshots aktualisiert"

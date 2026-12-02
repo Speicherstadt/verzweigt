@@ -1,0 +1,71 @@
+# Gestaltung
+
+Maßstab für neue Seiten und für den Skill `design-pruefen`. Vorlage war das Mockup
+im Stil von shadcn/ui (Zink, Geist, Seitenleiste links); die Umsetzung steht in `src/styles/` und
+`src/components/ui/`, die Screenshots in `docs/screenshots/`.
+
+## Ton
+
+Ein Werkzeug zum Lesen von Code (Modus **Read**, mit etwas **Operate**): ruhig, dicht, gut zu überfliegen. Der Code
+und die Dateien stehen im Vordergrund, die Oberfläche tritt zurück. Keine Dekoration, keine Verläufe, keine
+Illustrationen; Farbe nur für Zustand (Akzent, hinzugefügt, gelöscht, Warnung). Wer Forgejo oder GitHub kennt, findet
+sich ohne Erklärung zurecht: Dateiliste, Breadcrumbs, Branch-Auswahl, Tabs am Repo stehen dort, wo man sie erwartet.
+
+## Tokens
+
+Farben nur als Tokens aus `src/styles/themes/`, nie als Wert in einer Komponente. Ein Theme ist eine Datei, die alle
+Tokens setzt, jedes als `light-dark(hell, dunkel)`:
+
+| Token | Wofür |
+| --- | --- |
+| `background`, `surface`, `sidebar` | Seite, Karten und Tabellen, Seitenleiste |
+| `foreground`, `subtle-foreground`, `muted-foreground` | Text in drei Stufen: Inhalt, Navigation, Nebensache |
+| `muted`, `border`, `border-subtle`, `ring` | Flächen für Hover und Code, Linien, Fokus |
+| `accent`, `accent-foreground`, `accent-soft` | Hauptaktion (Klonen), aktiver Tab, Auswahl |
+| `radius`, `font-ui`, `font-code` | Radius und Schriften; für alle Themes in `src/styles/app.css`, ein Theme darf sie überschreiben |
+| `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt) |
+
+- **`neutral`** (Standard): Zink wie shadcn/ui, schwarzer bzw. weißer Akzent.
+- **`speicherstadt`**: Backstein auf warmem Papier; der helle Akzent ist `#b14a27` statt `#c4552f`: `#c4552f` auf
+  Weiß erreicht nur 4,48:1, unter WCAG AA.
+- Hell, dunkel und „wie das System“ über `color-scheme` am `<html>`, ohne Inline-Skript (strikte CSP).
+- Kontrast nach WCAG AA (4,5:1 für Text, 3:1 für Bedienelemente) in beiden Themes und Modi; axe prüft jede Seite hell
+  und dunkel (`e2e/accessibility.spec.ts`). Code nutzt `github-light-default` und `github-dark-default`, weil die
+  Kommentare der übrigen Shiki-Themes zu blass sind.
+
+## Typografie
+
+- Geist für die Oberfläche, Geist Mono für Code, SHAs, Pfade und Klon-Adressen; beide selbst gehostet.
+- Grundgröße 14 px am `body` bei 16 px `rem`, damit die Maße von Tailwind stimmen; Nebentexte 12 px (`text-xs`); Überschriften nur so groß wie nötig (Repo-Name `text-xl`).
+- Zeiten relativ („vor 3 Tagen“), das genaue Datum im `title` und im `<time>` (`RelativeTime`).
+
+## Layout
+
+- Seitenleiste links, 248 px, ab `md`; darunter eine Kopfzeile mit Logo, Suche und Menü, die Seitenleiste im Dialog.
+- Inhalt mit `px-6` (ab `md` `px-9`), ohne feste Maximalbreite: Code und Diffs brauchen die Breite. Die
+  Repo-Übersicht hat ab `lg` eine Seitenleiste von 280 px („Über“, letzte Commits).
+- Radius `0.5rem`, Linien statt Schatten; Schatten nur an Popovers und Dialogen.
+- Dicht, aber klickbar: Zeilen der Dateiliste 40 px, Icon-Buttons 32 px (`icon-sm`) oder 36 px.
+
+## Bausteine
+
+- Grundbausteine in `src/components/ui/` im Stil von shadcn/ui auf Radix (Button, Badge, Dialog, Popover, Menü,
+  Command, Input, Skeleton). Neue Bausteine zuerst dort, mit Varianten über `class-variance-authority`.
+- Icons aus `lucide-react`, 16 px, immer `aria-hidden` mit sichtbarem Text oder `aria-label` am Button.
+- Befehlspalette (⌘K / Strg+K) und die Suche in der Seitenleiste sind derselbe Dialog.
+- Badges für Sichtbarkeit, Mirror (im Repo-Kopf im Akzent), Fork und Archiviert (`warning`); ein Mirror oder Fork
+  nennt seine Quelle als Link.
+
+## Zustände
+
+Jede Seite hat alle: laden (`PageSkeleton`, gleiche Form wie die Seite, damit nichts springt), leer (`EmptyState`
+mit Icon, einem Satz und, wo es passt, dem Weg weiter), Fehler (`ErrorState`: nicht gefunden, privat, Forgejo nicht
+erreichbar, gedrosselt; ohne interne Details), zu groß oder binär (Download statt Anzeige). Was Verzweigt noch nicht
+kann, verlinkt mit „In Forgejo öffnen“ auf dieselbe Seite in Forgejo.
+
+## Bewusst nicht
+
+- Keine Ressourcen von fremden Servern (Schriften, Bilder, Skripte); Bilder und Avatare laufen über Verzweigt.
+- Kein Syntax-Highlighting im Diff (Bundle-Größe, `CLAUDE.md`).
+- Keine Animationen außer Farbübergängen, dem Pulsieren der Skeletons und den Übergängen von Radix.
+- Keine eigene Farbe je Sprache oder Status außer den Tokens oben.

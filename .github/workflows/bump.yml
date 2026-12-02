@@ -1,0 +1,26 @@
+name: Bump version
+
+# Erhöht die Version in package.json, taggt vX.Y.Z und startet release.yml auf dem Tag; dasselbe wie
+# bun run release:patch|minor|major. Same scheme as in every project, see https://github.com/firsttris/workflows#bump-version
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        type: choice
+        options: [patch, minor, major, preminor, prepatch, premajor, prerelease]
+        default: patch
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    uses: firsttris/workflows/.github/workflows/bump-version.yml@v1
+    with:
+      bump: ${{ inputs.bump }}
+    # Das Ruleset auf main lehnt Pushes mit dem GITHUB_TOKEN ab; der Deploy Key steht auf seiner Bypass-Liste
+    secrets:
+      deploy-key: ${{ secrets.BUMP_DEPLOY_KEY }}
+    permissions:
+      contents: write
+      actions: write

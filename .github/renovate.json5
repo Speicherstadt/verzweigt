@@ -1,0 +1,47 @@
+// Renovate (GitHub-App): die gemeinsamen Einstellungen aus firsttris/workflows (renovate/default.json5), dazu eigene
+// Pull Requests für das, worauf Verzweigt aufbaut: Bun (packageManager, Containerfile) und Forgejo (API-Client und
+// E2E-Tests). Prüfen mit `bunx --package renovate renovate-config-validator .github/renovate.json5`.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>firsttris/workflows//renovate/default.json5"],
+  customManagers: [
+    {
+      // Das Bun von package.json; daraus nimmt die CI ihre Version (die Images: dockerfile-Manager)
+      customType: "regex",
+      managerFilePatterns: ["/^package\\.json$/"],
+      matchStrings: ['"packageManager": "bun@(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      depNameTemplate: "bun",
+      datasourceTemplate: "npm",
+    },
+    {
+      // Die Forgejo-Version für API-Client und E2E-Tests
+      customType: "regex",
+      managerFilePatterns: ["/^e2e/forgejo-version\\.ts$/"],
+      matchStrings: ['FORGEJO_VERSION = "(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      depNameTemplate: "codeberg.org/forgejo/forgejo",
+      datasourceTemplate: "docker",
+    },
+  ],
+  packageRules: [
+    {
+      // Bun in package.json und beiden Stufen des Containerfiles zusammen
+      matchPackageNames: ["bun", "docker.io/oven/bun", "oven/bun"],
+      groupName: "Bun",
+      prBodyNotes: [
+        "Bun ist Laufzeit und Paketmanager: nach dem Update `bun install`, falls sich `bun.lock` ändert. Der Container-Job dieses PRs startet das Image.",
+      ],
+      schedule: ["at any time"],
+      automerge: false,
+    },
+    {
+      // Neue Forgejo-Version: API-Client neu erzeugen, die E2E-Tests laufen gegen sie
+      matchPackageNames: ["codeberg.org/forgejo/forgejo"],
+      groupName: "Forgejo",
+      prBodyNotes: [
+        "Vor dem Mergen: `bun run api:generate` und die erzeugten Typen mitcommitten; die E2E-Tests laufen gegen die neue Version.",
+      ],
+      schedule: ["at any time"],
+      automerge: false,
+    },
+  ],
+}
