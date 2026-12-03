@@ -5,6 +5,7 @@ import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getBlob, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
+import { getPullCommits, getPullFiles, getPullPage } from "~/server/fns/pulls.ts";
 import { listRefs } from "~/server/fns/refs.ts";
 import { getReleases } from "~/server/fns/releases.ts";
 import { getRepoSocial } from "~/server/fns/repo-social.ts";
@@ -82,7 +83,14 @@ export const releasesQuery = ({ owner, repo, page }: RepoKey & { page: number })
 export const dashboardQuery = ({ page }: { page: number }) =>
   queryOptions({ queryKey: ["dashboard", page], queryFn: () => getDashboard({ data: { page } }) });
 
-type IssueFilters = { state: "open" | "closed"; q: string; labels: string[]; milestone: string; page: number };
+type IssueFilters = {
+  type?: "issues" | "pulls";
+  state: "open" | "closed";
+  q: string;
+  labels: string[];
+  milestone: string;
+  page: number;
+};
 
 export const issuesQuery = ({ owner, repo, ...filters }: RepoKey & IssueFilters) =>
   queryOptions({
@@ -94,6 +102,24 @@ export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }
   queryOptions({
     queryKey: ["issue", owner, repo, number],
     queryFn: () => getIssuePage({ data: { owner, repo, number } }),
+  });
+
+export const pullQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
+  queryOptions({
+    queryKey: ["pull", owner, repo, number],
+    queryFn: () => getPullPage({ data: { owner, repo, number } }),
+  });
+
+export const pullFilesQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
+  queryOptions({
+    queryKey: ["pull-files", owner, repo, number],
+    queryFn: () => getPullFiles({ data: { owner, repo, number } }),
+  });
+
+export const pullCommitsQuery = ({ owner, repo, number, page }: RepoKey & { number: number; page: number }) =>
+  queryOptions({
+    queryKey: ["pull-commits", owner, repo, number, page],
+    queryFn: () => getPullCommits({ data: { owner, repo, number, page } }),
   });
 
 export const milestonesQuery = ({ owner, repo, state, page }: RepoKey & { state: "open" | "closed"; page: number }) =>

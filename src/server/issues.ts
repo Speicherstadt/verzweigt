@@ -52,6 +52,8 @@ export const toIssueSummary = (issue: S["Issue"]): IssueSummary => ({
   assignees: (issue.assignees ?? []).map(toPerson),
   comments: issue.comments ?? 0,
   isPull: Boolean(issue.pull_request),
+  merged: issue.pull_request?.merged ?? false,
+  draft: issue.pull_request?.draft ?? false,
   createdAt: issue.created_at ?? "",
   updatedAt: issue.updated_at ?? "",
   closedAt: issue.closed_at ?? "",
@@ -77,11 +79,28 @@ const KINDS: Record<string, TimelineKind> = {
   issue_ref: "issue_ref",
   pull_ref: "issue_ref",
   comment_ref: "issue_ref",
+  review: "review",
+  pull_push: "push",
+  merge_pull: "merge",
 };
 
+/** Inhalt eines Pushs in einen Pull Request (PushActionContent in models/issues/comment.go) */
+export function pushContent(body: string | undefined): { commits: string[]; forcePush: boolean } {
+  try {
+    const parsed = JSON.parse(body ?? "") as { commit_ids?: unknown; is_force_push?: unknown };
+    const commits = Array.isArray(parsed.commit_ids)
+      ? parsed.commit_ids.filter((id): id is string => typeof id === "string")
+      : [];
+    return { commits, forcePush: parsed.is_force_push === true };
+  } catch {
+    return { commits: [], forcePush: false };
+  }
+}
+
 /**
- * Ein Eintrag der Timeline oder null für Arten, die Verzweigt nicht zeigt (Zeiterfassung, Projekte, Abhängigkeiten,
- * Reviews); die stehen weiter in Forgejo. `bodyHtml` setzt der Aufrufer nach dem Rendern.
+ * Ein Eintrag der Timeline oder null für Arten, die Verzweigt nicht zeigt (Zeiterfassung, Projekte, Abhängigkeiten;
+ * Zeilenkommentare kommen mit ihrem Review); die stehen weiter in Forgejo. `bodyHtml` setzt der Aufrufer nach dem
+ * Rendern.
  */
 export function toTimelineItem(item: S["TimelineComment"]): TimelineItem | null {
   const kind = KINDS[item.type ?? ""];
@@ -89,13 +108,14 @@ export function toTimelineItem(item: S["TimelineComment"]): TimelineItem | null 
   if (kind === "label" && !item.label) return null;
   const ref = item.ref_issue;
   const refRepo = ref ? repoOf(ref) : null;
+  const push = kind === "push" ? pushContent(item.body) : { commits: [], forcePush: false };
   return {
     id: item.id ?? 0,
     kind,
     actor: toPerson(item.user),
     createdAt: item.created_at ?? "",
     updatedAt: item.updated_at ?? "",
-    body: kind === "comment" ? (item.body ?? "") : "",
+    body: kind === "comment" || kind === "review" ? (item.body ?? "") : "",
     bodyHtml: "",
     label: item.label ? toLabel(item.label) : null,
     added: kind === "label" ? item.body === "1" : !item.removed_assignee,
@@ -109,6 +129,8 @@ export function toTimelineItem(item: S["TimelineComment"]): TimelineItem | null 
       ref && refRepo
         ? { ...refRepo, number: ref.number ?? 0, title: ref.title ?? "", isPull: Boolean(ref.pull_request) }
         : null,
+    reviewId: item.review_id ?? 0,
+    ...push,
   };
 }
 

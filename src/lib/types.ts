@@ -45,6 +45,7 @@ export type Repo = RepoSummary & {
   template: boolean;
   parent: string;
   hasIssues: boolean;
+  hasPulls: boolean;
   watchers: number;
   /** Die angemeldete Person darf schreiben (Labels, Meilensteine, fremde Issues schließen) */
   canPush: boolean;
@@ -203,6 +204,9 @@ export type IssueSummary = {
   assignees: Person[];
   comments: number;
   isPull: boolean;
+  /** Nur bei Pull Requests: gemergt und Entwurf (Titel mit WIP-Präfix) */
+  merged: boolean;
+  draft: boolean;
   createdAt: string;
   updatedAt: string;
   closedAt: string;
@@ -224,7 +228,10 @@ export type TimelineKind =
   | "assignee"
   | "title"
   | "commit_ref"
-  | "issue_ref";
+  | "issue_ref"
+  | "review"
+  | "push"
+  | "merge";
 
 export type TimelineItem = {
   id: number;
@@ -244,6 +251,11 @@ export type TimelineItem = {
   newTitle: string;
   commitSha: string;
   ref: { owner: string; repo: string; number: number; title: string; isPull: boolean } | null;
+  /** Review: seine ID; der Zustand und die Zeilenkommentare stehen in PullPage.reviews */
+  reviewId: number;
+  /** Push in einen Pull Request: die neuen Commits, ob mit force */
+  commits: string[];
+  forcePush: boolean;
 };
 
 export type IssuePage = {
@@ -276,3 +288,77 @@ export type Notification = {
   number: number | null;
   updatedAt: string;
 };
+
+export type ReviewState = "approved" | "changes_requested" | "commented" | "request_review" | "pending";
+
+export type ReviewComment = {
+  id: number;
+  author: Person;
+  body: string;
+  bodyHtml: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/**
+ * Zeilenkommentare eines Reviews an einer Stelle, gruppiert wie in Forgejo nach Review, Datei und Zeile
+ * (models/issues/comment_code.go). `line` ist die letzte Zeile des Bereichs auf der Seite `side`.
+ */
+export type ReviewThread = {
+  id: number;
+  reviewId: number;
+  path: string;
+  side: "old" | "new";
+  line: number;
+  /** Ausschnitt des Diffs bis zur kommentierten Zeile, wie Forgejo ihn speichert */
+  diffHunk: string;
+  resolvedBy: Person | null;
+  comments: ReviewComment[];
+};
+
+export type Review = {
+  id: number;
+  author: Person;
+  state: ReviewState;
+  stale: boolean;
+  dismissed: boolean;
+  submittedAt: string;
+};
+
+export type CheckState = "pending" | "success" | "error" | "failure" | "warning";
+
+export type Check = { context: string; state: CheckState; description: string; url: string };
+
+export const MERGE_STYLES = ["merge", "rebase", "rebase-merge", "squash", "fast-forward-only"] as const;
+
+export type MergeStyle = (typeof MERGE_STYLES)[number];
+
+export type Branch = { owner: string; repo: string; ref: string; sha: string };
+
+export type Pull = Issue & {
+  head: Branch;
+  base: Branch;
+  mergedAt: string;
+  mergedBy: Person | null;
+  /** Ohne Konflikt und fertig geprüft; Forgejo sagt nicht, welche Dateien kollidieren */
+  mergeable: boolean;
+  mergeCommitSha: string;
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+};
+
+export type PullPage = Omit<IssuePage, "issue"> & {
+  issue: Pull;
+  reviews: Review[];
+  threads: ReviewThread[];
+  checks: { state: CheckState | ""; items: Check[] };
+  /** Darf mergen: Schreibrecht, offen, nicht archiviert; Schutzregeln prüft Forgejo beim Merge */
+  canMerge: boolean;
+  mergeStyles: MergeStyle[];
+  defaultMergeStyle: MergeStyle;
+  /** Voreinstellung des Repos für „Branch nach dem Merge löschen“ */
+  deleteBranchAfterMerge: boolean;
+};
+
+export type PullFiles = { headSha: string; files: DiffFile[]; truncated: boolean };
