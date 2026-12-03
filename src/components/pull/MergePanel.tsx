@@ -6,7 +6,7 @@ import { reviewVerdict } from "~/lib/reviews.ts";
 import type { Check, CheckState, MergeStyle, PullPage, Review } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { mergePull } from "~/server/fns/pull-actions.ts";
-import type { MergeFailure } from "~/server/pulls.ts";
+import type { MergeFailure } from "~/server/merge.ts";
 import { invalidateIssueLists } from "../issue/use-issue-action.ts";
 import { mutationErrorText } from "../mutation-error.ts";
 import { OpenInForgejo } from "../OpenInForgejo.tsx";

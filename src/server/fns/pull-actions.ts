@@ -3,8 +3,8 @@ import { z } from "zod";
 import { MERGE_STYLES } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
+import { type MergeFailure, mergeFailure, mergeIsPending, retrying } from "../merge.ts";
 import { discardAddedComments, ownPendingReview } from "../pending-review.ts";
-import { type MergeFailure, mergeFailure, mergeIsPending, retrying } from "../pulls.ts";
 import { unwrap } from "./shared.ts";
 
 /**

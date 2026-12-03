@@ -16,8 +16,9 @@ import { toCommitSummary } from "../forgejo/map.ts";
 import { countIssues, ISSUE_LIMIT, milestoneFilter, toIssueQuery } from "../issue-list.ts";
 import { loadIssuePage } from "../issue-page.ts";
 import { renderMarkdown } from "../markdown.ts";
+import { mergeStyles } from "../merge.ts";
 import { loadPullDetails, loadPulls, loadRequiredApprovals, loadViewer } from "../pull-list.ts";
-import { mergeStyles, toChecks, toPullParts, toPullSummary, toReview, toThreads } from "../pulls.ts";
+import { toChecks, toPullParts, toPullSummary, toReview, toThreads } from "../pulls.ts";
 import { issueListSchema } from "./issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
