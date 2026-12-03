@@ -107,8 +107,8 @@ next to it, for example on its own subdomain.
 Yes: sign in with your Forgejo account once the instance has an OAuth2 application for
 Verzweigt ([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). With write access
 you can also re-run and cancel Forgejo Actions runs, and as a repository admin change its settings and access.
-Secrets, runners and webhooks follow in phase 4 ([roadmap](ROADMAP.md)); until then every page links to the same page
-in Forgejo.
+Secrets, variables, runners, webhooks and push mirrors come later ([roadmap](ROADMAP.md)); until then every page links
+to the same page in Forgejo.
 </details>
 
 <details>
