@@ -1,8 +1,9 @@
-import { Link, useMatchRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { cn } from "~/lib/cn.ts";
 import { m } from "~/paraglide/messages.js";
 import type { NavSection } from "./sections.ts";
+import { useCurrentSection } from "./use-current-section.ts";
 
 /**
  * Navigation der Einstellungen: ab `md` eine Spalte links, darunter eine Zeile, die sich waagerecht scrollen lässt
@@ -10,9 +11,8 @@ import type { NavSection } from "./sections.ts";
  * Ziele kommen aus sections.ts, die Parameter passen zu ihnen, daher die Umwandlung für den Router.
  */
 export function SettingsNav({ sections, params }: { sections: readonly NavSection[]; params: Record<string, string> }) {
-  const matchRoute = useMatchRoute();
   const list = useRef<HTMLUListElement>(null);
-  const current = sections.find((section) => matchRoute({ to: section.to as never }))?.key;
+  const current = useCurrentSection(sections)?.key;
   // Auf dem Telefon die aktive Seite in der waagerechten Zeile sichtbar halten
   useEffect(() => {
     list.current?.querySelector(`[data-section="${current}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });

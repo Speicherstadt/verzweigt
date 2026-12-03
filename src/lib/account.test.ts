@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVATAR_MAX_BYTES, avatarProblem, changedProfile, type ProfileOptions, parseRedirectUris } from "./account.ts";
+import { AVATAR_MAX_BYTES, avatarProblem, changedFields, type ProfileOptions, parseRedirectUris } from "./account.ts";
 
 const saved: ProfileOptions = {
   fullName: "Alice Example",
@@ -12,15 +12,15 @@ const saved: ProfileOptions = {
   hideActivity: false,
 };
 
-describe("changedProfile", () => {
+describe("changedFields", () => {
   it("keeps only the fields that differ from the saved state", () => {
-    expect(changedProfile(saved, saved)).toEqual({});
-    expect(changedProfile(saved, { ...saved, location: "Bremen", hideEmail: true })).toEqual({
+    expect(changedFields(saved, saved)).toEqual({});
+    expect(changedFields(saved, { ...saved, location: "Bremen", hideEmail: true })).toEqual({
       location: "Bremen",
       hideEmail: true,
     });
     // Leeren ist eine Änderung, die Forgejo speichern soll
-    expect(changedProfile(saved, { ...saved, fullName: "" })).toEqual({ fullName: "" });
+    expect(changedFields(saved, { ...saved, fullName: "" })).toEqual({ fullName: "" });
   });
 });
 

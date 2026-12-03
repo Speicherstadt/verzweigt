@@ -35,7 +35,7 @@ async function requireSession() {
   return session;
 }
 
-/** Alle Felder optional: Das Formular schickt nur, was sich geändert hat (changedProfile in src/lib/account.ts) */
+/** Alle Felder optional: Das Formular schickt nur, was sich geändert hat (changedFields in src/lib/account.ts) */
 export const profileSchema = z
   .object({
     fullName: z.string().trim().max(PROFILE_LIMITS.fullName),
@@ -67,16 +67,16 @@ export const saveProfile = createServerFn({ method: "POST" })
   });
 
 /** Base64 ohne „data:“-Präfix, wie UpdateUserAvatarOption es will; 1 MiB werden rund 1,4 Millionen Zeichen */
+export const avatarSchema = z.object({
+  image: z
+    .string()
+    .min(1)
+    .max(Math.ceil(AVATAR_MAX_BYTES / 3) * 4)
+    .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+});
+
 export const setAvatar = createServerFn({ method: "POST" })
-  .validator(
-    z.object({
-      image: z
-        .string()
-        .min(1)
-        .max(Math.ceil(AVATAR_MAX_BYTES / 3) * 4)
-        .regex(/^[A-Za-z0-9+/]+={0,2}$/),
-    }),
-  )
+  .validator(avatarSchema)
   .handler(async ({ data }): Promise<SettingsResult> => {
     await requireSession();
     const result = await uploadAvatar(data.image);
