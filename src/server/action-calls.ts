@@ -80,8 +80,9 @@ export function rangeStart(contentRange: string | null): number {
  */
 export async function loadJobLog(path: RepoPath, jobId: number): Promise<Result<JobLog>> {
   const url = `/repos/${encodeURIComponent(path.owner)}/${encodeURIComponent(path.repo)}/actions/jobs/${jobId}/logs`;
-  let result = await fetchRaw(url, { headers: { Range: `bytes=-${LOG_TAIL_BYTES}` } });
-  if (!result.ok && result.error === "unavailable") result = await fetchRaw(url);
+  let result = await fetchRaw(url, { headers: { Range: `bytes=-${LOG_TAIL_BYTES}` } }, [416]);
+  // Nur nach 416; nach 5xx oder Zeitüberschreitung nicht noch einmal warten und nicht das ganze Log laden
+  if (result.ok && result.data.status === 416) result = await fetchRaw(url);
   if (!result.ok) return result.error === "not_found" ? { ok: true, data: { state: "none" } } : result;
   const partial = result.data.status === 206 && rangeStart(result.data.headers.get("content-range")) > 0;
   const { lines, truncated } = parseLog(await result.data.text(), partial);
