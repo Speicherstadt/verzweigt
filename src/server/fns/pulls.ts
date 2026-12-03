@@ -147,16 +147,21 @@ export const getPullPage = createServerFn({ method: "GET" })
     };
   });
 
-/** Der Diff eines Pull Requests zwischen Merge-Basis und Kopf */
+/**
+ * Der Diff eines Pull Requests zwischen Merge-Basis und Kopf. Über 8 MB zählen die Zahlen des Pull Requests, weil die
+ * Liste der Dateien begrenzt sein kann.
+ */
 export const getPullFiles = createServerFn({ method: "GET" })
   .validator(pullSchema)
   .handler(async ({ data }): Promise<PullFiles> => {
     const path = { owner: data.owner, repo: data.repo, index: data.number };
     const pull = unwrap(await call(() => forgejo().GET("/repos/{owner}/{repo}/pulls/{index}", { params: { path } })));
-    const diff = await loadDiff(
-      `/repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/pulls/${data.number}.diff`,
-    );
-    return { headSha: pull.head?.sha ?? "", files: diff.files, truncated: diff.truncated };
+    const headSha = pull.head?.sha ?? "";
+    const diff = await loadDiff({ owner: data.owner, repo: data.repo, pull: data.number }, headSha);
+    const stats = diff.truncated
+      ? { additions: pull.additions ?? 0, deletions: pull.deletions ?? 0, files: pull.changed_files ?? 0 }
+      : diff.stats;
+    return { ...diff, stats, headSha };
   });
 
 export const PULL_COMMITS_PER_PAGE = 50;

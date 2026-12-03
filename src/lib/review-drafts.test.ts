@@ -63,6 +63,13 @@ describe("placeDrafts", () => {
     expect(placed.map((draft) => [draft.id, draft.line])).toEqual([["moved", 4]]);
     expect(stray.map((draft) => draft.id)).toEqual(["changed"]);
   });
+
+  it("lässt Entwürfe an einer Datei, deren Patch noch nicht geladen ist, unverändert", () => {
+    const draft = { id: "big", path: "big.txt", side: "new" as const, line: 40_000, text: "x", body: "y" };
+    const { placed, stray } = placeDrafts([{ paths: { old: "big.txt", new: "big.txt" }, patch: null }], [draft]);
+    expect(placed).toEqual([draft]);
+    expect(stray).toEqual([]);
+  });
 });
 
 describe("notesForFile", () => {

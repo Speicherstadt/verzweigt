@@ -1,12 +1,18 @@
 import { DiffModeEnum, DiffView, type DiffViewProps } from "@git-diff-view/react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, FileWarning } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { collapsedByDefault } from "~/lib/diff.ts";
+import { CHUNK_LINES, patchHead } from "~/lib/patch.ts";
 import { joinSplat } from "~/lib/paths.ts";
 import type { DiffFile } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
+import { getLocale } from "~/paraglide/runtime.js";
+import { type DiffOrigin, filePatchQuery } from "~/queries/index.ts";
+import { Badge } from "./ui/badge.tsx";
+import { Button } from "./ui/button.tsx";
 import { useDark } from "./use-dark.ts";
 import { VirtualList } from "./VirtualList.tsx";
 
@@ -33,23 +39,21 @@ const STATUS_LABEL: Record<DiffFile["status"], () => string> = {
 };
 
 /**
- * Alle Dateien eines Commits oder Pull Requests. Die Liste der Dateien ist virtualisiert; große Dateien sind eingeklappt und werden erst
- * beim Aufklappen gezeichnet (collapsedByDefault). Ohne Syntax-Highlighting im Diff, damit kein Highlighter ins
- * Browser-Bundle kommt (CLAUDE.md, Abweichungen).
+ * Alle Dateien eines Commits oder Pull Requests. Die Liste der Dateien ist virtualisiert; schwere Dateien sind
+ * eingeklappt, ihr Patch kommt erst beim Aufklappen (DiffFile.deferred), und eine Datei zeichnet ihre Zeilen in
+ * Stücken (patchHead). Ohne Syntax-Highlighting im Diff, damit kein Highlighter ins Browser-Bundle kommt (CLAUDE.md,
+ * Abweichungen).
  */
 export function DiffViewer<T>({
-  owner,
-  repo,
-  sha,
+  origin,
   files,
   mode,
   annotate,
 }: {
-  owner: string;
-  repo: string;
-  sha: string;
+  origin: DiffOrigin;
   files: DiffFile[];
   mode: DiffMode;
+  /** Bekommt die Datei mit ihrem Patch, auch einem nachgeladenen */
   annotate?: (file: DiffFile) => DiffAnnotations<T>;
 }) {
   return (
@@ -62,13 +66,11 @@ export function DiffViewer<T>({
       render={(file, index) => (
         <div className="pb-4">
           <FileDiff
-            owner={owner}
-            repo={repo}
-            sha={sha}
+            origin={origin}
             file={file}
             mode={mode}
             initiallyOpen={!collapsedByDefault(file, index, files.length)}
-            annotations={annotate?.(file)}
+            annotate={annotate}
           />
         </div>
       )}
@@ -77,24 +79,19 @@ export function DiffViewer<T>({
 }
 
 function FileDiff<T>({
-  owner,
-  repo,
-  sha,
+  origin,
   file,
   mode,
   initiallyOpen,
-  annotations,
+  annotate,
 }: {
-  owner: string;
-  repo: string;
-  sha: string;
+  origin: DiffOrigin;
   file: DiffFile;
   mode: DiffMode;
   initiallyOpen: boolean;
-  annotations?: DiffAnnotations<T>;
+  annotate?: (file: DiffFile) => DiffAnnotations<T>;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
-  const dark = useDark();
   const name = file.status === "renamed" ? `${file.oldName} → ${file.newName}` : file.newName || file.oldName;
   const id = `diff-${file.newName || file.oldName}`;
   return (
@@ -122,55 +119,101 @@ function FileDiff<T>({
         ) : (
           <Link
             to="/$owner/$repo/blob/$"
-            params={{ owner, repo, _splat: joinSplat(sha, file.newName) }}
+            params={{ owner: origin.owner, repo: origin.repo, _splat: joinSplat(origin.sha, file.newName) }}
             className="min-w-0 flex-1 truncate font-mono text-[13px] hover:underline"
           >
             {name}
           </Link>
         )}
-        <span className="font-mono text-xs">
-          <span className="text-added-foreground">+{file.additions}</span>{" "}
-          <span className="text-deleted-foreground">−{file.deletions}</span>
-        </span>
+        {file.generated ? <Badge>{m.diff_generated()}</Badge> : null}
+        {file.additions !== null && file.deletions !== null ? (
+          <span className="font-mono text-xs">
+            <span className="text-added-foreground">+{file.additions}</span>{" "}
+            <span className="text-deleted-foreground">−{file.deletions}</span>
+          </span>
+        ) : null}
       </div>
       <div id={id} hidden={!open}>
-        {open ? <FileDiffBody file={file} mode={mode} dark={dark} annotations={annotations} /> : null}
+        {open ? (
+          file.deferred ? (
+            <DeferredBody origin={origin} file={file} mode={mode} annotate={annotate} />
+          ) : (
+            <FileDiffBody file={file} mode={mode} annotations={annotate?.(file)} />
+          )
+        ) : null}
       </div>
     </section>
+  );
+}
+
+/** Holt den Patch einer schweren Datei beim ersten Aufklappen; danach bleibt er im Cache */
+function DeferredBody<T>({
+  origin,
+  file,
+  mode,
+  annotate,
+}: {
+  origin: DiffOrigin;
+  file: DiffFile;
+  mode: DiffMode;
+  annotate?: (file: DiffFile) => DiffAnnotations<T>;
+}) {
+  const patch = useQuery(filePatchQuery(origin, file.newName));
+  if (patch.isPending) return <Note status>{m.diff_loading()}</Note>;
+  const loaded = patch.data?.file;
+  if (!loaded) return <Note>{patch.isError ? m.diff_load_failed() : m.diff_too_large()}</Note>;
+  const full = { ...file, ...loaded };
+  return <FileDiffBody file={full} mode={mode} annotations={annotate?.(full)} />;
+}
+
+/** Statt der Zeilen ein Hinweis; beim Laden als Status, den Screenreader ansagen */
+function Note({ status, children }: { status?: boolean; children: ReactNode }) {
+  return (
+    <p role={status ? "status" : undefined} className="flex items-center gap-2 px-4 py-6 text-muted-foreground">
+      <FileWarning aria-hidden="true" className="size-4" />
+      {children}
+    </p>
   );
 }
 
 function FileDiffBody<T>({
   file,
   mode,
-  dark,
   annotations,
 }: {
   file: DiffFile;
   mode: DiffMode;
-  dark: boolean;
   annotations?: DiffAnnotations<T>;
 }) {
-  if (file.binary || !file.patch) {
-    return (
-      <p className="flex items-center gap-2 px-4 py-6 text-muted-foreground">
-        <FileWarning aria-hidden="true" className="size-4" />
-        {file.binary ? m.diff_binary() : m.diff_too_large()}
-      </p>
-    );
-  }
+  const dark = useDark();
+  const [limit, setLimit] = useState(CHUNK_LINES);
+  const head = useMemo(() => patchHead(file.patch, limit), [file.patch, limit]);
+  if (file.binary || !file.patch) return <Note>{file.binary ? m.diff_binary() : m.diff_too_large()}</Note>;
+  const format = new Intl.NumberFormat(getLocale());
   return (
-    <ScrollableByKeyboard label={file.newName || file.oldName}>
-      <DiffView
-        data={{ oldFile: { fileName: file.oldName }, newFile: { fileName: file.newName }, hunks: [file.patch] }}
-        diffViewMode={mode === "split" ? DiffModeEnum.Split : DiffModeEnum.Unified}
-        diffViewTheme={dark ? "dark" : "light"}
-        diffViewHighlight={false}
-        diffViewWrap={false}
-        diffViewFontSize={12.5}
-        {...annotations}
-      />
-    </ScrollableByKeyboard>
+    <>
+      <ScrollableByKeyboard label={file.newName || file.oldName}>
+        <DiffView
+          data={{ oldFile: { fileName: file.oldName }, newFile: { fileName: file.newName }, hunks: [head.patch] }}
+          diffViewMode={mode === "split" ? DiffModeEnum.Split : DiffModeEnum.Unified}
+          diffViewTheme={dark ? "dark" : "light"}
+          diffViewHighlight={false}
+          diffViewWrap={false}
+          diffViewFontSize={12.5}
+          {...annotations}
+        />
+      </ScrollableByKeyboard>
+      {head.shown < head.total ? (
+        <div className="flex flex-wrap items-center gap-3 border-t border-border px-3 py-2">
+          <Button variant="outline" size="sm" onClick={() => setLimit(limit + CHUNK_LINES)}>
+            {m.diff_show_more()}
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {m.diff_lines_shown({ shown: format.format(head.shown), total: format.format(head.total) })}
+          </span>
+        </div>
+      ) : null}
+    </>
   );
 }
 

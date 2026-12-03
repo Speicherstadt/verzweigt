@@ -78,9 +78,8 @@ export const getCommit = createServerFn({ method: "GET" })
         }),
       ),
     );
-    const diff = await loadDiff(
-      `/repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/git/commits/${data.sha}.diff`,
-    );
+    const sha = commit.sha ?? data.sha;
+    const diff = await loadDiff({ owner: data.owner, repo: data.repo, sha }, sha);
     return {
       ...toCommitSummary(commit),
       parents: (commit.parents ?? []).map((parent) => parent.sha ?? ""),

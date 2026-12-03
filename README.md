@@ -37,7 +37,7 @@ look from another decade. Verzweigt puts a modern interface in front of it, with
 - **Works with any Forgejo**: it only talks to the public API, so it runs in front of Codeberg or your own instance,
   and Forgejo's own interface keeps working next to it.
 - **Fast**: rendered on the server, data prefetched on hover, virtualised lists for folders with thousands of files and
-  diffs with hundreds of changed files.
+  diffs with hundreds of changed files; large and generated files in a diff load when expanded and draw in chunks.
 - **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy, sanitised Markdown, raw
   files in a sandbox ([Security](https://speicherstadt.github.io/verzweigt/security.html)).
 - **Nothing to operate**: one container, a few environment variables, no state to back up.
@@ -59,7 +59,7 @@ else.
 | ⚙️ Actions | Workflow runs with filters by workflow and status; jobs with their steps and logs (colours kept, live while running); re-run a run or a single job, cancel a run |
 | 🛠️ Settings | For repository admins: description, visibility, features, merge styles and default branch; rename, transfer (accept or decline incoming ones), archive; collaborators and teams, deploy keys, branch and tag protection; webhooks with test delivery; push mirrors and the interval of pull mirrors, synced on demand |
 | 🔑 Secrets and runners | Actions secrets (names only, values never shown), variables and runners for a repository, an organization or yourself: add, replace, rename, delete; register a runner and get its configuration |
-| 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes; releases with notes and attachments |
+| 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes, with lockfiles and generated files collapsed, large files loaded on expand and drawn 1,000 lines at a time, and diffs over 8 MB still listing their files; releases with notes and attachments |
 | 🎨 Interface | Light, dark or system; English and German; [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens; checked with axe in both modes and at phone width |
 | 🔒 Operation | One container for amd64 and arm64, [Compose and Podman Quadlet](https://speicherstadt.github.io/verzweigt/installation.html), health check, [hardened defaults](https://speicherstadt.github.io/verzweigt/security.html) |
 

@@ -32,7 +32,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
 - **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
   and tags in a searchable picker; READMEs rendered like in Forgejo.
-- **Follow history**: commits grouped by day, for the repository, a folder or a file; split and unified diffs;
+- **Follow history**: commits grouped by day, for the repository, a folder or a file; split and unified diffs that
+  stay fast for large changes (generated files collapsed, large files loaded on expand and drawn in chunks);
   releases with notes and attachments.
 - **Find anything** with the command palette (⌘K / Ctrl+K).
 - **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories, a dashboard,

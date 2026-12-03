@@ -1,13 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
-import { Columns2, Rows3, TriangleAlert } from "lucide-react";
 import { z } from "zod";
 import { Avatar } from "~/components/Avatar.tsx";
+import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { DiffViewer } from "~/components/DiffViewer.tsx";
 import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
-import { buttonVariants } from "~/components/ui/button.tsx";
-import { cn } from "~/lib/cn.ts";
 import { commitBody, commitTitle, shortSha } from "~/lib/format.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
@@ -76,39 +74,11 @@ function CommitPage() {
         </div>
       </section>
       <div className="flex flex-wrap items-center gap-3">
-        <p className="text-muted-foreground">
-          {m.diff_summary({ files: commit.stats.files })}{" "}
-          <span className="font-mono text-added-foreground">+{commit.stats.additions}</span>{" "}
-          <span className="font-mono text-deleted-foreground">−{commit.stats.deletions}</span>
-        </p>
-        <fieldset className="ml-auto flex rounded-md border border-border p-0.5">
-          <legend className="sr-only">{m.diff_view()}</legend>
-          {(["unified", "split"] as const).map((mode) => (
-            <Link
-              key={mode}
-              to="."
-              search={{ view: mode }}
-              replace
-              aria-current={view === mode ? "true" : undefined}
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "sm" }),
-                "h-7",
-                view === mode ? "bg-muted text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {mode === "split" ? <Columns2 aria-hidden="true" /> : <Rows3 aria-hidden="true" />}
-              {mode === "split" ? m.diff_split() : m.diff_unified()}
-            </Link>
-          ))}
-        </fieldset>
+        <DiffSummary stats={commit.stats} />
+        <DiffViewSwitch view={view} />
       </div>
-      {commit.truncated ? (
-        <p className="flex items-center gap-2 rounded-lg bg-warning px-4 py-3 text-warning-foreground">
-          <TriangleAlert aria-hidden="true" className="size-4" />
-          {m.diff_truncated()}
-        </p>
-      ) : null}
-      <DiffViewer owner={params.owner} repo={params.repo} sha={commit.sha} files={commit.files} mode={view} />
+      <DiffTruncated truncated={commit.truncated} omitted={commit.omitted} />
+      <DiffViewer origin={{ ...params, sha: commit.sha }} files={commit.files} mode={view} />
     </div>
   );
 }
