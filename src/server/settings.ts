@@ -12,6 +12,7 @@ import type {
 } from "../lib/settings-types.ts";
 import { MERGE_STYLES, type MergeStyle } from "../lib/types.ts";
 import type { components } from "./forgejo/schema.gen.ts";
+import { realTime } from "./webhooks.ts";
 
 /** Übersetzt die Einstellungen eines Repos zwischen Forgejo und der Oberfläche */
 
@@ -47,10 +48,10 @@ export function toRepoOptions(repo: S["Repository"]): RepoOptions {
   };
 }
 
-/** `ownerIsOrg` und `canTransfer` kommen aus eigenen Abrufen; die API kennzeichnet den Owner nicht als Organisation */
+/** `ownerIsOrg` und `isOwner` kommen aus eigenen Abrufen; die API kennzeichnet den Owner nicht als Organisation */
 export function toRepoSettings(
   repo: S["Repository"],
-  { ownerIsOrg, canTransfer }: { ownerIsOrg: boolean; canTransfer: boolean },
+  { ownerIsOrg, isOwner }: { ownerIsOrg: boolean; isOwner: boolean },
 ): RepoSettings {
   const transfer = repo.repo_transfer;
   return {
@@ -64,7 +65,14 @@ export function toRepoSettings(
     externalWiki: Boolean(repo.external_wiki),
     options: toRepoOptions(repo),
     transfer: transfer ? { doer: transfer.doer?.login ?? "", recipient: transfer.recipient?.login ?? "" } : null,
-    canTransfer,
+    isOwner,
+    pullMirror: repo.mirror
+      ? {
+          source: repo.original_url ?? "",
+          interval: repo.mirror_interval ?? "",
+          updatedAt: realTime(repo.mirror_updated),
+        }
+      : null,
   };
 }
 
@@ -200,14 +208,18 @@ function messageOf(body: string): string {
 
 /**
  * Ordnet eine Ablehnung von Forgejo einem Grund zu, nach den Meldungen in routers/api/v1/repo/ (repo.go: Umbenennen,
- * privat, Archiv; transfer.go; collaborators.go; key.go; branch.go und tag.go: Regeln) und must_not_be_archived.go
- * (423). Die rohe Meldung erscheint nie in der Oberfläche.
+ * privat, Archiv, Abstand des Mirrors; transfer.go; collaborators.go; key.go; branch.go und tag.go: Regeln; action.go;
+ * mirror.go), routers/api/v1/utils/hook.go (Adresse) und must_not_be_archived.go (423). Die rohe Meldung erscheint nie
+ * in der Oberfläche.
  */
 export function settingsFailure(status: number, body: string): SettingsFailure {
   const text = messageOf(body);
   if (status === 423) return "archived";
-  if (status === 409) return "transfer_pending";
+  // Eine Variable gibt es schon (CreateVariable in routers/api/v1/repo/action.go), sonst eine laufende Übertragung
+  if (status === 409) return text.includes("variable name") ? "name_taken" : "transfer_pending";
   if (text.includes("blocked")) return "blocked";
+  // Adresse eines Mirrors in einem gesperrten Netz (HandleRemoteAddressError in routers/api/v1/repo/mirror.go)
+  if (status === 401 && text.includes("permission denied")) return "address_blocked";
   if (status === 401 || status === 403) return text.includes("already exist") ? "rule_exists" : "forbidden";
   if (status === 404) {
     if (text.includes("new owner")) return "user_not_found";
@@ -215,10 +227,26 @@ export function settingsFailure(status: number, body: string): SettingsFailure {
     return "not_found";
   }
   if (status === 422) return unprocessable(text);
+  if (status === 400) return badRequest(text);
   return "unknown";
 }
 
+/**
+ * 400 kommt von Actions (ValidateName in models/secret/secret.go: „invalid secret name“ auch für Variablen) und von
+ * Push-Mirrors (CreatePushMirror: Adresse und Dauer); ein zu kurzer Abstand kommt ohne Meldung
+ */
+function badRequest(text: string): SettingsFailure {
+  if (text.includes("name") || text.includes("cannot be ci")) return "name_invalid";
+  if (text.includes("url") || text.includes("protocol") || text.includes("credentials")) return "url_invalid";
+  if (text.includes("duration")) return "interval_invalid";
+  return "invalid";
+}
+
 const UNPROCESSABLE: [string, SettingsFailure][] = [
+  // vor „mirror“: „invalid mirror interval“ (updateMirror in routers/api/v1/repo/repo.go)
+  ["interval", "interval_invalid"],
+  ["duration", "interval_invalid"],
+  ["invalid url", "url_invalid"],
   ["force private", "private_forced"],
   ["mirror", "mirror"],
   ["user does not exist", "user_not_found"],

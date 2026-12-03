@@ -18,5 +18,9 @@ export const SETTINGS_FAILURE_TEXT: Record<SettingsFailure, () => string> = {
   rule_exists: m.settings_failed_rule_exists,
   transfer_pending: m.settings_failed_transfer_pending,
   blocked: m.settings_failed_blocked,
+  url_invalid: m.settings_failed_url_invalid,
+  address_blocked: m.settings_failed_address_blocked,
+  interval_invalid: m.settings_failed_interval_invalid,
+  invalid: m.settings_failed_invalid,
   unknown: m.settings_failed_unknown,
 };

@@ -71,6 +71,9 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Gefahrenzone: eine Karte mit Rahmen und Titel in `deleted-foreground`, je Aktion ein Block mit Erklärung; Knöpfe in
   der Variante `danger`. Entfernen und Archivieren fragen in einem Dialog nach (`ConfirmButton`), Übertragen verlangt
   den Namen des Repos.
+- Werte, die Forgejo nur einmal zeigt (Token eines neuen Runners), stehen in einem Kasten mit `muted`-Fläche unter dem
+  Kopf der Karte, als Ausschnitt in Geist Mono, der umbricht statt zu scrollen. Secrets zeigen nie einen Wert, nur den
+  Namen; was über die API nicht geht, ersetzt ein Hinweis in einer Karte mit „In Forgejo öffnen“.
 - Badges für Sichtbarkeit, Mirror (im Repo-Kopf im Akzent), Fork und Archiviert (`warning`); ein Mirror oder Fork
   nennt seine Quelle als Link.
 

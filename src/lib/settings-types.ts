@@ -56,10 +56,13 @@ export type RepoSettings = {
   options: RepoOptions;
   transfer: PendingTransfer | null;
   /**
-   * Übertragen darf nur, wer das Repo besitzt (reqOwner in routers/api/v1/api.go): die Person selbst, bei einer
-   * Organisation ihre Owner, und Administratoren der Instanz
+   * Ob die Person das Repo besitzt: sie selbst, bei einer Organisation ihre Owner, und Administratoren der Instanz.
+   * Nur sie dürfen übertragen und über die API Secrets, Variablen und Runner verwalten (reqOwner in
+   * routers/api/v1/api.go); Admins des Repos können das nur im Forgejo-UI.
    */
-  canTransfer: boolean;
+  isOwner: boolean;
+  /** Bei einem Pull-Mirror die Quelle, der Abstand als Go-Dauer und der letzte Abgleich; sonst null */
+  pullMirror: { source: string; interval: string; updatedAt: string } | null;
 };
 
 export const COLLABORATOR_PERMISSIONS = ["read", "write", "admin"] as const;
@@ -149,6 +152,10 @@ export const SETTINGS_FAILURES = [
   "rule_exists",
   "transfer_pending",
   "blocked",
+  "url_invalid",
+  "address_blocked",
+  "interval_invalid",
+  "invalid",
   "unknown",
 ] as const;
 export type SettingsFailure = (typeof SETTINGS_FAILURES)[number];

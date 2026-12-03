@@ -46,8 +46,10 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 
 ## Phase 4: Betrieb
 
-Teilweise umgesetzt: Actions, Repo-Einstellungen und Zugriff. Offen sind Secrets, Variablen und Runner, Webhooks und
-Push-Mirrors.
+Umgesetzt; was die API nicht kann, öffnet Forgejo (unten unter „Grenzen der API“). Bewusst weggelassen: Webhooks
+anderer Arten als Forgejo und Gitea (Slack, Matrix und Co. brauchen eigene Felder; die Liste zeigt sie, bearbeitet
+werden sie in Forgejo), der Authorization-Header eines Webhooks, Push-Mirrors über SSH und mit Branch-Filter, das
+seit Forgejo 15 veraltete Registrierungstoken für Runner.
 
 - Forgejo Actions: Läufe, Jobs und Logs, neu starten und abbrechen
 - Secrets, Variablen und Runner für Repo, Organisation und Nutzer
@@ -101,6 +103,18 @@ geht über die API, außer:
   `routers/api/v1/repo/pull_review.go`); `APPROVED` geht ohne Text, `COMMENT` mit Zeilenkommentaren allein.
 - **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
 - **Logs von Actions** nur als Ganzes, ohne Stream: Laufende Jobs werden abgefragt.
+- **Webhooks:** Den Verlauf der Zustellungen und das erneute Senden gibt es nur im Web-UI (`/settings/hooks/{id}`,
+  `…/replay/{uuid}` in `routers/web/web.go`); die Testzustellung meldet nur, dass Forgejo sie angenommen hat. Die API
+  setzt immer „ausgewählte Ereignisse“ (`ChooseEvents` in `routers/api/v1/utils/hook.go`), „alle“ heißt jedes einzeln;
+  das Secret setzt nur das Anlegen, Paket- und Workflow-Ereignisse ändert das Bearbeiten nicht. Einen Hook für alle
+  Ereignisse (im Web-UI angelegt) setzt das Bearbeiten auf eine Auswahl ohne diese Ereignisse zurück; Verzweigt lässt
+  ihn deshalb dem Web-UI.
+- **Mirrors:** Push-Mirrors lassen sich nur anlegen und löschen (kein `PATCH` unter `/push_mirrors`). An einem
+  Pull-Mirror ändert die API nur den Abstand und `enable_prune`; Letzteres gibt das Repository nicht zurück, deshalb
+  bietet Verzweigt es nicht an. Die Zugangsdaten der Quelle ändert nur das Web-UI.
+- **Actions-Einstellungen eines Repos** verlangen in der API den Owner (`reqOwner(unit.TypeActions)`), im Web-UI
+  genügen Admin-Rechte. Runner lassen sich über die API registrieren, auflisten und löschen, aber nicht bearbeiten
+  (`/settings/actions/runners/{id}/edit` nur im Web-UI).
 - **Projekte** haben in v17 keine API. In v18 kommen Projekte selbst; die Spalten sind bei Forgejo in Arbeit
   ([forgejo#15458](https://codeberg.org/forgejo/forgejo/pulls/15458),
   [forgejo#15457](https://codeberg.org/forgejo/forgejo/pulls/15457)).

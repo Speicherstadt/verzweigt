@@ -28,6 +28,20 @@ describe("settingsFailure", () => {
     expect(settingsFailure(422, body("A key with the same name already exists"))).toBe("key_title_taken");
     expect(settingsFailure(403, body("Branch protection already exist"))).toBe("rule_exists");
     expect(settingsFailure(403, body("Tag protection already exist"))).toBe("rule_exists");
+    // action.go: Secrets und Variablen
+    expect(settingsFailure(400, body("invalid secret name"))).toBe("name_invalid");
+    expect(settingsFailure(409, body("variable name TOKEN already exists"))).toBe("name_taken");
+    // mirror.go und repo.go: Mirrors
+    expect(settingsFailure(400, body("Invalid Url "))).toBe("url_invalid");
+    expect(settingsFailure(400, body("The URL contains credentials"))).toBe("url_invalid");
+    expect(settingsFailure(400, body('time: invalid duration "soon"'))).toBe("interval_invalid");
+    expect(settingsFailure(400, body(""))).toBe("invalid");
+    expect(settingsFailure(401, body("Permission denied"))).toBe("address_blocked");
+    expect(settingsFailure(422, body("invalid mirror interval: 1m0s is below minimum interval: 10m0s"))).toBe(
+      "interval_invalid",
+    );
+    // utils/hook.go: Webhooks
+    expect(settingsFailure(422, body("Invalid url"))).toBe("url_invalid");
     // transfer.go
     expect(settingsFailure(404, body("The new owner does not exist or cannot be found"))).toBe("user_not_found");
     expect(settingsFailure(409, body("repository is already being transferred [uname: a, name: b]"))).toBe(

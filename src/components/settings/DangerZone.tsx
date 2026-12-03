@@ -18,7 +18,7 @@ export function DangerZone({ settings }: { settings: RepoSettings }) {
     <SettingsPanel title={m.settings_danger()} tone="danger">
       <div className="flex flex-col divide-y divide-border">
         <RenameBlock settings={settings} />
-        {settings.canTransfer ? <TransferBlock settings={settings} /> : null}
+        {settings.isOwner ? <TransferBlock settings={settings} /> : null}
         <ArchiveBlock settings={settings} />
       </div>
     </SettingsPanel>

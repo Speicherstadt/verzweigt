@@ -1,11 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
+import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
+import { canManageOrg, getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
 import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getBlob, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
+import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
 import { getPullCommits, getPullFiles, getPullPage } from "~/server/fns/pulls.ts";
 import { listRefs } from "~/server/fns/refs.ts";
@@ -20,6 +23,7 @@ import {
   listTagRules,
   searchUsers,
 } from "~/server/fns/settings.ts";
+import { listWebhooks } from "~/server/fns/webhooks.ts";
 
 /**
  * Abfragen für TanStack Query, eine je Datenart. Loader rufen ensureQueryData (SSR und Vorladen beim Hover), Seiten
@@ -213,6 +217,26 @@ export const branchRulesQuery = ({ owner, repo }: RepoKey) =>
 
 export const tagRulesQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({ queryKey: ["settings", owner, repo, "tags"], queryFn: () => listTagRules({ data: { owner, repo } }) });
+
+export const webhooksQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["settings", owner, repo, "hooks"],
+    queryFn: () => listWebhooks({ data: { owner, repo } }),
+  });
+
+export const pushMirrorsQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["settings", owner, repo, "push-mirrors"],
+    queryFn: () => listPushMirrors({ data: { owner, repo } }),
+  });
+
+/** Secrets, Variablen und Runner eines Repos, einer Organisation oder der angemeldeten Person */
+export const actionsSettingsQuery = (scope: ActionsScope) =>
+  queryOptions({ queryKey: actionsScopeKey(scope), queryFn: () => getActionsSettings({ data: { scope } }) });
+
+/** Ob die angemeldete Person die Organisation verwalten darf (Einstellungen der Organisation) */
+export const orgAccessQuery = (org: string) =>
+  queryOptions({ queryKey: ["org-settings", org, "access"], queryFn: () => canManageOrg({ data: { org } }) });
 
 export const userSearchQuery = (q: string) =>
   queryOptions({ queryKey: ["user-search", q], queryFn: () => searchUsers({ data: { q } }), enabled: q.trim() !== "" });

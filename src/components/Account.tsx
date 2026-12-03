@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LogIn, LogOut, UserRound } from "lucide-react";
+import { LogIn, LogOut, Settings, UserRound } from "lucide-react";
 import type { Viewer } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "./Avatar.tsx";
@@ -16,7 +16,7 @@ import {
 const useCurrentPath = () => useRouterState({ select: (state) => state.location.href });
 
 /**
- * Unten in der Seitenleiste: angemeldet die Person mit Menü (Profil, Abmelden), sonst „Anmelden“, falls die Instanz
+ * Unten in der Seitenleiste: angemeldet die Person mit Menü (Profil, Einstellungen, Abmelden), sonst „Anmelden“, falls die Instanz
  * es eingerichtet hat. An- und Abmelden sind echte Navigationen, keine Router-Links: Sie laden die Seite neu, damit
  * keine Daten der vorigen Sitzung im Cache bleiben.
  */
@@ -51,6 +51,12 @@ export function Account({ viewer, loginEnabled }: { viewer: Viewer | null; login
           <Link to="/$owner" params={{ owner: viewer.login }}>
             <UserRound aria-hidden="true" />
             {m.account_profile()}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/user/settings/actions">
+            <Settings aria-hidden="true" />
+            {m.account_settings()}
           </Link>
         </DropdownMenuItem>
         <form method="post" action="/auth/logout">
