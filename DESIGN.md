@@ -22,6 +22,7 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 | `foreground`, `subtle-foreground`, `muted-foreground` | Text in drei Stufen: Inhalt, Navigation, Nebensache |
 | `muted`, `border`, `border-subtle`, `ring` | Flächen für Hover und Code, Linien, Fokus |
 | `accent`, `accent-foreground`, `accent-soft` | Hauptaktion (Klonen, Mergen), aktiver Tab, Auswahl, „gemergt“ |
+| `selection`, `overlay` | Markierte Zeilen einer Datei (`#L10-L20`), Fläche hinter Dialogen |
 | `radius`, `font-ui`, `font-code` | Radius und Schriften; für alle Themes in `src/styles/app.css`, ein Theme darf sie überschreiben |
 | `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt, Konflikt, Entwurf eines Reviews); `added` auch für „offen“ (Issues, Pull Requests, Fortschritt der Meilensteine), für Zustimmung und erfolgreiche Prüfungen, `deleted` für einen geschlossenen Pull Request, angeforderte Änderungen und fehlgeschlagene Prüfungen, `deleted-foreground` für Fehlermeldungen nach einem Schreibvorgang |
 
@@ -31,6 +32,8 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - **Ausnahme Labels:** Sie tragen die Farbe aus Forgejo als Inline-Style, die Schrift schwarz oder weiß nach Kontrast
   (`src/lib/label.ts`); Geschlossenes ist `muted`.
 - Hell, dunkel und „wie das System“ über `color-scheme` am `<html>`, ohne Inline-Skript (strikte CSP).
+- Die Leiste mobiler Browser (`<meta name="theme-color">`) hat die Farbe von `sidebar`, je Modus; Meta-Tags kennen
+  keine Tokens, die Werte stehen deshalb in `src/lib/theme-color.ts`, ein Test gleicht sie mit den Themes ab.
 - Kontrast nach WCAG AA (4,5:1 für Text, 3:1 für Bedienelemente) in beiden Themes und Modi; axe prüft jede Seite hell
   und dunkel (`e2e/accessibility.spec.ts`). Code nutzt `github-light-default` und `github-dark-default`, weil die
   Kommentare der übrigen Shiki-Themes zu blass sind.
@@ -105,5 +108,6 @@ kann, verlinkt mit „In Forgejo öffnen“ auf dieselbe Seite in Forgejo.
 
 - Keine Ressourcen von fremden Servern (Schriften, Bilder, Skripte); Bilder und Avatare laufen über Verzweigt.
 - Kein Syntax-Highlighting im Diff (Bundle-Größe, `CLAUDE.md`).
-- Keine Animationen außer Farbübergängen, dem Pulsieren der Skeletons und den Übergängen von Radix.
+- Keine Animationen außer Farbübergängen, dem Pulsieren der Skeletons und den Übergängen von Radix; mit
+  `prefers-reduced-motion: reduce` pulsiert nichts (`motion-reduce:animate-none`).
 - Keine eigene Farbe je Sprache oder Status außer den Tokens oben.

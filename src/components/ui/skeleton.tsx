@@ -3,5 +3,11 @@ import { cn } from "~/lib/cn.ts";
 
 /** Platzhalter beim Laden; für Screenreader unsichtbar, die Seite meldet „Lädt“ über aria-busy */
 export function Skeleton({ className, ...props }: ComponentProps<"div">) {
-  return <div aria-hidden="true" className={cn("animate-pulse rounded-md bg-muted", className)} {...props} />;
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("animate-pulse rounded-md bg-muted motion-reduce:animate-none", className)}
+      {...props}
+    />
+  );
 }

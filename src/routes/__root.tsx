@@ -1,5 +1,8 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AppShell } from "~/components/AppShell.tsx";
+import { parseMode } from "~/lib/preferences.ts";
+import { themeColorMeta } from "~/lib/theme-color.ts";
+import type { AppInfo } from "~/lib/types.ts";
 import { getLocale } from "~/paraglide/runtime.js";
 import { appInfoQuery, viewerQuery } from "~/queries/index.ts";
 import type { RouterContext } from "~/router.tsx";
@@ -43,7 +46,7 @@ function Root() {
 
 function Document({ children }: { children: React.ReactNode }) {
   const data = Route.useLoaderData({ select: (d) => d, structuralSharing: false }) as
-    | { app: { theme: string }; mode: string }
+    | { app: Pick<AppInfo, "theme">; mode: string }
     | undefined;
   return (
     // data-mode setzt der Umschalter im Browser direkt (src/lib/preferences.ts); React soll es nicht zurücksetzen
@@ -55,6 +58,10 @@ function Document({ children }: { children: React.ReactNode }) {
     >
       <head>
         <HeadContent />
+        {/* Nicht über head(): HeadContent behält je name nur ein Meta-Tag, theme-color braucht zwei */}
+        {themeColorMeta(data?.app.theme ?? "neutral", parseMode(data?.mode)).map((meta) => (
+          <meta key={meta.media ?? "all"} {...meta} />
+        ))}
       </head>
       <body>
         {children}
