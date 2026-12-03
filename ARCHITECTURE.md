@@ -143,8 +143,9 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   `default_update_style` des Repos) erscheint, wenn `merge_base` nicht die Spitze des Ziels ist (`isBehind`). Zu
   sehen für Schreibrechte am Repo und die Autorin; ob sie in den Branch pushen darf, prüft Forgejo.
 - **Nachladen:** Solange Prüfungen laufen, ein Auto-Merge wartet oder `mergeable` false ist (das heißt auch „prüft
-  gerade“), lädt die Seite alle 5 s nach (`pullIsSettling` in `src/lib/pull-refresh.ts`, `pullQuery`); die API hat
-  keinen Push-Kanal. Bei einem echten Konflikt lädt eine offene Seite deshalb weiter nach.
+  gerade“), lädt die Seite alle 5 s nach (`pullRefresh` in `src/lib/pull-refresh.ts`, `pullQuery`); die API hat
+  keinen Push-Kanal. Ob Forgejo noch prüft oder ein Konflikt besteht, sagt die API nicht; `mergeable: false` allein
+  lädt deshalb höchstens eine Minute nach, neu nach jedem Commit im Branch oder im Ziel.
 
 ### Actions
 

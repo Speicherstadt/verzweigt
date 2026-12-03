@@ -13,7 +13,7 @@ const admin = api();
  * Neuer Pull Request des Administrators mit einer neuen Datei; wartet, bis Forgejo ihn mergeable meldet. Ziel ist ein
  * eigener Branch von main, damit ein Merge die Commit-Liste von main nicht verschiebt (andere Tests zählen sie).
  * Danach prüft Forgejo ihn meist noch einmal, wenn es die Pushs der beiden neuen Branches aus seiner Warteschlange
- * abarbeitet; bis dahin ist `mergeable` kurz false. Die Seite lädt dann nach (pullIsSettling), Tests warten darauf.
+ * abarbeitet; bis dahin ist `mergeable` kurz false. Die Seite lädt dann nach (pullRefresh), Tests warten darauf.
  */
 async function newPull(title: string): Promise<number> {
   return (await newPullWithBranch(title)).number;

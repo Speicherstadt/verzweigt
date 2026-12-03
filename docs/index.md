@@ -66,8 +66,9 @@ and approvals count even after new commits, because only repository admins can r
 Forgejo merges a scheduled auto-merge itself as soon as the checks that the branch protection of the target branch
 requires have passed; without such a rule, the next successful check is enough. Commits pushed in the meantime are
 merged too. If that merge fails, Forgejo only writes it to its log, and the pull request still shows the auto-merge as
-scheduled; cancelling it then says that nothing is scheduled any more. While checks run, an auto-merge waits or
-Forgejo is checking for conflicts, the pull request page reloads every few seconds.
+scheduled; cancelling it then says that nothing is scheduled any more. While checks run or an auto-merge waits, the
+pull request page reloads every few seconds; while it cannot be merged, for up to a minute after each new commit, as
+Forgejo may still be checking for conflicts.
 
 Accounts and organizations follow in phase 6. Until then every page links to the same page in Forgejo.
 
