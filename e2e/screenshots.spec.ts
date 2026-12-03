@@ -14,10 +14,14 @@ const PAGES = [
   { name: "pulls", path: "/acme/review-queue/pulls" },
 ];
 
-/** Seiten nur mit Anmeldung, als alice: die Inbox mit allen offenen Pull Requests in acme, „Agenten verbinden“ */
+/**
+ * Seiten nur mit Anmeldung, als alice: die Inbox mit allen offenen Pull Requests in acme, „Agenten verbinden“ und ihr
+ * Profil in den Einstellungen
+ */
 const SIGNED_IN = [
   { name: "inbox", path: "/pulls?group=all&owner=acme" },
   { name: "agents", path: "/user/settings/agents" },
+  { name: "account", path: "/user/settings" },
 ];
 
 test.skip(!process.env.SCREENSHOTS, "nur mit SCREENSHOTS=1");

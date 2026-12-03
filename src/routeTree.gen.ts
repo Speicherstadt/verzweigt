@@ -30,6 +30,10 @@ import { Route as OrgOrgSettingsRouteRouteImport } from './routes/org/$org/setti
 import { Route as UserSettingsIndexRouteImport } from './routes/user/settings/index'
 import { Route as UserSettingsActionsRouteImport } from './routes/user/settings/actions'
 import { Route as UserSettingsAgentsRouteImport } from './routes/user/settings/agents'
+import { Route as UserSettingsApplicationsRouteImport } from './routes/user/settings/applications'
+import { Route as UserSettingsBlockedRouteImport } from './routes/user/settings/blocked'
+import { Route as UserSettingsEmailsRouteImport } from './routes/user/settings/emails'
+import { Route as UserSettingsKeysRouteImport } from './routes/user/settings/keys'
 import { Route as OwnerRepoActionsIndexRouteImport } from './routes/$owner/$repo/actions/index'
 import { Route as OwnerRepoBlobSplatRouteImport } from './routes/$owner/$repo/blob.$'
 import { Route as OwnerRepoCommitShaRouteImport } from './routes/$owner/$repo/commit.$sha'
@@ -159,6 +163,27 @@ const UserSettingsActionsRoute = UserSettingsActionsRouteImport.update({
 const UserSettingsAgentsRoute = UserSettingsAgentsRouteImport.update({
   id: '/agents',
   path: '/agents',
+  getParentRoute: () => UserSettingsRouteRoute,
+} as any)
+const UserSettingsApplicationsRoute =
+  UserSettingsApplicationsRouteImport.update({
+    id: '/applications',
+    path: '/applications',
+    getParentRoute: () => UserSettingsRouteRoute,
+  } as any)
+const UserSettingsBlockedRoute = UserSettingsBlockedRouteImport.update({
+  id: '/blocked',
+  path: '/blocked',
+  getParentRoute: () => UserSettingsRouteRoute,
+} as any)
+const UserSettingsEmailsRoute = UserSettingsEmailsRouteImport.update({
+  id: '/emails',
+  path: '/emails',
+  getParentRoute: () => UserSettingsRouteRoute,
+} as any)
+const UserSettingsKeysRoute = UserSettingsKeysRouteImport.update({
+  id: '/keys',
+  path: '/keys',
   getParentRoute: () => UserSettingsRouteRoute,
 } as any)
 const OwnerRepoActionsIndexRoute = OwnerRepoActionsIndexRouteImport.update({
@@ -315,6 +340,10 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
   '/user/settings/agents': typeof UserSettingsAgentsRoute
+  '/user/settings/applications': typeof UserSettingsApplicationsRoute
+  '/user/settings/blocked': typeof UserSettingsBlockedRoute
+  '/user/settings/emails': typeof UserSettingsEmailsRoute
+  '/user/settings/keys': typeof UserSettingsKeysRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
   '/user/settings/': typeof UserSettingsIndexRoute
   '/$owner/$repo/pulls/$number': typeof OwnerRepoPullsNumberRouteRouteWithChildren
@@ -359,6 +388,10 @@ export interface FileRoutesByTo {
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
   '/user/settings/agents': typeof UserSettingsAgentsRoute
+  '/user/settings/applications': typeof UserSettingsApplicationsRoute
+  '/user/settings/blocked': typeof UserSettingsBlockedRoute
+  '/user/settings/emails': typeof UserSettingsEmailsRoute
+  '/user/settings/keys': typeof UserSettingsKeysRoute
   '/$owner/$repo': typeof OwnerRepoIndexRoute
   '/user/settings': typeof UserSettingsIndexRoute
   '/$owner/$repo/blob/$': typeof OwnerRepoBlobSplatRoute
@@ -407,6 +440,10 @@ export interface FileRoutesById {
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
   '/user/settings/agents': typeof UserSettingsAgentsRoute
+  '/user/settings/applications': typeof UserSettingsApplicationsRoute
+  '/user/settings/blocked': typeof UserSettingsBlockedRoute
+  '/user/settings/emails': typeof UserSettingsEmailsRoute
+  '/user/settings/keys': typeof UserSettingsKeysRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
   '/user/settings/': typeof UserSettingsIndexRoute
   '/$owner/$repo/pulls/$number': typeof OwnerRepoPullsNumberRouteRouteWithChildren
@@ -457,6 +494,10 @@ export interface FileRouteTypes {
     | '/$owner/$repo/releases'
     | '/user/settings/actions'
     | '/user/settings/agents'
+    | '/user/settings/applications'
+    | '/user/settings/blocked'
+    | '/user/settings/emails'
+    | '/user/settings/keys'
     | '/$owner/$repo/'
     | '/user/settings/'
     | '/$owner/$repo/pulls/$number'
@@ -501,6 +542,10 @@ export interface FileRouteTypes {
     | '/$owner/$repo/releases'
     | '/user/settings/actions'
     | '/user/settings/agents'
+    | '/user/settings/applications'
+    | '/user/settings/blocked'
+    | '/user/settings/emails'
+    | '/user/settings/keys'
     | '/$owner/$repo'
     | '/user/settings'
     | '/$owner/$repo/blob/$'
@@ -548,6 +593,10 @@ export interface FileRouteTypes {
     | '/$owner/$repo/releases'
     | '/user/settings/actions'
     | '/user/settings/agents'
+    | '/user/settings/applications'
+    | '/user/settings/blocked'
+    | '/user/settings/emails'
+    | '/user/settings/keys'
     | '/$owner/$repo/'
     | '/user/settings/'
     | '/$owner/$repo/pulls/$number'
@@ -741,6 +790,34 @@ declare module '@tanstack/react-router' {
       path: '/agents'
       fullPath: '/user/settings/agents'
       preLoaderRoute: typeof UserSettingsAgentsRouteImport
+      parentRoute: typeof UserSettingsRouteRoute
+    }
+    '/user/settings/applications': {
+      id: '/user/settings/applications'
+      path: '/applications'
+      fullPath: '/user/settings/applications'
+      preLoaderRoute: typeof UserSettingsApplicationsRouteImport
+      parentRoute: typeof UserSettingsRouteRoute
+    }
+    '/user/settings/blocked': {
+      id: '/user/settings/blocked'
+      path: '/blocked'
+      fullPath: '/user/settings/blocked'
+      preLoaderRoute: typeof UserSettingsBlockedRouteImport
+      parentRoute: typeof UserSettingsRouteRoute
+    }
+    '/user/settings/emails': {
+      id: '/user/settings/emails'
+      path: '/emails'
+      fullPath: '/user/settings/emails'
+      preLoaderRoute: typeof UserSettingsEmailsRouteImport
+      parentRoute: typeof UserSettingsRouteRoute
+    }
+    '/user/settings/keys': {
+      id: '/user/settings/keys'
+      path: '/keys'
+      fullPath: '/user/settings/keys'
+      preLoaderRoute: typeof UserSettingsKeysRouteImport
       parentRoute: typeof UserSettingsRouteRoute
     }
     '/$owner/$repo/actions/': {
@@ -1012,12 +1089,20 @@ const OwnerRepoRouteRouteWithChildren = OwnerRepoRouteRoute._addFileChildren(
 interface UserSettingsRouteRouteChildren {
   UserSettingsActionsRoute: typeof UserSettingsActionsRoute
   UserSettingsAgentsRoute: typeof UserSettingsAgentsRoute
+  UserSettingsApplicationsRoute: typeof UserSettingsApplicationsRoute
+  UserSettingsBlockedRoute: typeof UserSettingsBlockedRoute
+  UserSettingsEmailsRoute: typeof UserSettingsEmailsRoute
+  UserSettingsKeysRoute: typeof UserSettingsKeysRoute
   UserSettingsIndexRoute: typeof UserSettingsIndexRoute
 }
 
 const UserSettingsRouteRouteChildren: UserSettingsRouteRouteChildren = {
   UserSettingsActionsRoute: UserSettingsActionsRoute,
   UserSettingsAgentsRoute: UserSettingsAgentsRoute,
+  UserSettingsApplicationsRoute: UserSettingsApplicationsRoute,
+  UserSettingsBlockedRoute: UserSettingsBlockedRoute,
+  UserSettingsEmailsRoute: UserSettingsEmailsRoute,
+  UserSettingsKeysRoute: UserSettingsKeysRoute,
   UserSettingsIndexRoute: UserSettingsIndexRoute,
 }
 

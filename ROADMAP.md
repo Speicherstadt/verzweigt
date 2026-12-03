@@ -79,7 +79,9 @@ Erst wenn es im Alltag fehlt:
 
 ## Phase 6: Konten und Organisationen
 
-- Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren
+- Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren, umgesetzt unter
+  `/user/settings`: Profil, Privatsphäre und Avatar; Schlüssel hinzufügen und löschen, GPG auch mit Signatur; Adressen
+  hinzufügen und löschen; OAuth2-Anwendungen anlegen (Secret einmal) und löschen; blockieren und freigeben
 - Organisationen: Teams, Mitglieder, Avatar, Webhooks
 - Projekte für Repos, Organisationen und Nutzer mit ihren Issues (ab Forgejo v18), als Kanban erst mit Spalten in der API
 - Administration: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota
@@ -127,6 +129,13 @@ geht über die API, außer:
 - **Review als Entwurf** (`PENDING`) braucht wie `REQUEST_CHANGES` einen Text, sonst 422 („requires a body“,
   `routers/api/v1/repo/pull_review.go`); `APPROVED` geht ohne Text, `COMMENT` mit Zeilenkommentaren allein.
 - **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
+- **Eigenes Konto:** Passwort, Benutzername, Zwei-Faktor, WebAuthn, OpenID, Konto löschen, Hauptadresse wechseln und
+  Bestätigungsmails gibt es nur im Web-UI (`/user/settings/account` und `/security` in `routers/web/web.go`), Tokens
+  legt die API nur mit Basic Auth an (`reqBasicOrRevProxyAuth`). OAuth2-Anwendungen bearbeiten erzeugt über die API
+  jedes Mal ein neues Secret (`UpdateOauth2Application` in `routers/api/v1/user/app.go`); Verzweigt lässt das dem
+  Web-UI. Die Liste der Blockierten nennt nur IDs (`routers/api/v1/utils/block.go`), die Namen kommen aus
+  `GET /users/search?uid=`. Über die API hinzugefügte Adressen bekommen keine
+  Bestätigungsmail (nur `EmailPost` in `routers/web/user/setting/account.go` sendet sie).
 - **Logs von Actions** nur als Ganzes, ohne Stream: Laufende Jobs werden abgefragt.
 - **Webhooks:** Den Verlauf der Zustellungen und das erneute Senden gibt es nur im Web-UI (`/settings/hooks/{id}`,
   `…/replay/{uuid}` in `routers/web/web.go`); die Testzustellung meldet nur, dass Forgejo sie angenommen hat. Die API

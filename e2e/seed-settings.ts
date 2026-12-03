@@ -51,13 +51,15 @@ export async function aliceRepo(admin: Api, prefix: string): Promise<string> {
   return name;
 }
 
+export const OTHER_PASSWORD = "other-Passw0rd-e2e";
+
 /** Eine weitere Person; Forgejo verlangt Passwort und E-Mail */
 export async function createUser(admin: Api, prefix: string): Promise<string> {
   const username = `${prefix}-${Date.now()}`;
   await admin("POST", "/admin/users", {
     username,
     email: `${username}@example.org`,
-    password: "other-Passw0rd-e2e",
+    password: OTHER_PASSWORD,
     must_change_password: false,
   });
   return username;

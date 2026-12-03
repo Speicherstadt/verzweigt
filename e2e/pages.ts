@@ -77,6 +77,12 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "settings-actions-admin", path: "/acme/governance/settings/actions" },
     { name: "settings-actions", path: "/alice/dotfiles/settings/actions" },
     { name: "org-settings-actions", path: "/org/workshop/settings/actions" },
+    // Konto von alice: nur lesend, Änderungen prüft e2e/settings-account.spec.ts mit eigenen Personen
+    { name: "user-settings-profile", path: "/user/settings" },
+    { name: "user-settings-emails", path: "/user/settings/emails" },
+    { name: "user-settings-keys", path: "/user/settings/keys" },
+    { name: "user-settings-applications", path: "/user/settings/applications" },
+    { name: "user-settings-blocked", path: "/user/settings/blocked" },
     { name: "user-settings-actions", path: "/user/settings/actions" },
     { name: "user-settings-agents", path: "/user/settings/agents" },
   ];

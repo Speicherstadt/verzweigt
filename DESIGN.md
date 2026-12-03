@@ -34,9 +34,8 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Hell, dunkel und „wie das System“ über `color-scheme` am `<html>`, ohne Inline-Skript (strikte CSP).
 - Die Leiste mobiler Browser (`<meta name="theme-color">`) hat die Farbe von `sidebar`, je Modus; Meta-Tags kennen
   keine Tokens, die Werte stehen deshalb in `src/lib/theme-color.ts`, ein Test gleicht sie mit den Themes ab.
-- Kontrast nach WCAG AA (4,5:1 für Text, 3:1 für Bedienelemente) in beiden Themes und Modi; axe prüft jede Seite hell
-  und dunkel (`e2e/accessibility.spec.ts`). Code nutzt `github-light-default` und `github-dark-default`, weil die
-  Kommentare der übrigen Shiki-Themes zu blass sind.
+- Code nutzt `github-light-default` und `github-dark-default`, weil die Kommentare der übrigen Shiki-Themes zu blass
+  sind.
 
 ## Typografie
 
@@ -96,6 +95,13 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   Namen; was über die API nicht geht, ersetzt ein Hinweis in einer Karte mit „In Forgejo öffnen“.
 - Badges für Sichtbarkeit, Mirror (im Repo-Kopf im Akzent), Fork und Archiviert (`warning`); ein Mirror oder Fork
   nennt seine Quelle als Link.
+
+## Barrierefreiheit
+
+- Kontrast nach WCAG AA (4,5:1 für Text, 3:1 für Bedienelemente) in beiden Themes und Modi; axe prüft jede Seite hell
+  und dunkel (`e2e/accessibility.spec.ts`).
+- Zeilenanker in der Codeansicht liegen zugunsten der Dichte bewusst unter 24 px Höhe (WCAG 2.2, 2.5.8), wie bei
+  GitHub und Forgejo; sie füllen die Nummernspalte in voller Breite, und jede Zeile ist per URL `#L…` erreichbar.
 
 ## Zustände
 

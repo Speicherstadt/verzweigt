@@ -1,11 +1,15 @@
 import {
+  AppWindow,
+  Ban,
   Bot,
   FolderSync,
   GitBranch,
   KeyRound,
   type LucideIcon,
+  Mail,
   Settings,
   Tag,
+  UserRound,
   Users,
   Webhook,
   Workflow,
@@ -59,14 +63,26 @@ export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /**
  * Einstellungen einer Organisation und der angemeldeten Person, wie in Forgejo unter /org/{org}/settings und
- * /user/settings. Bisher Actions und, für die Person, „Agenten verbinden“ (dessen Gegenstück in Forgejo sind die
- * Tokens unter /user/settings/applications); Profil, Teams und Schlüssel kommen hier dazu (ROADMAP.md, Phase 6).
+ * /user/settings. Bei der Person liegen E-Mails in Forgejo unter „account“, SSH- und GPG-Schlüssel gemeinsam unter
+ * „keys“; „Agenten verbinden“ hat sein Gegenstück in den Tokens unter „applications“, neben den OAuth2-Anwendungen.
+ * Teams und Profil der Organisation kommen hier dazu (ROADMAP.md, Phase 6).
  */
 export const ORG_SETTINGS_SECTIONS = [
   { key: "actions", to: "/org/$org/settings/actions", forgejo: "actions", label: m.settings_actions, icon: Workflow },
 ] as const satisfies readonly Section[];
 
 export const USER_SETTINGS_SECTIONS = [
+  { key: "profile", to: "/user/settings", forgejo: "", label: m.settings_profile, icon: UserRound },
+  { key: "emails", to: "/user/settings/emails", forgejo: "account", label: m.settings_emails, icon: Mail },
+  { key: "keys", to: "/user/settings/keys", forgejo: "keys", label: m.settings_user_keys, icon: KeyRound },
+  {
+    key: "applications",
+    to: "/user/settings/applications",
+    forgejo: "applications",
+    label: m.settings_applications,
+    icon: AppWindow,
+  },
+  { key: "blocked", to: "/user/settings/blocked", forgejo: "blocked_users", label: m.settings_blocked, icon: Ban },
   { key: "actions", to: "/user/settings/actions", forgejo: "actions", label: m.settings_actions, icon: Workflow },
   { key: "agents", to: "/user/settings/agents", forgejo: "applications", label: m.settings_agents, icon: Bot },
 ] as const satisfies readonly Section[];

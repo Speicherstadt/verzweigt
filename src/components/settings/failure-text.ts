@@ -21,6 +21,12 @@ export const SETTINGS_FAILURE_TEXT: Record<SettingsFailure, () => string> = {
   url_invalid: m.settings_failed_url_invalid,
   address_blocked: m.settings_failed_address_blocked,
   interval_invalid: m.settings_failed_interval_invalid,
+  email_taken: m.settings_failed_email_taken,
+  email_invalid: m.settings_failed_email_invalid,
+  gpg_key_invalid: m.settings_failed_gpg_key_invalid,
+  gpg_email_missing: m.settings_failed_gpg_email_missing,
+  signature_invalid: m.settings_failed_signature_invalid,
+  image_invalid: m.settings_failed_image_invalid,
   invalid: m.settings_failed_invalid,
   unknown: m.settings_failed_unknown,
 };
