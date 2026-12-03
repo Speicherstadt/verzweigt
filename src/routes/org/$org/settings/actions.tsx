@@ -4,11 +4,14 @@ import { ActionsSettings } from "~/components/settings/ActionsSettings.tsx";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { actionsSettingsQuery } from "~/queries/index.ts";
+import { requireOrgOwner } from "~/queries/require-viewer.ts";
 
 /** Secrets, Variablen und Runner der Organisation; sie gelten für alle ihre Repos */
 export const Route = createFileRoute("/org/$org/settings/actions")({
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(actionsSettingsQuery({ kind: "org", org: params.org })),
+  loader: async ({ context, params }) => {
+    await requireOrgOwner(context.queryClient, params.org);
+    await context.queryClient.ensureQueryData(actionsSettingsQuery({ kind: "org", org: params.org }));
+  },
   head: ({ params }) => pageTitle(m.settings_actions(), params.org),
   component: OrgActionsPage,
 });

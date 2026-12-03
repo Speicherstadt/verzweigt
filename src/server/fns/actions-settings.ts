@@ -14,7 +14,6 @@ import {
   updateVariable,
 } from "../actions-settings-calls.ts";
 import { currentSession } from "../auth/session.ts";
-import { ownsOrg } from "../settings-calls.ts";
 import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
@@ -69,14 +68,6 @@ export const getActionsSettings = createServerFn({ method: "GET" })
     const result = await loadActionsSettings(data.scope);
     if (!result.ok && result.error === "forbidden") return unwrap<never>({ ok: false, error: "not_found" });
     return unwrap(result);
-  });
-
-/** Ob die angemeldete Person die Organisation verwalten darf; ihre Einstellungen gibt es sonst nicht (404) */
-export const canManageOrg = createServerFn({ method: "GET" })
-  .validator(z.object({ org: slugSchema }))
-  .handler(async ({ data }): Promise<boolean> => {
-    const session = await currentSession();
-    return session ? ownsOrg(data.org, session.viewer) : false;
   });
 
 export const setSecret = createServerFn({ method: "POST" })

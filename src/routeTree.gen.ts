@@ -55,10 +55,13 @@ import { Route as OwnerRepoSettingsTagsRouteImport } from './routes/$owner/$repo
 import { Route as OwnerRepoTreeSplatRouteImport } from './routes/$owner/$repo/tree.$'
 import { Route as OrgOrgSettingsIndexRouteImport } from './routes/org/$org/settings/index'
 import { Route as OrgOrgSettingsActionsRouteImport } from './routes/org/$org/settings/actions'
+import { Route as OrgOrgSettingsMembersRouteImport } from './routes/org/$org/settings/members'
 import { Route as OwnerRepoActionsRunsRunRouteImport } from './routes/$owner/$repo/actions/runs/$run'
 import { Route as OwnerRepoPullsNumberIndexRouteImport } from './routes/$owner/$repo/pulls/$number/index'
 import { Route as OwnerRepoPullsNumberCommitsRouteImport } from './routes/$owner/$repo/pulls/$number/commits'
 import { Route as OwnerRepoPullsNumberFilesRouteImport } from './routes/$owner/$repo/pulls/$number/files'
+import { Route as OrgOrgSettingsTeamsIndexRouteImport } from './routes/org/$org/settings/teams/index'
+import { Route as OrgOrgSettingsTeamsTeamRouteImport } from './routes/org/$org/settings/teams/$team'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -296,6 +299,11 @@ const OrgOrgSettingsActionsRoute = OrgOrgSettingsActionsRouteImport.update({
   path: '/actions',
   getParentRoute: () => OrgOrgSettingsRouteRoute,
 } as any)
+const OrgOrgSettingsMembersRoute = OrgOrgSettingsMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => OrgOrgSettingsRouteRoute,
+} as any)
 const OwnerRepoActionsRunsRunRoute = OwnerRepoActionsRunsRunRouteImport.update({
   id: '/actions/runs/$run',
   path: '/actions/runs/$run',
@@ -319,6 +327,17 @@ const OwnerRepoPullsNumberFilesRoute =
     path: '/files',
     getParentRoute: () => OwnerRepoPullsNumberRouteRoute,
   } as any)
+const OrgOrgSettingsTeamsIndexRoute =
+  OrgOrgSettingsTeamsIndexRouteImport.update({
+    id: '/teams/',
+    path: '/teams/',
+    getParentRoute: () => OrgOrgSettingsRouteRoute,
+  } as any)
+const OrgOrgSettingsTeamsTeamRoute = OrgOrgSettingsTeamsTeamRouteImport.update({
+  id: '/teams/$team',
+  path: '/teams/$team',
+  getParentRoute: () => OrgOrgSettingsRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -362,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
+  '/org/$org/settings/members': typeof OrgOrgSettingsMembersRoute
   '/$owner/$repo/actions/': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
   '/$owner/$repo/pulls/': typeof OwnerRepoPullsIndexRoute
@@ -370,7 +390,9 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
+  '/org/$org/settings/teams/$team': typeof OrgOrgSettingsTeamsTeamRoute
   '/$owner/$repo/pulls/$number/': typeof OwnerRepoPullsNumberIndexRoute
+  '/org/$org/settings/teams/': typeof OrgOrgSettingsTeamsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -409,6 +431,7 @@ export interface FileRoutesByTo {
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
+  '/org/$org/settings/members': typeof OrgOrgSettingsMembersRoute
   '/$owner/$repo/actions': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues': typeof OwnerRepoIssuesIndexRoute
   '/$owner/$repo/pulls': typeof OwnerRepoPullsIndexRoute
@@ -417,7 +440,9 @@ export interface FileRoutesByTo {
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
+  '/org/$org/settings/teams/$team': typeof OrgOrgSettingsTeamsTeamRoute
   '/$owner/$repo/pulls/$number': typeof OwnerRepoPullsNumberIndexRoute
+  '/org/$org/settings/teams': typeof OrgOrgSettingsTeamsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -462,6 +487,7 @@ export interface FileRoutesById {
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
+  '/org/$org/settings/members': typeof OrgOrgSettingsMembersRoute
   '/$owner/$repo/actions/': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
   '/$owner/$repo/pulls/': typeof OwnerRepoPullsIndexRoute
@@ -470,7 +496,9 @@ export interface FileRoutesById {
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
+  '/org/$org/settings/teams/$team': typeof OrgOrgSettingsTeamsTeamRoute
   '/$owner/$repo/pulls/$number/': typeof OwnerRepoPullsNumberIndexRoute
+  '/org/$org/settings/teams/': typeof OrgOrgSettingsTeamsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -516,6 +544,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
+    | '/org/$org/settings/members'
     | '/$owner/$repo/actions/'
     | '/$owner/$repo/issues/'
     | '/$owner/$repo/pulls/'
@@ -524,7 +553,9 @@ export interface FileRouteTypes {
     | '/$owner/$repo/actions/runs/$run'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
+    | '/org/$org/settings/teams/$team'
     | '/$owner/$repo/pulls/$number/'
+    | '/org/$org/settings/teams/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -563,6 +594,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
+    | '/org/$org/settings/members'
     | '/$owner/$repo/actions'
     | '/$owner/$repo/issues'
     | '/$owner/$repo/pulls'
@@ -571,7 +603,9 @@ export interface FileRouteTypes {
     | '/$owner/$repo/actions/runs/$run'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
+    | '/org/$org/settings/teams/$team'
     | '/$owner/$repo/pulls/$number'
+    | '/org/$org/settings/teams'
   id:
     | '__root__'
     | '/'
@@ -615,6 +649,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
+    | '/org/$org/settings/members'
     | '/$owner/$repo/actions/'
     | '/$owner/$repo/issues/'
     | '/$owner/$repo/pulls/'
@@ -623,7 +658,9 @@ export interface FileRouteTypes {
     | '/$owner/$repo/actions/runs/$run'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
+    | '/org/$org/settings/teams/$team'
     | '/$owner/$repo/pulls/$number/'
+    | '/org/$org/settings/teams/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -967,6 +1004,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgOrgSettingsActionsRouteImport
       parentRoute: typeof OrgOrgSettingsRouteRoute
     }
+    '/org/$org/settings/members': {
+      id: '/org/$org/settings/members'
+      path: '/members'
+      fullPath: '/org/$org/settings/members'
+      preLoaderRoute: typeof OrgOrgSettingsMembersRouteImport
+      parentRoute: typeof OrgOrgSettingsRouteRoute
+    }
     '/$owner/$repo/actions/runs/$run': {
       id: '/$owner/$repo/actions/runs/$run'
       path: '/actions/runs/$run'
@@ -994,6 +1038,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/$owner/$repo/pulls/$number/files'
       preLoaderRoute: typeof OwnerRepoPullsNumberFilesRouteImport
       parentRoute: typeof OwnerRepoPullsNumberRouteRoute
+    }
+    '/org/$org/settings/teams/': {
+      id: '/org/$org/settings/teams/'
+      path: '/teams'
+      fullPath: '/org/$org/settings/teams/'
+      preLoaderRoute: typeof OrgOrgSettingsTeamsIndexRouteImport
+      parentRoute: typeof OrgOrgSettingsRouteRoute
+    }
+    '/org/$org/settings/teams/$team': {
+      id: '/org/$org/settings/teams/$team'
+      path: '/teams/$team'
+      fullPath: '/org/$org/settings/teams/$team'
+      preLoaderRoute: typeof OrgOrgSettingsTeamsTeamRouteImport
+      parentRoute: typeof OrgOrgSettingsRouteRoute
     }
   }
 }
@@ -1111,12 +1169,18 @@ const UserSettingsRouteRouteWithChildren =
 
 interface OrgOrgSettingsRouteRouteChildren {
   OrgOrgSettingsActionsRoute: typeof OrgOrgSettingsActionsRoute
+  OrgOrgSettingsMembersRoute: typeof OrgOrgSettingsMembersRoute
   OrgOrgSettingsIndexRoute: typeof OrgOrgSettingsIndexRoute
+  OrgOrgSettingsTeamsTeamRoute: typeof OrgOrgSettingsTeamsTeamRoute
+  OrgOrgSettingsTeamsIndexRoute: typeof OrgOrgSettingsTeamsIndexRoute
 }
 
 const OrgOrgSettingsRouteRouteChildren: OrgOrgSettingsRouteRouteChildren = {
   OrgOrgSettingsActionsRoute: OrgOrgSettingsActionsRoute,
+  OrgOrgSettingsMembersRoute: OrgOrgSettingsMembersRoute,
   OrgOrgSettingsIndexRoute: OrgOrgSettingsIndexRoute,
+  OrgOrgSettingsTeamsTeamRoute: OrgOrgSettingsTeamsTeamRoute,
+  OrgOrgSettingsTeamsIndexRoute: OrgOrgSettingsTeamsIndexRoute,
 }
 
 const OrgOrgSettingsRouteRouteWithChildren =

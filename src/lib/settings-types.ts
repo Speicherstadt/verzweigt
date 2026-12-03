@@ -161,6 +161,7 @@ export const SETTINGS_FAILURES = [
   "gpg_email_missing",
   "signature_invalid",
   "image_invalid",
+  "last_owner",
   "invalid",
   "unknown",
 ] as const;

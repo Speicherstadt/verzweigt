@@ -76,6 +76,11 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "settings-mirrors", path: "/acme/governance/settings/mirrors" },
     { name: "settings-actions-admin", path: "/acme/governance/settings/actions" },
     { name: "settings-actions", path: "/alice/dotfiles/settings/actions" },
+    // Organisation workshop: alice ist Owner, Team aus e2e/seed-orgs.ts; Änderungen prüft e2e/settings-org.spec.ts
+    { name: "org-settings-profile", path: "/org/workshop/settings" },
+    { name: "org-settings-members", path: "/org/workshop/settings/members" },
+    { name: "org-settings-teams", path: "/org/workshop/settings/teams" },
+    { name: "org-settings-team", path: "/org/workshop/settings/teams/reviewers" },
     { name: "org-settings-actions", path: "/org/workshop/settings/actions" },
     // Konto von alice: nur lesend, Änderungen prüft e2e/settings-account.spec.ts mit eigenen Personen
     { name: "user-settings-profile", path: "/user/settings" },

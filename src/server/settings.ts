@@ -214,6 +214,10 @@ function messageOf(body: string): string {
  */
 export function settingsFailure(status: number, body: string): SettingsFailure {
   const text = messageOf(body);
+  // Mit 500, aber mit Meldung: der letzte Owner (ErrLastOrgOwner in models/organization/org.go) und ein vergebener
+  // Name beim Umbenennen eines Teams (UpdateTeam in models/org_team.go; EditTeam in routers/api/v1/org/team.go)
+  if (text.includes("last member of owner team")) return "last_owner";
+  if (status === 500 && text.includes("team already exists")) return "name_taken";
   if (status === 423) return "archived";
   // Eine Variable gibt es schon (CreateVariable in routers/api/v1/repo/action.go), sonst eine laufende Übertragung
   if (status === 409) return text.includes("variable name") ? "name_taken" : "transfer_pending";

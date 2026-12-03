@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { AvatarForm, ProfileForm } from "~/components/settings/ProfileForm.tsx";
+import { ProfileAvatar, ProfileForm } from "~/components/settings/ProfileForm.tsx";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { profileQuery } from "~/queries/index.ts";
@@ -17,7 +17,7 @@ function ProfilePage() {
   return (
     <>
       <ProfileForm profile={data} />
-      <AvatarForm profile={data} />
+      <ProfileAvatar profile={data} />
     </>
   );
 }

@@ -64,10 +64,12 @@ export const updateProfile = (changed: Partial<ProfileOptions>): Promise<Setting
  * Ein Bild, das Forgejo nicht lesen kann, beantwortet die API mit 500 (UpdateAvatar in routers/api/v1/user/avatar.go);
  * das Format ist vorher geprüft, also ist es fast immer das Bild selbst.
  */
-export async function uploadAvatar(image: string): Promise<SettingsResult> {
-  const result = await settingsCall(() => forgejo().POST("/user/avatar", { body: { image }, ...NO_CONTENT }));
-  return !result.ok && result.reason === "unknown" ? { ok: false, reason: "image_invalid" } : result;
-}
+export const uploadAvatar = async (image: string): Promise<SettingsResult> =>
+  imageResult(await settingsCall(() => forgejo().POST("/user/avatar", { body: { image }, ...NO_CONTENT })));
+
+/** Ein unbekannter Fehler beim Hochladen eines Avatars ist fast immer das Bild (auch für Organisationen) */
+export const imageResult = (result: SettingsResult): SettingsResult =>
+  !result.ok && result.reason === "unknown" ? { ok: false, reason: "image_invalid" } : result;
 
 export const deleteAvatar = (): Promise<SettingsResult> =>
   settingsCall(() => forgejo().DELETE("/user/avatar", NO_CONTENT));

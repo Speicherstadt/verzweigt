@@ -7,7 +7,7 @@ import { encodePath, type RefKind } from "./paths.ts";
  * /commit/{sha}, /commits/branch/…, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
  * /milestones, /pulls, /pulls/{index}/commits und /files, /actions und /actions/runs/{index}/jobs/{job},
  * /settings mit /settings/collaboration, /settings/branches, /settings/tags, /settings/hooks, /settings/keys und
- * /settings/actions; /org/{org}/settings/… und /user/settings/…; für die Angemeldete / als Dashboard, /issues,
+ * /settings/actions; /org/{org}/settings/…, /org/{org}/members, /org/{org}/teams/{team} und /user/settings/…; für die Angemeldete / als Dashboard, /issues,
  * /pulls und /notifications).
  */
 
@@ -30,6 +30,9 @@ export type Page =
   | { kind: "settings"; owner: string; repo: string; section: string }
   /** Einstellungen einer Organisation oder der angemeldeten Person, `section` wie bei „settings“ */
   | { kind: "org-settings"; org: string; section: string }
+  /** Mitglieder und Teams liegen in Forgejo neben den Einstellungen, nicht darunter */
+  | { kind: "org-members"; org: string }
+  | { kind: "org-teams"; org: string; team?: string }
   | { kind: "user-settings"; section: string };
 
 /**
@@ -109,6 +112,10 @@ export function forgejoUrl(forgejo: string, page: Page): string {
       return `${forgejo}${repoBase(page.owner, page.repo)}/settings${page.section ? `/${page.section}` : ""}`;
     case "org-settings":
       return `${forgejo}/org/${encodeURIComponent(page.org)}/settings${page.section ? `/${page.section}` : ""}`;
+    case "org-members":
+      return `${forgejo}/org/${encodeURIComponent(page.org)}/members`;
+    case "org-teams":
+      return `${forgejo}/org/${encodeURIComponent(page.org)}/teams${page.team ? `/${encodeURIComponent(page.team)}` : ""}`;
     case "user-settings":
       return `${forgejo}/user/settings${page.section ? `/${page.section}` : ""}`;
   }

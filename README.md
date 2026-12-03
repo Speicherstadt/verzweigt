@@ -59,6 +59,7 @@ else.
 | ⚙️ Actions | Workflow runs with filters by workflow and status; jobs with their steps and logs (colours kept, live while running); re-run a run or a single job, cancel a run |
 | 🛠️ Settings | For repository admins: description, visibility, features, merge styles and default branch; rename, transfer (accept or decline incoming ones), archive; collaborators and teams, deploy keys, branch and tag protection; webhooks with test delivery; push mirrors and the interval of pull mirrors, synced on demand |
 | 👤 Account | Your profile, privacy and avatar; email addresses; SSH and GPG keys (GPG also verified by signature); OAuth2 applications, with the client secret shown once; blocked users |
+| 🏢 Organizations | For owners: profile, visibility and avatar; members; teams with administrator or per-area access, all repositories, their members and repositories. Members see members and their teams and show or hide their own membership |
 | 🤖 Agents | A page under your settings to connect coding agents: a Forgejo token form with the recommended permissions filled in, a skill (`SKILL.md`) for agents with a shell and an MCP configuration for clients without one, both for your instance; Verzweigt never sees the token |
 | 🔑 Secrets and runners | Actions secrets (names only, values never shown), variables and runners for a repository, an organization or yourself: add, replace, rename, delete; register a runner and get its configuration |
 | 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes, with lockfiles and generated files collapsed, large files loaded on expand and drawn 1,000 lines at a time, and diffs over 8 MB still listing their files; releases with notes and attachments |
@@ -83,6 +84,9 @@ else.
   <tr>
     <td width="50%"><a href="docs/screenshots/agents-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/agents-dark.png"><img src="docs/screenshots/agents-light.png" alt="Connect agents page with the recommended token permissions, a skill for agents with a shell and an MCP configuration"></picture></a><br><sub><b>Agents</b>: token, skill and MCP configuration for coding agents</sub></td>
     <td width="50%"><a href="docs/screenshots/account-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/account-dark.png"><img src="docs/screenshots/account-light.png" alt="Account settings with profile, privacy and avatar, and the sections emails, SSH and GPG keys, OAuth apps and blocked users"></picture></a><br><sub><b>Account</b>: profile, keys, emails, OAuth apps and blocked users</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/team-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/team-dark.png"><img src="docs/screenshots/team-light.png" alt="Team of an organization with its members, repositories and access per area"></picture></a><br><sub><b>Teams</b>: members, repositories and access of an organization's team</sub></td>
   </tr>
 </table>
 
@@ -119,9 +123,9 @@ next to it, for example on its own subdomain.
 Yes: sign in with your Forgejo account once the instance has an OAuth2 application for
 Verzweigt ([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). With write access
 you can also re-run and cancel Forgejo Actions runs, and as a repository admin change its settings, access, webhooks
-and mirrors. Secrets, variables and runners are there for repository and organization owners and for yourself.
-Accounts and organizations follow in phase 6 ([roadmap](ROADMAP.md)); until then every page links to the same page in
-Forgejo.
+and mirrors. Secrets, variables and runners are there for repository and organization owners and for yourself. You
+manage your own account, and organization owners their profile, members and teams. What the API cannot do
+([roadmap](ROADMAP.md)) stays one click away: every page links to the same page in Forgejo.
 </details>
 
 <details>

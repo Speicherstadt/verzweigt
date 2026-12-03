@@ -1,21 +1,11 @@
-import { type ChangeEvent, useRef, useState } from "react";
-import {
-  AVATAR_TYPES,
-  type AvatarProblem,
-  accountKey,
-  avatarProblem,
-  changedProfile,
-  PROFILE_LIMITS,
-  type Profile,
-  type ProfileOptions,
-} from "~/lib/account.ts";
+import { useState } from "react";
+import { accountKey, changedFields, PROFILE_LIMITS, type Profile, type ProfileOptions } from "~/lib/account.ts";
 import { m } from "~/paraglide/messages.js";
 import { profileSchema, removeAvatar, saveProfile, setAvatar } from "~/server/fns/account.ts";
-import { Avatar } from "../Avatar.tsx";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
-import { Button } from "../ui/button.tsx";
 import { CheckboxField, TextAreaField, TextField } from "../ui/field.tsx";
-import { ConfirmButton, FormSection, SettingsPanel } from "./SettingsPanel.tsx";
+import { AvatarForm } from "./AvatarForm.tsx";
+import { FormSection } from "./SettingsPanel.tsx";
 import { useScopedAction } from "./use-settings-action.ts";
 
 /** Name und Avatar stehen auch in der Sitzung (Kopfzeile); beide Schlüssel laden nach dem Speichern neu */
@@ -33,7 +23,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     setBase(savedKey);
     setDraft(profile.options);
   }
-  const changed = changedProfile(profile.options, draft);
+  const changed = changedFields(profile.options, draft);
   const dirty = Object.keys(changed).length > 0;
   useDraftGuard(dirty);
   const action = useScopedAction(PROFILE_KEYS, (next: Partial<ProfileOptions>) =>
@@ -126,79 +116,15 @@ function PrivacyFields({ draft, set }: { draft: ProfileOptions; set: SetField })
   );
 }
 
-const AVATAR_PROBLEM_TEXT: Record<Exclude<AvatarProblem, null>, () => string> = {
-  type: m.avatar_problem_type,
-  size: m.avatar_problem_size,
-};
-
-/** Liest die Datei als Base64 ohne „data:…;base64,“, wie POST /user/avatar es erwartet */
-function readBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
-
-/** Avatar hochladen oder entfernen; Forgejo schneidet das Bild quadratisch zu und verkleinert es selbst */
-export function AvatarForm({ profile }: { profile: Profile }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [problem, setProblem] = useState<AvatarProblem>(null);
-  const upload = useScopedAction(PROFILE_KEYS, async (file: File) =>
-    setAvatar({ data: { image: await readBase64(file) } }),
-  );
-  const remove = useScopedAction(PROFILE_KEYS, () => removeAvatar());
-  const choose = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    const found = avatarProblem(file);
-    setProblem(found);
-    if (!found) upload.mutation.mutate(file);
-  };
-  const pending = upload.mutation.isPending || remove.mutation.isPending;
-  const error = problem ? AVATAR_PROBLEM_TEXT[problem]() : (upload.error ?? remove.error);
+/** Avatar der Person; danach lädt auch die Sitzung (Kopfzeile) neu */
+export function ProfileAvatar({ profile }: { profile: Profile }) {
   return (
-    <SettingsPanel title={m.avatar_title()} description={m.avatar_text()}>
-      <div className="flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <Avatar src={profile.avatar} name={profile.login} size={64} />
-          <input
-            ref={input}
-            type="file"
-            accept={AVATAR_TYPES.join(",")}
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden="true"
-            onChange={choose}
-          />
-          <Button variant="outline" size="sm" disabled={pending} onClick={() => input.current?.click()}>
-            {m.avatar_upload()}
-          </Button>
-          <ConfirmButton
-            title={m.avatar_remove_title()}
-            text={m.avatar_remove_text()}
-            confirmLabel={m.avatar_remove()}
-            disabled={pending}
-            onConfirm={() => {
-              setProblem(null);
-              remove.mutation.mutate();
-            }}
-          >
-            {m.avatar_remove()}
-          </ConfirmButton>
-        </div>
-        {error ? (
-          <p role="alert" className="text-deleted-foreground">
-            {error}
-          </p>
-        ) : upload.done || remove.done ? (
-          <p role="status" className="text-muted-foreground">
-            {m.settings_saved()}
-          </p>
-        ) : null}
-      </div>
-    </SettingsPanel>
+    <AvatarForm
+      src={profile.avatar}
+      name={profile.login}
+      keys={PROFILE_KEYS}
+      upload={(image) => setAvatar({ data: { image } })}
+      remove={() => removeAvatar()}
+    />
   );
 }

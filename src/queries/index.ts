@@ -3,11 +3,12 @@ import { accountKey } from "~/lib/account.ts";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
 import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
 import type { InboxGroup } from "~/lib/inbox.ts";
+import { orgKey } from "~/lib/org.ts";
 import { pullRefresh, type Unmergeable } from "~/lib/pull-refresh.ts";
 import { getBlocked, getEmails, getProfile } from "~/server/fns/account.ts";
 import { getKeys, getOAuthApps } from "~/server/fns/account-keys.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
-import { canManageOrg, getActionsSettings } from "~/server/fns/actions-settings.ts";
+import { getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
 import { getDashboard } from "~/server/fns/dashboard.ts";
@@ -17,6 +18,7 @@ import { listInbox } from "~/server/fns/inbox.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
+import { getOrgMembers, getOrgProfile, getOrgRole, getOrgTeam, getOrgTeams } from "~/server/fns/org.ts";
 import { getPullCommits, getPullFiles, getPullPage, listPulls } from "~/server/fns/pulls.ts";
 import { listRefs } from "~/server/fns/refs.ts";
 import { getReleases } from "~/server/fns/releases.ts";
@@ -293,9 +295,25 @@ export const oauthAppsQuery = () =>
   queryOptions({ queryKey: accountKey("applications"), queryFn: () => getOAuthApps() });
 export const blockedQuery = () => queryOptions({ queryKey: accountKey("blocked"), queryFn: () => getBlocked() });
 
-/** Ob die angemeldete Person die Organisation verwalten darf (Einstellungen der Organisation) */
-export const orgAccessQuery = (org: string) =>
-  queryOptions({ queryKey: ["org-settings", org, "access"], queryFn: () => canManageOrg({ data: { org } }) });
+/** Rolle der angemeldeten Person in der Organisation: Owner, Mitglied oder keine (Einstellungen der Organisation) */
+export const orgRoleQuery = (org: string) =>
+  queryOptions({ queryKey: ["org-settings", org, "access"], queryFn: () => getOrgRole({ data: { org } }) });
+
+export const orgProfileQuery = (org: string) =>
+  queryOptions({ queryKey: orgKey(org, "profile"), queryFn: () => getOrgProfile({ data: { org } }) });
+
+export const orgMembersQuery = (org: string) =>
+  queryOptions({ queryKey: orgKey(org, "members"), queryFn: () => getOrgMembers({ data: { org } }) });
+
+export const orgTeamsQuery = (org: string) =>
+  queryOptions({ queryKey: orgKey(org, "teams"), queryFn: () => getOrgTeams({ data: { org } }) });
+
+/** Unter dem Schlüssel der Teams, damit eine Änderung am Team auch die Liste neu lädt */
+export const orgTeamQuery = (org: string, team: string) =>
+  queryOptions({
+    queryKey: [...orgKey(org, "teams"), team.toLowerCase()],
+    queryFn: () => getOrgTeam({ data: { org, team } }),
+  });
 
 export const userSearchQuery = (q: string) =>
   queryOptions({ queryKey: ["user-search", q], queryFn: () => searchUsers({ data: { q } }), enabled: q.trim() !== "" });

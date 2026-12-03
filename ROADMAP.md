@@ -82,7 +82,10 @@ Erst wenn es im Alltag fehlt:
 - Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren, umgesetzt unter
   `/user/settings`: Profil, Privatsphäre und Avatar; Schlüssel hinzufügen und löschen, GPG auch mit Signatur; Adressen
   hinzufügen und löschen; OAuth2-Anwendungen anlegen (Secret einmal) und löschen; blockieren und freigeben
-- Organisationen: Teams, Mitglieder, Avatar, Webhooks
+- Organisationen: Teams, Mitglieder, Avatar, Webhooks; umgesetzt unter `/org/{org}/settings`: Profil mit
+  Sichtbarkeit und Avatar; Mitglieder (sich selbst sichtbar schalten, entfernen); Teams anlegen, bearbeiten (Admin oder
+  Rechte je Bereich, alle Repos) und löschen, ihre Mitglieder und Repos. Mitglieder sehen Mitglieder und Teams lesend.
+  Offen: Webhooks der Organisation (`/orgs/{org}/hooks`), Umbenennen und Löschen der Organisation
 - Projekte für Repos, Organisationen und Nutzer mit ihren Issues (ab Forgejo v18), als Kanban erst mit Spalten in der API
 - Administration: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota
 
@@ -136,6 +139,15 @@ geht über die API, außer:
   Web-UI. Die Liste der Blockierten nennt nur IDs (`routers/api/v1/utils/block.go`), die Namen kommen aus
   `GET /users/search?uid=`. Über die API hinzugefügte Adressen bekommen keine
   Bestätigungsmail (nur `EmailPost` in `routers/web/user/setting/account.go` sendet sie).
+- **Organisationen:** Austreten (`/org/{org}/members/action/leave`) und ein Team verlassen
+  (`…/teams/{team}/action/leave`) gibt es nur im Web-UI (`routers/web/web.go`); `DELETE /orgs/{org}/members/{username}` und
+  `DELETE /teams/{id}/members/{username}` verlangen den Owner (`routers/api/v1/api.go`). Die Sichtbarkeit fremder
+  Mitgliedschaften ändert niemand, auch kein Owner (`PublicizeMember` in `routers/api/v1/org/member.go`). Einladungen in
+  Teams (mit `ADD_MEMBERS_BY_INVITATIONS`) legt `PUT /teams/{id}/members/{username}` an, auflisten und zurückziehen
+  geht nur im Web-UI. „Alle Repos hinzufügen/entfernen“ eines Teams kennt die API nicht, nur einzeln. Den letzten Owner
+  und einen vergebenen Teamnamen beim Umbenennen meldet die API als 500 mit Text (`ErrLastOrgOwner`,
+  `UpdateTeam` in `models/org_team.go`); Verzweigt erkennt den Text. Das Team „Owners“ ließe sich über die API löschen
+  (`DeleteTeam` in `routers/api/v1/org/team.go` prüft es nicht), Verzweigt bietet es wie das Web-UI nicht an.
 - **Logs von Actions** nur als Ganzes, ohne Stream: Laufende Jobs werden abgefragt.
 - **Webhooks:** Den Verlauf der Zustellungen und das erneute Senden gibt es nur im Web-UI (`/settings/hooks/{id}`,
   `…/replay/{uuid}` in `routers/web/web.go`); die Testzustellung meldet nur, dass Forgejo sie angenommen hat. Die API

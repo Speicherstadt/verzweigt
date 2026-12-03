@@ -25,13 +25,11 @@ export type Profile = { login: string; avatar: string; options: ProfileOptions }
 /** Längen wie UserSettingsOptions (binding:"MaxSize(…)") */
 export const PROFILE_LIMITS = { fullName: 100, pronouns: 50, website: 255, location: 50, description: 255 } as const;
 
-/** Nur die Felder, die sich gegenüber dem gespeicherten Stand geändert haben */
-export function changedProfile(saved: ProfileOptions, draft: ProfileOptions): Partial<ProfileOptions> {
+/** Nur die Felder, die sich gegenüber dem gespeicherten Stand geändert haben (Profil der Person und der Organisation) */
+export function changedFields<T extends object>(saved: T, draft: T): Partial<T> {
   return Object.fromEntries(
-    (Object.keys(draft) as (keyof ProfileOptions)[])
-      .filter((key) => draft[key] !== saved[key])
-      .map((key) => [key, draft[key]]),
-  ) as Partial<ProfileOptions>;
+    (Object.keys(draft) as (keyof T)[]).filter((key) => draft[key] !== saved[key]).map((key) => [key, draft[key]]),
+  ) as Partial<T>;
 }
 
 export type SshKey = { id: number; title: string; fingerprint: string; keyType: string; createdAt: string };
