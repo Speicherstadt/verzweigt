@@ -62,7 +62,7 @@ export function ApproveButton({
         {m.pull_approve()}
       </Button>
       {approve.isError ? (
-        <p role="alert" className="w-full text-deleted-foreground">
+        <p role="alert" className="order-last w-full text-deleted-foreground">
           {m.pull_approve_failed({ reason: mutationErrorText(approve.error) })}
         </p>
       ) : null}
