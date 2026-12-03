@@ -46,6 +46,8 @@ export type Repo = RepoSummary & {
   parent: string;
   hasIssues: boolean;
   hasPulls: boolean;
+  /** Forgejo Actions ist für das Repo eingeschaltet */
+  hasActions: boolean;
   watchers: number;
   /** Die angemeldete Person darf schreiben (Labels, Meilensteine, fremde Issues schließen) */
   canPush: boolean;

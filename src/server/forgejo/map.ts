@@ -66,6 +66,7 @@ export function toRepo(repo: S["Repository"]): Repo {
     // Mit externem Tracker liegen die Issues woanders; Verzweigt zeigt dann keinen Tab
     hasIssues: (repo.has_issues ?? false) && !repo.external_tracker,
     hasPulls: repo.has_pull_requests ?? false,
+    hasActions: repo.has_actions ?? false,
     watchers: repo.watchers_count ?? 0,
     canPush: repo.permissions?.push ?? false,
   };
