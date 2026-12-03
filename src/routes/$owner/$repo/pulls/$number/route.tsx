@@ -2,13 +2,15 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { IssueHeader } from "~/components/issue/IssueHeader.tsx";
 import { issuePermissions } from "~/components/issue/permissions.ts";
+import { ApproveButton } from "~/components/pull/ApproveButton.tsx";
 import { PullSummary } from "~/components/pull/PullSummary.tsx";
 import { PullTabs } from "~/components/pull/PullTabs.tsx";
 import { toIssueNumber } from "~/lib/issue-search.ts";
+import { quickApproval } from "~/lib/reviews.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { pullQuery, viewerQuery } from "~/queries/index.ts";
 
-/** Rahmen eines Pull Requests: Titel, Branches und Tabs; darunter Unterhaltung, Commits oder Dateien */
+/** Rahmen eines Pull Requests: Titel mit „Zustimmen“, Branches und Tabs; darunter Unterhaltung, Commits oder Dateien */
 export const Route = createFileRoute("/$owner/$repo/pulls/$number")({
   loader: async ({ context, params }) => {
     const number = toIssueNumber(params.number);
@@ -33,6 +35,15 @@ function PullLayout() {
         issue={page.issue}
         canEdit={canEditIssue}
         summary={<PullSummary pull={page.issue} />}
+        actions={
+          <ApproveButton
+            owner={owner}
+            repo={repo}
+            number={page.issue.number}
+            headSha={page.issue.head.sha}
+            state={quickApproval(page, viewer?.login ?? null)}
+          />
+        }
       />
       <PullTabs owner={owner} repo={repo} pull={page.issue} />
       <Outlet />

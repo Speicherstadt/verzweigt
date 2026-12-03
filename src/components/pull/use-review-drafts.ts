@@ -9,6 +9,11 @@ function read(key: string): Draft[] {
   }
 }
 
+/** Ob im Browser Entwürfe für diesen Pull Request liegen, gelesen im Moment des Aufrufs (etwa beim Klick) */
+export function hasStoredDrafts(owner: string, repo: string, number: number): boolean {
+  return read(draftKey(owner, repo, number)).length > 0;
+}
+
 function write(key: string, drafts: Draft[]) {
   try {
     if (drafts.length === 0) sessionStorage.removeItem(key);

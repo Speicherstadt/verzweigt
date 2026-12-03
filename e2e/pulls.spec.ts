@@ -290,8 +290,46 @@ test.describe("als alice", () => {
     expect(body).toContain('{"t":1,"s":"new"},{"t":0,"s":5}');
   });
 
+  test("ein Klick stimmt zu; danach steht die Zustimmung statt des Knopfs da", async ({ page }) => {
+    const number = await newPull(`Approve me ${Date.now()}`);
+    await page.goto(`${REPO}/pulls/${number}`);
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(page.getByText("approved these changes")).toBeVisible();
+    await expect(page.getByText("You approved")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
+    const reviews = await admin<{ state: string; body: string; user: { login: string } }[]>(
+      "GET",
+      `/repos/${SEED.org}/${SEED.repo}/pulls/${number}/reviews`,
+    );
+    expect(reviews.map(({ state, body, user }) => [state, body, user.login])).toEqual([["APPROVED", "", SEED.user]]);
+  });
+
+  test("mit Entwürfen öffnet Zustimmen den Review-Dialog, statt abzuschicken", async ({ page }) => {
+    const number = await newPull(`Approve with drafts ${Date.now()}`);
+    await page.goto(`${REPO}/pulls/${number}/files`);
+    await page.getByRole("button", { name: "Comment on this line" }).first().click();
+    await page.getByRole("textbox", { name: "Comment on this line" }).fill("One small thing.");
+    await page.getByRole("button", { name: "Add to review" }).click();
+    await page.getByRole("link", { name: "Conversation" }).click();
+
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("With 1 line comment.")).toBeVisible();
+    await expect(dialog.getByRole("radio", { name: /Approve/ })).toBeChecked();
+    await expect(page).toHaveURL(new RegExp(`/pulls/${number}/files$`));
+    expect(await admin("GET", `/repos/${SEED.org}/${SEED.repo}/pulls/${number}/reviews`)).toEqual([]);
+
+    await dialog.getByRole("button", { name: "Submit review" }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole("link", { name: "Conversation" }).click();
+    await expect(page.getByText("approved these changes")).toBeVisible();
+    await expect(page.getByText("One small thing.")).toBeVisible();
+  });
+
   test("eigener Pull Request: nur kommentieren, nicht zustimmen", async ({ page }) => {
     await page.goto(`${REPO}/pulls/${PULLS.greeting.number}/files`);
+    await expect(page.getByRole("heading", { name: PULLS.greeting.title })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: /Submit review/ }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("radio", { name: /Comment/ })).toBeVisible();
