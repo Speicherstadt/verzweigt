@@ -12,7 +12,8 @@ import { allPages, signedInPages } from "./pages.ts";
  * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/pulls"
  * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"
  * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1"; angemeldet "/explore" "/issues" "/notifications"
- * "/acme/showcase/issues/new"
+ * "/acme/showcase/issues/new" "/acme/governance/settings" "/acme/governance/settings/collaboration"
+ * "/acme/governance/settings/branches" "/acme/governance/settings/tags" "/acme/governance/settings/keys"
  */
 
 type AxePage = { name: string; path: string };

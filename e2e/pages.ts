@@ -53,5 +53,11 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
     { name: "pull-files-review", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files?view=split` },
     { name: "action-run-signed-in", path: "/acme/pipelines/actions/runs/1" },
+    // alice ist Admin von acme/governance (e2e/seed-settings.ts)
+    { name: "settings", path: "/acme/governance/settings" },
+    { name: "settings-collaboration", path: "/acme/governance/settings/collaboration" },
+    { name: "settings-branches", path: "/acme/governance/settings/branches" },
+    { name: "settings-tags", path: "/acme/governance/settings/tags" },
+    { name: "settings-keys", path: "/acme/governance/settings/keys" },
   ];
 }
