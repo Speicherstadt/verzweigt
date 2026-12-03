@@ -28,7 +28,7 @@ FORGEJO_URL=https://codeberg.org bun run dev
 ```
 
 Gegen ein lokales Forgejo mit denselben Testdaten wie die E2E-Tests (Organisation `acme`, Benutzerin `alice`, Repos
-mit großen Ordnern, Branches, Tags, Releases, Mirror, Issues mit Labels und Meilensteinen):
+mit großen Ordnern, Branches, Tags, Releases, Mirror, Issues mit Labels und Meilensteinen, Pull Requests):
 
 ```sh
 bun scripts/dev-forgejo.ts

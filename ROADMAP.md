@@ -33,6 +33,8 @@ Umgesetzt; Zuständige, Sperren und Abhängigkeiten setzt Verzweigt noch nicht, 
 
 ## Phase 3: Pull Requests
 
+Umgesetzt; Entwürfe von Reviews hält der Browser bis zum Absenden, nicht Forgejo. Erledigt-Markieren kommt mit v18.
+
 - Liste der Pull Requests mit Filtern
 - Ansicht eines Pull Requests mit Diff, Commits und Prüfungen
 - Review-Kommentare an Zeilen

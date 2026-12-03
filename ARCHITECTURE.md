@@ -98,6 +98,20 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 (`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit
 `Cache-Control: private` und `Vary: Cookie` hinaus.
 
+### Pull Requests
+
+- Die Ansicht holt den Pull Request, seine Reviews mit den Zeilenkommentaren und den kombinierten Status des
+  Head-Commits (`src/server/fns/pulls.ts`); die Timeline teilt sie mit den Issues (`src/server/issue-page.ts`).
+- **Zeilenkommentare** gehören in Forgejo zu dem Commit, der die Zeile zuletzt geändert hat, nicht zum Head
+  (`services/pull/review.go`). Ein Thread erscheint deshalb im Diff, wenn die letzte Zeile seines `diff_hunk` dort an
+  derselben Stelle steht (`threadFits` in `src/lib/review-drafts.ts`); sonst zählt der Tab ihn als „passt nicht mehr“,
+  in der Unterhaltung bleibt er mit seinem Ausschnitt.
+- **Reviews** sammelt der Browser als Entwürfe in `sessionStorage` (je Pull Request und Head-Commit) und schickt sie
+  mit einem `POST /pulls/{index}/reviews` ab. Die ausstehenden Reviews von Forgejo (`PENDING`) nutzt Verzweigt nicht.
+- **Merge** mit den Varianten, die das Repo erlaubt, und `head_commit_id`, damit ein neuer Push nicht unbemerkt
+  mitgemergt wird; die Fehlermeldungen von Forgejo werden auf eigene Texte abgebildet (`mergeFailure` in
+  `src/server/pulls.ts`).
+
 ### Theming
 
 Alle Farben, Radien, Schatten und Schriften sind CSS-Variablen in `src/styles/themes/`. Ein Theme ist eine Datei mit
@@ -157,7 +171,7 @@ deploy/             compose.yml und Podman-Quadlet
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
 - **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
-  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen), keine Mocks;
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge), keine Mocks;
   angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in
