@@ -8,6 +8,7 @@ describe("forgejoUrl", () => {
     expect(forgejoUrl(F, { kind: "explore" })).toBe(`${F}/explore/repos`);
     expect(forgejoUrl(F, { kind: "dashboard" })).toBe(`${F}/`);
     expect(forgejoUrl(F, { kind: "my-issues" })).toBe(`${F}/issues`);
+    expect(forgejoUrl(F, { kind: "my-pulls" })).toBe(`${F}/pulls`);
     expect(forgejoUrl(F, { kind: "notifications" })).toBe(`${F}/notifications`);
     expect(forgejoUrl(F, { kind: "issues", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/issues`);
     expect(forgejoUrl(F, { kind: "new-issue", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/issues/new`);

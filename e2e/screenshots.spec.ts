@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import { ALICE_STATE } from "./auth.ts";
 
 /**
  * Screenshots der Hauptseiten für README und docs/, hell und dunkel. Läuft nur mit SCREENSHOTS=1 (bun run screenshots);
@@ -13,16 +14,28 @@ const PAGES = [
   { name: "pulls", path: "/acme/review-queue/pulls" },
 ];
 
+/** Seiten nur mit Anmeldung, als alice: die Inbox mit allen offenen Pull Requests in acme */
+const SIGNED_IN = [{ name: "inbox", path: "/pulls?group=all&owner=acme" }];
+
 test.skip(!process.env.SCREENSHOTS, "nur mit SCREENSHOTS=1");
 test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 
-for (const scheme of ["light", "dark"] as const) {
-  for (const { name, path } of PAGES) {
-    test(`${name} ${scheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      await page.screenshot({ path: `docs/screenshots/${name}-${scheme}.png` });
-    });
+function screenshots(pages: { name: string; path: string }[]) {
+  for (const scheme of ["light", "dark"] as const) {
+    for (const { name, path } of pages) {
+      test(`${name} ${scheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await page.screenshot({ path: `docs/screenshots/${name}-${scheme}.png` });
+      });
+    }
   }
 }
+
+screenshots(PAGES);
+
+test.describe("als alice", () => {
+  test.use({ storageState: ALICE_STATE });
+  screenshots(SIGNED_IN);
+});
