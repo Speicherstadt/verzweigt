@@ -43,7 +43,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   request and the size of all, with quick filters for what is ready to merge, what is broken (failed checks or a conflict) and, signed
   in, what waits for your review; conversation with reviews and checks, commits, files with comments on lines and replies;
   submit a review that comments, approves or requests changes, or approve with one click from the header; merge in
-  the styles the repository allows.
+  the styles the repository allows, right away or automatically once the checks pass (auto-merge, which you can
+  cancel); update a branch that is behind its target by merge or, where the repository allows it, rebase.
 - **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
   while a run is in progress; re-run a run or a single job, or cancel it.
 - **Manage a repository** as its admin: description, website, visibility and template; which features are on; merge
@@ -61,6 +62,13 @@ The quick filters look only at the pull requests on the current page: Forgejo's 
 or reviews. “Ready” means open, not a draft, no conflict, checks passed or none, no changes requested and as many approvals
 as the branch protection of the target branch requires (none without protection). Every request for changes counts,
 and approvals count even after new commits, because only repository admins can read those protection settings.
+
+Forgejo merges a scheduled auto-merge itself as soon as the checks that the branch protection of the target branch
+requires have passed; without such a rule, the next successful check is enough. Commits pushed in the meantime are
+merged too. If that merge fails, Forgejo only writes it to its log, and the pull request still shows the auto-merge as
+scheduled; cancelling it then says that nothing is scheduled any more. While checks run or an auto-merge waits, the
+pull request page reloads every few seconds; while it cannot be merged, for up to a minute after each new commit, as
+Forgejo may still be checking for conflicts.
 
 Accounts and organizations follow in phase 6. Until then every page links to the same page in Forgejo.
 

@@ -1,10 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { UPDATE_STYLES } from "../../lib/settings-types.ts";
 import { MERGE_STYLES } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
+import {
+  type CancelAutoMergeFailure,
+  cancelAutoMergeFailure,
+  type MergeFailure,
+  mergeFailure,
+  mergeIsPending,
+  retrying,
+  type UpdateFailure,
+  updateFailure,
+} from "../merge.ts";
 import { discardAddedComments, ownPendingReview } from "../pending-review.ts";
-import { type MergeFailure, mergeFailure, mergeIsPending, retrying } from "../pulls.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -23,6 +33,16 @@ async function requireSession() {
   const session = await currentSession();
   if (!session) return unwrap<never>({ ok: false, error: "forbidden" });
   return session;
+}
+
+/** Ein Aufruf, dessen Ablehnung als Grund zurückgeht; ist Forgejo nicht erreichbar, ein Fehler wie überall */
+async function reach<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    console.error("Forgejo unreachable:", error instanceof Error ? error.message : error);
+    return unwrap<never>({ ok: false, error: "unavailable" });
+  }
 }
 
 export const REVIEW_EVENTS = ["COMMENT", "APPROVED", "REQUEST_CHANGES"] as const;
@@ -73,11 +93,16 @@ export const submitReview = createServerFn({ method: "POST" })
     unwrap(result);
   });
 
-export type MergeResult = { ok: true } | { ok: false; reason: MergeFailure };
+export type MergeResult = { ok: true; scheduled: boolean } | { ok: false; reason: MergeFailure };
 
 /**
  * Merged mit der gewählten Variante. `headCommitId` verhindert, dass ein inzwischen gepushter Commit ungesehen
  * mitkommt (Forgejo antwortet dann 409 „head out of date“). Abgelehnte Merges kommen als Grund zurück, nicht als Fehler.
+ *
+ * Mit `whenChecksSucceed` plant Forgejo einen Auto-Merge und antwortet 201 (MergePullRequest in
+ * routers/api/v1/repo/pull.go); gemergt wird, sobald die Pflicht-Prüfungen des Branch-Schutzes grün sind, und zwar
+ * der Kopf, der dann gilt: `head_commit_id` wirkt nur beim sofortigen Merge. Vorher prüft Forgejo dasselbe wie beim
+ * Merge, außer dem Branch-Schutz; „Please try again later“ wiederholt sich deshalb auch hier.
  */
 export const mergePull = createServerFn({ method: "POST" })
   .validator(
@@ -87,6 +112,7 @@ export const mergePull = createServerFn({ method: "POST" })
       title: z.string().max(255).default(""),
       message: body.default(""),
       deleteBranch: z.boolean().default(false),
+      whenChecksSucceed: z.boolean().default(false),
     }),
   )
   .handler(async ({ data }): Promise<MergeResult> => {
@@ -101,6 +127,7 @@ export const mergePull = createServerFn({ method: "POST" })
             MergeTitleField: data.title || undefined,
             MergeMessageField: data.message || undefined,
             delete_branch_after_merge: data.deleteBranch,
+            merge_when_checks_succeed: data.whenChecksSucceed || undefined,
           },
           parseAs: "text",
         });
@@ -111,15 +138,54 @@ export const mergePull = createServerFn({ method: "POST" })
         tries: MERGE_TRIES,
         wait: () => new Promise((resolve) => setTimeout(resolve, 1000)),
       });
-      if (response.ok) return { ok: true };
+      if (response.ok) return { ok: true, scheduled: response.status === 201 };
       const text = textOf(error);
       if (response.status >= 500) console.error(`Forgejo ${response.status} beim Merge`);
       const reason = mergeFailure(response.status, text);
       // Gemergt ist; der Branch bleibt stehen und ist in der Liste der Branches zu sehen
-      return reason === "branch_kept" ? { ok: true } : { ok: false, reason };
+      return reason === "branch_kept" ? { ok: true, scheduled: false } : { ok: false, reason };
     } catch (error) {
       console.error("Forgejo unreachable:", error instanceof Error ? error.message : error);
       unwrap({ ok: false, error: "unavailable" });
       return { ok: false, reason: "unknown" };
     }
+  });
+
+export type CancelAutoMergeResult = { ok: true } | { ok: false; reason: CancelAutoMergeFailure };
+
+/** Bricht einen geplanten Auto-Merge ab (`DELETE …/pulls/{index}/merge`, CancelScheduledAutoMerge) */
+export const cancelAutoMerge = createServerFn({ method: "POST" })
+  .validator(pullSchema)
+  .handler(async ({ data }): Promise<CancelAutoMergeResult> => {
+    await requireSession();
+    const { response } = await reach(() =>
+      forgejo().DELETE("/repos/{owner}/{repo}/pulls/{index}/merge", {
+        params: { path: { owner: data.owner, repo: data.repo, index: data.number } },
+        parseAs: "text",
+      }),
+    );
+    if (response.ok) return { ok: true };
+    if (response.status >= 500) console.error(`Forgejo ${response.status} beim Auto-Merge`);
+    return { ok: false, reason: cancelAutoMergeFailure(response.status) };
+  });
+
+export type UpdateBranchResult = { ok: true } | { ok: false; reason: UpdateFailure };
+
+/**
+ * Holt den Ziel-Branch in den Branch des Pull Requests, per Merge oder Rebase (`POST …/pulls/{index}/update`,
+ * UpdatePullRequest in routers/api/v1/repo/pull.go). Ist der Branch schon aktuell, antwortet Forgejo ebenfalls 200.
+ */
+export const updateBranch = createServerFn({ method: "POST" })
+  .validator(pullSchema.extend({ style: z.enum(UPDATE_STYLES) }))
+  .handler(async ({ data }): Promise<UpdateBranchResult> => {
+    await requireSession();
+    const { response } = await reach(() =>
+      forgejo().POST("/repos/{owner}/{repo}/pulls/{index}/update", {
+        params: { path: { owner: data.owner, repo: data.repo, index: data.number }, query: { style: data.style } },
+        parseAs: "text",
+      }),
+    );
+    if (response.ok) return { ok: true };
+    if (response.status >= 500) console.error(`Forgejo ${response.status} beim Update`);
+    return { ok: false, reason: updateFailure(response.status) };
   });

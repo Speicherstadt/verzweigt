@@ -48,7 +48,9 @@ test.describe("ohne Anmeldung", () => {
 
       await page.getByLabel("Workflow", { exact: true }).selectOption(ACTIONS.waiting);
       await expect(page).toHaveURL(/workflow=waiting\.yml/);
-      const row = runs.getByRole("listitem").filter({ hasText: `#${waiting}` });
+      // Erst wenn die Liste gefiltert ist: Vorher steht dort auch „#N“ als Ref eines Laufs zu Pull Request N
+      await expect(runs.getByRole("listitem").filter({ hasNotText: ACTIONS.waiting })).toHaveCount(0);
+      const row = runs.getByRole("listitem").filter({ hasText: new RegExp(`#${waiting}(?!\\d)`) });
       await expect(row).toContainText(ACTIONS.waiting);
       await expect(row).toContainText("workflow_dispatch");
       await expect(row.getByText("Waiting", { exact: true })).toBeAttached();
@@ -62,14 +64,16 @@ test.describe("ohne Anmeldung", () => {
         /\/acme\/pipelines\/actions\?workflow=waiting\.yml&status=1$/,
       );
 
-      // Lauf #1 steht auf der letzten Seite; die Gesamtzahl kommt aus der API, weil andere Tests Läufe anlegen
+      // Lauf #1 steht auf der letzten Seite; die Gesamtzahl kommt aus der API, weil andere Tests Läufe anlegen. Nach
+      // Titel und Nummer: Der Auto-Merge (e2e/auto-merge.spec.ts) merged Pull Request #1 und startet hello.yml mit
+      // „… (#1)“ im Titel, neue Branches starten hello.yml mit dem Titel von Lauf #1
       const { total_count } = await admin<{ total_count: number }>("GET", `${RUNS}?limit=1`);
       await page.goto(`${REPO}/actions?page=${Math.ceil(total_count / 20)}`);
       const first = runs
         .getByRole("listitem")
-        .filter({ hasText: /#1(?!\d)/ })
-        .filter({ hasText: ACTIONS.hello });
-      await expect(first.getByRole("link", { name: ACTIONS.firstRunTitle })).toBeVisible();
+        .filter({ has: page.getByRole("link", { name: ACTIONS.firstRunTitle, exact: true }) })
+        .filter({ hasText: /#1(?!\d)/ });
+      await expect(first).toContainText(ACTIONS.hello);
       await expect(first).toContainText("push");
       await expect(first).toContainText("main");
     } finally {

@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
 import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
+import { pullRefresh, type Unmergeable } from "~/lib/pull-refresh.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
 import { canManageOrg, getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
@@ -125,10 +126,27 @@ export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }
     queryFn: () => getIssuePage({ data: { owner, repo, number } }),
   });
 
+/** Abstand des Nachladens eines Pull Requests, der sich gerade von selbst ändert */
+export const PULL_REFRESH_MS = 5_000;
+
+/** Seit wann ein Pull Request nicht mergeable ist, je Query; begrenzt das Nachladen bei einem echten Konflikt */
+const unmergeableSince = new WeakMap<object, Unmergeable>();
+
+/**
+ * Solange Prüfungen laufen, ein Auto-Merge wartet oder Forgejo auf Konflikte prüft, lädt die Seite nach (pullRefresh);
+ * TanStack Query fragt das nach jeder Änderung der Query ab.
+ */
 export const pullQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
   queryOptions({
     queryKey: ["pull", owner, repo, number],
     queryFn: () => getPullPage({ data: { owner, repo, number } }),
+    refetchInterval: (query) => {
+      if (!query.state.data) return false;
+      const { settling, unmergeable } = pullRefresh(query.state.data, unmergeableSince.get(query) ?? null, Date.now());
+      if (unmergeable) unmergeableSince.set(query, unmergeable);
+      else unmergeableSince.delete(query);
+      return settling ? PULL_REFRESH_MS : false;
+    },
   });
 
 export const pullFilesQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>

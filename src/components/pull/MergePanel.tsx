@@ -1,17 +1,20 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck, CircleDot, CircleX, ExternalLink, GitMerge } from "lucide-react";
-import { type ReactNode, useId, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { CircleAlert, CircleCheck, CircleDot, CircleX, Clock, ExternalLink, GitMerge } from "lucide-react";
+import { useId, useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { reviewVerdict } from "~/lib/reviews.ts";
 import type { Check, CheckState, MergeStyle, PullPage, Review } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { mergePull } from "~/server/fns/pull-actions.ts";
-import type { MergeFailure } from "~/server/pulls.ts";
-import { invalidateIssueLists } from "../issue/use-issue-action.ts";
+import type { MergeFailure } from "~/server/merge.ts";
 import { mutationErrorText } from "../mutation-error.ts";
 import { OpenInForgejo } from "../OpenInForgejo.tsx";
 import { Button } from "../ui/button.tsx";
+import { AutoMergeRow } from "./AutoMergeRow.tsx";
 import { CHECK_ICON, CHECK_SUMMARY } from "./CheckBits.tsx";
+import { PanelRow as Row } from "./PanelRow.tsx";
+import { UpdateBranchRow } from "./UpdateBranchRow.tsx";
+import { usePullRefresh } from "./use-pull-refresh.ts";
 
 const STYLE_LABEL: Record<MergeStyle, () => string> = {
   merge: m.merge_style_merge,
@@ -28,17 +31,9 @@ const FAILURE_TEXT: Record<MergeFailure, () => string> = {
   blocked: m.merge_failed_blocked,
   outdated: m.merge_failed_outdated,
   already_merged: m.merge_failed_already_merged,
+  already_scheduled: m.merge_failed_already_scheduled,
   unknown: m.merge_failed_unknown,
 };
-
-function Row({ icon, className, children }: { icon: ReactNode; className?: string; children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-3 px-4 py-3">
-      <span className={cn("mt-0.5 shrink-0 [&_svg]:size-4", className)}>{icon}</span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">{children}</div>
-    </div>
-  );
-}
 
 function Checks({ state, items }: { state: CheckState; items: Check[] }) {
   return (
@@ -95,8 +90,9 @@ function Reviews({ reviews }: { reviews: Review[] }) {
 }
 
 /**
- * Unter der Unterhaltung: Prüfungen am Kopf-Commit, ob sich mergen lässt, und mit Recht dazu die Varianten des Repos.
- * Forgejo meldet Konflikte nur als `mergeable: false`, ohne Dateien; gelöst werden sie in Forgejo oder lokal.
+ * Unter der Unterhaltung: Prüfungen am Kopf-Commit, ein geplanter Auto-Merge, ob der Branch hinter dem Ziel liegt, ob
+ * sich mergen lässt, und mit Recht dazu die Varianten des Repos. Forgejo meldet Konflikte nur als `mergeable: false`,
+ * ohne Dateien; gelöst werden sie in Forgejo oder lokal.
  */
 export function MergePanel({ owner, repo, page }: { owner: string; repo: string; page: PullPage }) {
   const { issue: pull, checks } = page;
@@ -108,6 +104,16 @@ export function MergePanel({ owner, repo, page }: { owner: string; repo: string;
     >
       {checks.state ? <Checks state={checks.state} items={checks.items} /> : null}
       {pull.state === "open" ? <Reviews reviews={page.reviews} /> : null}
+      {page.autoMerge ? (
+        <AutoMergeRow
+          owner={owner}
+          repo={repo}
+          number={pull.number}
+          autoMerge={page.autoMerge}
+          canCancel={page.canMerge}
+        />
+      ) : null}
+      {page.behind ? <UpdateBranchRow owner={owner} repo={repo} page={page} /> : null}
       {pull.state === "closed" ? (
         <Row icon={<CircleX aria-hidden="true" />} className="text-muted-foreground">
           <p>{m.merge_closed()}</p>
@@ -137,7 +143,7 @@ export function MergePanel({ owner, repo, page }: { owner: string; repo: string;
 
 function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: PullPage }) {
   const pull = page.issue;
-  const client = useQueryClient();
+  const refresh = usePullRefresh(owner, repo, pull.number);
   const styleId = useId();
   const [style, setStyle] = useState<MergeStyle>(page.defaultMergeStyle);
   const sameRepo = pull.head.exists && pull.head.owner === pull.base.owner && pull.head.repo === pull.base.repo;
@@ -145,18 +151,15 @@ function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: P
   // Ein Merge lässt sich kaum zurücknehmen: der erste Klick fragt nach, der zweite mergt
   const [confirming, setConfirming] = useState(false);
   const merge = useMutation({
-    mutationFn: () =>
+    mutationFn: (whenChecksSucceed: boolean) =>
       mergePull({
-        data: { owner, repo, number: pull.number, style, headCommitId: pull.head.sha, deleteBranch },
+        data: { owner, repo, number: pull.number, style, headCommitId: pull.head.sha, deleteBranch, whenChecksSucceed },
       }),
     // Auch nach einem Fehler neu laden: „bereits gemergt“ oder ein neuer Kopf ändern, was die Seite zeigen muss
-    onSettled: () =>
-      Promise.all([
-        client.invalidateQueries({ queryKey: ["pull", owner, repo, pull.number] }),
-        client.invalidateQueries({ queryKey: ["pull-files", owner, repo, pull.number] }),
-        invalidateIssueLists(client, owner, repo),
-      ]),
+    onSettled: refresh,
   });
+  // Wie Forgejo: Auto-Merge nur, solange Prüfungen da und nicht alle grün sind (pull.tmpl, generalHideAutoMerge)
+  const offerAutoMerge = !page.autoMerge && page.checks.state !== "" && page.checks.state !== "success";
   const failure = merge.data?.ok === false ? FAILURE_TEXT[merge.data.reason]() : null;
   return (
     <form
@@ -164,7 +167,7 @@ function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: P
       onSubmit={(event) => {
         event.preventDefault();
         if (!confirming) setConfirming(true);
-        else if (!merge.isPending) merge.mutate(undefined, { onSettled: () => setConfirming(false) });
+        else if (!merge.isPending) merge.mutate(false, { onSettled: () => setConfirming(false) });
       }}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -190,6 +193,17 @@ function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: P
         {confirming ? (
           <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(false)}>
             {m.action_cancel()}
+          </Button>
+        ) : offerAutoMerge ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={merge.isPending}
+            onClick={() => merge.mutate(true)}
+          >
+            <Clock aria-hidden="true" />
+            {m.merge_auto_submit()}
           </Button>
         ) : null}
       </div>

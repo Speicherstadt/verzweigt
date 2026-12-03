@@ -1,9 +1,11 @@
 /**
- * Testdaten für Forgejo Actions: das Repo acme/pipelines mit zwei Workflows. `hello.yml` läuft bei jedem Push auf dem
+ * Testdaten für Forgejo Actions: das Repo acme/pipelines mit drei Workflows. `hello.yml` läuft bei jedem Push auf dem
  * Runner der Tests (e2e/runner.ts) und schreibt bekannte Zeilen ins Log, auch mit ANSI-Farbe und HTML. `waiting.yml`
- * verlangt ein Label, das kein Runner hat: Seine Läufe warten, bis jemand sie abbricht. Der erste Push legt Lauf #1
- * an; Tests, die neu starten oder abbrechen, starten eigene Läufe per workflow_dispatch und lassen #1 in Ruhe.
- * Läuft auch auf einem wiederverwendeten Container: Gibt es das Repo, bleibt es, wie es ist.
+ * verlangt ein Label, das kein Runner hat: Seine Läufe warten, bis jemand sie abbricht. `gated.yml` prüft jeden neuen
+ * Pull Request und wird erst grün, wenn er das Label `go` trägt: So läuft die Prüfung sicher noch, während ein Test
+ * den Auto-Merge plant. Der erste Push von hello.yml legt Lauf #1 an; Tests, die neu starten oder abbrechen, starten
+ * eigene Läufe per workflow_dispatch und lassen #1 in Ruhe. Läuft auch auf einem wiederverwendeten Container: Gibt es
+ * das Repo, kommt nur hinzu, was fehlt.
  */
 import type { Forgejo } from "./forgejo.ts";
 import { RUNNER_LABEL } from "./runner.ts";
@@ -21,6 +23,10 @@ export const ACTIONS = {
   line: "Hello from Verzweigt",
   green: "all green",
   html: "<b>not bold</b>",
+  gated: "gated.yml",
+  /** Kontexte der Prüfung von gated.yml für den Branch-Schutz („Lauf / Job (Ereignis)“, services/actions/commit_status.go) */
+  gatedContexts: "gated / *",
+  gateLabel: "go",
 } as const;
 
 const HELLO = `name: hello
@@ -49,10 +55,45 @@ jobs:
       - run: echo "never runs"
 `;
 
+/**
+ * Wartet höchstens vier Minuten auf das Label und gibt den Runner danach frei, auch wenn ein Test vorher abbricht.
+ * Der Runner teilt das Netz mit Forgejo (e2e/runner.ts); das Repo ist öffentlich, die Labels liest jeder. Eine
+ * Funktion, weil SEED aus seed.ts kommt, das diese Datei importiert.
+ */
+const gated = () => `name: gated
+on: [pull_request]
+jobs:
+  gate:
+    runs-on: ${RUNNER_LABEL}
+    timeout-minutes: 5
+    steps:
+      - name: Wait for the ${ACTIONS.gateLabel} label
+        run: |
+          for i in $(seq 1 240); do
+            if wget -qO- "http://localhost:3000/api/v1/repos/${SEED.org}/${ACTIONS.repo}/issues/\${{ github.event.pull_request.number }}/labels" | grep -q '"name":"${ACTIONS.gateLabel}"'; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+`;
+
 const b64 = (text: string) => Buffer.from(text).toString("base64");
 
 async function addFile(api: Api, path: string, content: string, message: string) {
   await api("POST", `/repos/${SEED.org}/${ACTIONS.repo}/contents/${path}`, { content: b64(content), message });
+}
+
+/** gated.yml und das Label `go`, falls sie fehlen (auch in einem Repo von vor gated.yml) */
+async function ensureGate(api: Api) {
+  const repo = `/repos/${SEED.org}/${ACTIONS.repo}`;
+  const workflow = `.forgejo/workflows/${ACTIONS.gated}`;
+  const hasWorkflow = await api("GET", `${repo}/contents/${workflow}`).then(
+    () => true,
+    () => false,
+  );
+  if (!hasWorkflow) await addFile(api, workflow, gated(), "Add the gated workflow");
+  const labels = await api<{ name: string }[]>("GET", `${repo}/labels?limit=50`);
+  if (!labels.some((label) => label.name === ACTIONS.gateLabel))
+    await api("POST", `${repo}/labels`, { name: ACTIONS.gateLabel, color: "#22c55e" });
 }
 
 export async function seedActions(forgejo: Forgejo): Promise<void> {
@@ -61,7 +102,10 @@ export async function seedActions(forgejo: Forgejo): Promise<void> {
     () => true,
     () => false,
   );
-  if (exists) return;
+  if (exists) {
+    await ensureGate(api);
+    return;
+  }
   await api("POST", `/orgs/${SEED.org}/repos`, {
     name: ACTIONS.repo,
     description: "Workflows for the Actions tests",
@@ -69,8 +113,9 @@ export async function seedActions(forgejo: Forgejo): Promise<void> {
     readme: "Default",
   });
   await api("PUT", `/repos/${SEED.org}/${ACTIONS.repo}/collaborators/${SEED.user}`, { permission: "write" });
-  // waiting.yml läuft nur per workflow_dispatch; erst der Push von hello.yml ergibt Lauf #1
+  // waiting.yml und gated.yml laufen nicht bei einem Push; erst der Push von hello.yml ergibt Lauf #1
   await addFile(api, `.forgejo/workflows/${ACTIONS.waiting}`, WAITING, "Add the waiting workflow");
+  await ensureGate(api);
   await addFile(api, `.forgejo/workflows/${ACTIONS.hello}`, HELLO, ACTIONS.firstRunTitle);
 }
 

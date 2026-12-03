@@ -64,6 +64,10 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   (Prüfungen, Konflikt, Entwurf, Review, eigenes Review angefragt, Größe) in den Farben der Prüfungen
   (`CheckBits.tsx`), damit nichts nur an der Farbe hängt. Schnellfilter, die nur auf die geladene Seite wirken, stehen
   als Umschalter unter dem Kopf der Liste, mit der Zahl je Filter und einem Satz, dass sie nur die Seite betrachten.
+- Merge-Panel unter der Unterhaltung eines Pull Requests: eine Zeile je Zustand (`PanelRow`: Prüfungen, Reviews,
+  geplanter Auto-Merge im Akzent, Branch hinter dem Ziel, ob und wie sich mergen lässt), Symbol in der Farbe des
+  Zustands. Mergen fragt mit einem zweiten Klick nach; was sich zurücknehmen lässt (Auto-Merge planen, Branch
+  aktualisieren), geht ohne Nachfrage.
 - Zustände von Actions als Symbol mit Text für Screenreader (`RunStatusIcon`): Erfolg `added`, Fehler `deleted`,
   laufend und blockiert `warning`, wartend, abgebrochen und übersprungen `muted`; nichts dreht sich oder pulsiert,
   auch nicht beim Laufen. Logs in Geist Mono mit Zeilennummern; ANSI-Farben werden zu denselben Tokens, alles andere

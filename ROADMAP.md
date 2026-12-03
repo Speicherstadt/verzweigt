@@ -64,7 +64,7 @@ mergt; nur mit der API von Forgejo, ohne eigenen Dienst und ohne Speicher. Klein
 Abarbeiten sofort Zeit spart.
 
 - Liste der Pull Requests mit Prüfungen, Konflikten und Filtern „bereit“ und „kaputt“ ([#11](https://github.com/Speicherstadt/verzweigt/issues/11)), umgesetzt, dazu „wartet auf mich“
-- Auto-Merge nach grüner CI (`merge_when_checks_succeed`) und Branch aktualisieren ([#13](https://github.com/Speicherstadt/verzweigt/issues/13))
+- Auto-Merge nach grüner CI (`merge_when_checks_succeed`) und Branch aktualisieren ([#13](https://github.com/Speicherstadt/verzweigt/issues/13)), umgesetzt; Verzweigt rebased nicht selbst nacheinander, scheitert ein Merge, zeigt die Liste den Konflikt
 - Zustimmen mit einem Klick ([#18](https://github.com/Speicherstadt/verzweigt/issues/18)), umgesetzt
 - Große Diffs flüssig: Patches nachladen, in Stücken zeichnen, erzeugte Dateien einklappen ([#19](https://github.com/Speicherstadt/verzweigt/issues/19))
 - Inbox für Pull Requests über alle Repos, mit Tastatur ([#12](https://github.com/Speicherstadt/verzweigt/issues/12))
@@ -109,6 +109,20 @@ geht über die API, außer:
   für alle mit Leserecht in `GET …/branches/{branch}` (`required_approvals`, `ToBranch` in
   `services/convert/convert.go`), ob veraltete Zustimmungen zählen und ob Ablehnungen sperren, nicht. Verzweigt zählt
   deshalb alle offiziellen Zustimmungen und nimmt jede angeforderte Änderung als Hindernis.
+- **Auto-Merge:** Ob einer geplant ist, zeigt die API nur in der Timeline (`pull_scheduled_merge` und
+  `pull_cancel_scheduled_merge`, `models/issues/comment.go`), nicht am Pull Request, und ohne die gewählte Variante.
+  Verzweigt nimmt den letzten Eintrag; bei mehr als 200 Einträgen sieht es ihn nicht. Merged Forgejo, löscht es den
+  Plan ohne Eintrag; scheitert dieser Merge, steht der Grund nur im Log von Forgejo
+  (`handlePullRequestAutoMerge` in `services/automerge/automerge.go`), und die Timeline zeigt den Plan weiter.
+  Abbrechen antwortet dann 404, Verzweigt sagt das. Gemergt wird, sobald die Pflicht-Prüfungen des Branch-Schutzes
+  grün sind (`IsPullCommitStatusPass` in `services/pull/commit_status.go`); ohne Schutz mit Prüfungen genügt die
+  nächste erfolgreiche Prüfung. Commits, die bis dahin kommen, gehen mit (`head_commit_id` wirkt nur beim sofortigen
+  Merge).
+- **Branch aktualisieren:** Ob ein Branch hinter dem Ziel liegt (`commits_behind` in der Datenbank), gibt die API
+  nicht heraus. Verzweigt vergleicht `merge_base` mit `base.sha`; die Merge-Basis setzt erst die Prüfung von Forgejo
+  (`testPatch` in `services/pull/patch.go`), nach dem Aktualisieren steht der Hinweis also, bis sie gelaufen ist. Ob
+  Rebase erlaubt ist, entscheidet das Repo, in dem der Branch liegt, und dessen Schutz (`IsUserAllowedToUpdate` in
+  `services/pull/update.go`); Verzweigt bietet Rebase nur für Branches im selben Repo an.
 - **Review als Entwurf** (`PENDING`) braucht wie `REQUEST_CHANGES` einen Text, sonst 422 („requires a body“,
   `routers/api/v1/repo/pull_review.go`); `APPROVED` geht ohne Text, `COMMENT` mit Zeilenkommentaren allein.
 - **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
