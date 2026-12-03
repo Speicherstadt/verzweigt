@@ -42,6 +42,7 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories, a dashboard,
   notifications, stars and watching.
 - **Work on issues**: lists with filters, your issues across repositories, opening, commenting with preview, editing,
+  deleting comments (also comments on lines of a pull request), reactions on issues, pull requests and comments,
   closing, labels and milestones.
 - **Review pull requests**: a list that shows checks, conflicts, drafts and the review state of every open pull
   request and the size of all, with quick filters for what is ready to merge, what is broken (failed checks or a conflict) and, signed
