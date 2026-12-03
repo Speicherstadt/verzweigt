@@ -162,6 +162,8 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 - **Webhooks** (`/settings/hooks`): Forgejo und Gitea legt Verzweigt an und bearbeitet sie; andere Arten brauchen
   eigene Felder und öffnen Forgejo. Die API kennt kein „alle Ereignisse“ (`ChooseEvents` ist immer gesetzt,
   `routers/api/v1/utils/hook.go`); „alle“ schickt jedes Ereignis einzeln (`eventsToApi` in `src/lib/webhooks.ts`).
+  Einen Hook, der im Forgejo-UI alle Ereignisse bekommt, bearbeitet Forgejo: `editHook` setzt `SendEverything` zurück
+  und Paket- und Workflow-Ereignisse nicht, er verlöre sie (`webhookEditable`).
   Secret und Art setzt nur das Anlegen; beim Bearbeiten schickt der Server den gespeicherten Authorization-Header mit,
   weil `editHook` ihn sonst löscht. Die Testzustellung (`POST …/hooks/{id}/tests`) meldet nur die Annahme; den Verlauf
   der Zustellungen liefert die API nicht.

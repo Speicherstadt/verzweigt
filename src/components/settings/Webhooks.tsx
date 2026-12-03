@@ -1,6 +1,6 @@
 import { Webhook as WebhookIcon } from "lucide-react";
 import { useState } from "react";
-import { eventMode, HOOK_TYPES, type Webhook } from "~/lib/webhooks.ts";
+import { eventMode, type Webhook } from "~/lib/webhooks.ts";
 import { m } from "~/paraglide/messages.js";
 import { deleteWebhook, testWebhook } from "~/server/fns/webhooks.ts";
 import { EmptyState } from "../EmptyState.tsx";
@@ -13,8 +13,6 @@ import { WebhookForm } from "./WebhookForm.tsx";
 
 type RepoKey = { owner: string; repo: string };
 
-const editable = (hook: Webhook) => (HOOK_TYPES as readonly string[]).includes(hook.type);
-
 function eventsSummary(hook: Webhook): string {
   const mode = eventMode(hook.events);
   if (mode === "push") return m.hooks_mode_push_short();
@@ -24,7 +22,7 @@ function eventsSummary(hook: Webhook): string {
 
 /**
  * Webhooks des Repos: Liste, anlegen, bearbeiten (in der Zeile), testen, löschen. Andere Arten als Forgejo und Gitea
- * (Slack, Matrix …) brauchen eigene Felder; sie öffnen zum Bearbeiten Forgejo. Den Verlauf der Zustellungen hat nur
+ * (Slack, Matrix …) und Hooks für alle Ereignisse öffnen zum Bearbeiten Forgejo (webhookEditable). Den Verlauf der Zustellungen hat nur
  * das Forgejo-UI (/settings/hooks/{id}), die API liefert ihn nicht.
  */
 export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[] }) {
@@ -87,7 +85,7 @@ export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[
                 >
                   {m.hooks_test()}
                 </Button>
-                {editable(hook) ? (
+                {hook.editable ? (
                   <Button
                     variant="outline"
                     size="sm"

@@ -5,6 +5,7 @@ import {
   type PushMirrorInput,
   type Webhook,
   type WebhookInput,
+  webhookEditable,
 } from "../lib/webhooks.ts";
 import type { components } from "./forgejo/schema.gen.ts";
 
@@ -21,6 +22,7 @@ export const toWebhook = (hook: S["Hook"]): Webhook => ({
   branchFilter: hook.branch_filter ?? "",
   active: hook.active ?? false,
   updatedAt: hook.updated_at ?? "",
+  editable: webhookEditable(hook.type ?? "", hook.events ?? []),
 });
 
 /** Text für POST …/hooks; Forgejo verlangt url und content_type in config (checkCreateHookOption) */

@@ -51,6 +51,8 @@ export type Webhook = {
   branchFilter: string;
   active: boolean;
   updatedAt: string;
+  /** Ob Verzweigt ihn bearbeiten kann, sonst öffnet „Bearbeiten“ Forgejo (webhookEditable) */
+  editable: boolean;
 };
 
 export type WebhookInput = {
@@ -78,6 +80,30 @@ export function eventsFromApi(events: readonly string[]): HookEvent[] {
     }
   }
   return HOOK_EVENTS.filter((event) => result.has(event));
+}
+
+/**
+ * Ereignisse, die editHook nicht setzt (routers/api/v1/utils/hook.go): Pakete, Actions-Läufe und Workflows. Nennt
+ * GET …/hooks sie alle, hat der Hook im Forgejo-UI „Alle Ereignisse“ (SendEverything, HasPackageEvent in
+ * models/webhook/webhook.go); editHook setzte das zurück und der Hook verlöre sie.
+ */
+const NOT_EDITED_EVENTS = [
+  "package",
+  "action_run_failure",
+  "action_run_success",
+  ...["blocked", "cancelled", "failure", "running", "skipped", "success", "waiting"].flatMap((state) => [
+    `workflow_run_${state}`,
+    `workflow_job_${state}`,
+  ]),
+];
+
+/**
+ * Forgejo und Gitea bearbeitet Verzweigt, andere Arten brauchen eigene Felder. Einen Hook für alle Ereignisse lässt es
+ * Forgejo, weil die API die Paket- und Workflow-Ereignisse beim Bearbeiten verwürfe.
+ */
+export function webhookEditable(type: string, apiEvents: readonly string[]): boolean {
+  if (!(HOOK_TYPES as readonly string[]).includes(type)) return false;
+  return !NOT_EDITED_EVENTS.every((event) => apiEvents.includes(event));
 }
 
 export function eventMode(events: readonly HookEvent[]): HookEventMode {

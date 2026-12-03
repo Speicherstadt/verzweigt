@@ -108,7 +108,9 @@ geht über die API, außer:
 - **Webhooks:** Den Verlauf der Zustellungen und das erneute Senden gibt es nur im Web-UI (`/settings/hooks/{id}`,
   `…/replay/{uuid}` in `routers/web/web.go`); die Testzustellung meldet nur, dass Forgejo sie angenommen hat. Die API
   setzt immer „ausgewählte Ereignisse“ (`ChooseEvents` in `routers/api/v1/utils/hook.go`), „alle“ heißt jedes einzeln;
-  das Secret setzt nur das Anlegen, Paket- und Workflow-Ereignisse ändert das Bearbeiten nicht.
+  das Secret setzt nur das Anlegen, Paket- und Workflow-Ereignisse ändert das Bearbeiten nicht. Einen Hook für alle
+  Ereignisse (im Web-UI angelegt) setzt das Bearbeiten auf eine Auswahl ohne diese Ereignisse zurück; Verzweigt lässt
+  ihn deshalb dem Web-UI.
 - **Mirrors:** Push-Mirrors lassen sich nur anlegen und löschen (kein `PATCH` unter `/push_mirrors`). An einem
   Pull-Mirror ändert die API nur den Abstand und `enable_prune`; Letzteres gibt das Repository nicht zurück, deshalb
   bietet Verzweigt es nicht an. Die Zugangsdaten der Quelle ändert nur das Web-UI.
