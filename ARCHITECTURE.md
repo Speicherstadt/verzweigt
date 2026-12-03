@@ -182,8 +182,9 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   (`src/server/actions-settings-calls.ts`) setzen den Anfang des Pfads davor und dieselben Komponenten zeigen alle drei.
 - **Rechte:** Am Repo verlangt die API den Owner (`reqOwner(unit.TypeActions)`), nicht nur Admin-Rechte; Admins
   bekommen auf `/$owner/$repo/settings/actions` einen Hinweis mit dem Weg ins Forgejo-UI (`isOwner` in den
-  Einstellungen). Organisationen nur für Owner (`reqOrgOwnership`): das Layout `/org/$org/settings` prüft
-  `GET /users/{username}/orgs/{org}/permissions` und antwortet sonst mit 404; ihr Profil zeigt Ownern „Einstellungen“.
+  Einstellungen). Organisationen nur für Owner und Administratoren der Instanz (`reqOrgOwnership`): das Layout
+  `/org/$org/settings` prüft `GET /users/{username}/orgs/{org}/permissions` und antwortet sonst mit 404; ihr Profil
+  zeigt Ownern „Einstellungen“.
   `/user/settings` zeigt nur die eigenen, erreichbar über das Konto-Menü.
 - **Rahmen für Phase 6:** `/org/$org/settings` und `/user/settings` folgen den Pfaden von Forgejo und haben eine
   Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`; bisher nur
