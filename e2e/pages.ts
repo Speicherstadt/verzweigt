@@ -29,6 +29,9 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "issue", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
     { name: "milestones", path: "/acme/showcase/milestones" },
     { name: "pulls", path: "/acme/showcase/pulls" },
+    // Pull Requests in allen Zuständen (e2e/seed-queue.ts), mit Schnellfilter
+    { name: "pulls-states", path: "/acme/review-queue/pulls" },
+    { name: "pulls-broken", path: "/acme/review-queue/pulls?filter=broken" },
     { name: "pull", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
     { name: "pull-conflict", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
     { name: "pull-commits", path: `/acme/showcase/pulls/${PULLS.greeting.number}/commits` },
@@ -50,6 +53,7 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "private-repo", path: "/acme/secret" },
     { name: "issue-triage", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
     { name: "issue-new", path: "/acme/showcase/issues/new" },
+    { name: "pulls-waiting", path: "/acme/review-queue/pulls?filter=waiting" },
     { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
     { name: "pull-files-review", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files?view=split` },
     // Fremder offener Pull Request mit Schreibrecht: der Kopf zeigt „Zustimmen“
