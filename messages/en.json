@@ -387,6 +387,35 @@
   ],
   "review_comment_line": "Comment on this line",
   "pulls_search_placeholder": "Search pull requests…",
+  "pulls_filters_label": "Quick filters",
+  "pulls_filter_all": "All",
+  "pulls_filter_ready": "Ready",
+  "pulls_filter_broken": "Broken",
+  "pulls_filter_waiting": "Waiting for me",
+  "pulls_filter_page_note": "Quick filters only look at the pull requests on this page.",
+  "pulls_filter_empty": "No pull request on this page matches",
+  "pulls_filter_empty_text": "Try the next page or show all pull requests.",
+  "pull_row_status": "Status",
+  "pull_checks_success": "Checks passed",
+  "pull_checks_failure": "Checks failed",
+  "pull_checks_warning": "Checks with warnings",
+  "pull_checks_pending": "Checks running",
+  "pull_conflict": "Conflict",
+  "pull_review_approved": "Approved",
+  "pull_review_changes": "Changes requested",
+  "pull_review_none": "Not approved yet",
+  "pull_review_requested_you": "Your review is requested",
+  "pull_lines_changed": "{additions} lines added, {deletions} removed",
+  "pull_files": [
+    {
+      "declarations": ["input files", "local n = files: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{files} file",
+        "n=other": "{files} files"
+      }
+    }
+  ],
   "merge_confirm": "Confirm merge",
   "merge_reviews_changes": "Changes requested by {logins}",
   "merge_reviews_approved": "Approved by {logins}",

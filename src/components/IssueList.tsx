@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CircleDot, GitPullRequest, MessageSquare, Milestone as MilestoneIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import type { IssueSummary } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "./Avatar.tsx";
@@ -7,7 +8,7 @@ import { EmptyState } from "./EmptyState.tsx";
 import { IssueStateIcon, LabelBadge } from "./IssueBits.tsx";
 import { RelativeTime } from "./RelativeTime.tsx";
 
-function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean }) {
+function IssueRow({ issue, showRepo, status }: { issue: IssueSummary; showRepo: boolean; status: ReactNode }) {
   const params = { owner: issue.owner, repo: issue.repo, number: String(issue.number) };
   return (
     <li className="flex gap-3 border-b border-border-subtle px-4 py-3 last:border-0">
@@ -64,6 +65,7 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
             </span>
           ) : null}
         </p>
+        {status}
       </div>
       <div className="flex shrink-0 items-start gap-3 text-muted-foreground">
         {issue.assignees.length > 0 ? (
@@ -91,26 +93,41 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
   );
 }
 
-/** Issues oder Pull Requests als Liste wie in Forgejo: Zustand, Titel mit Labels, Nummer, Autor, Zeit, Kommentare */
-export function IssueList({
+/**
+ * Issues oder Pull Requests als Liste wie in Forgejo: Zustand, Titel mit Labels, Nummer, Autor, Zeit, Kommentare;
+ * `status` setzt eine Zeile darunter (Prüfungen und Reviews eines Pull Requests), `empty` ersetzt die leere Liste.
+ */
+export function IssueList<T extends IssueSummary>({
   issues,
   showRepo = false,
   pulls = false,
+  status,
+  empty,
 }: {
-  issues: IssueSummary[];
+  issues: T[];
   showRepo?: boolean;
   pulls?: boolean;
+  status?: (issue: T) => ReactNode;
+  empty?: ReactNode;
 }) {
   if (issues.length === 0)
-    return pulls ? (
-      <EmptyState icon={<GitPullRequest aria-hidden="true" />} title={m.pulls_empty()} text={m.pulls_empty_text()} />
-    ) : (
-      <EmptyState icon={<CircleDot aria-hidden="true" />} title={m.issues_empty()} text={m.issues_empty_text()} />
+    return (
+      empty ??
+      (pulls ? (
+        <EmptyState icon={<GitPullRequest aria-hidden="true" />} title={m.pulls_empty()} text={m.pulls_empty_text()} />
+      ) : (
+        <EmptyState icon={<CircleDot aria-hidden="true" />} title={m.issues_empty()} text={m.issues_empty_text()} />
+      ))
     );
   return (
     <ul>
       {issues.map((issue) => (
-        <IssueRow key={`${issue.owner}/${issue.repo}#${issue.number}`} issue={issue} showRepo={showRepo} />
+        <IssueRow
+          key={`${issue.owner}/${issue.repo}#${issue.number}`}
+          issue={issue}
+          showRepo={showRepo}
+          status={status?.(issue)}
+        />
       ))}
     </ul>
   );

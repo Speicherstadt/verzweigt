@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PULL_FILTERS } from "./pull-filters.ts";
 
 /** Suchparameter der Listen von Issues und Pull Requests eines Repos, in der URL */
 export const issueSearchSchema = z.object({
@@ -17,6 +18,18 @@ export const issueSearchSchema = z.object({
 export type IssueSearch = z.infer<typeof issueSearchSchema>;
 
 export const ISSUE_SEARCH_DEFAULTS = { state: "open" as const, q: "", label: "", milestone: "", page: 1 };
+
+/** Dazu für Pull Requests der Schnellfilter, der im Browser auf die geladene Seite wirkt (src/lib/pull-filters.ts) */
+export const pullSearchSchema = issueSearchSchema.extend({
+  filter: z
+    .enum(["", ...PULL_FILTERS])
+    .default("")
+    .catch(""),
+});
+
+export type PullSearch = z.infer<typeof pullSearchSchema>;
+
+export const PULL_SEARCH_DEFAULTS = { ...ISSUE_SEARCH_DEFAULTS, filter: "" as const };
 
 /** Die Suchparameter als Filter für listIssues */
 export const toIssueFilters = (search: IssueSearch, type: "issues" | "pulls") => ({

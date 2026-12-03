@@ -11,22 +11,7 @@ import { invalidateIssueLists } from "../issue/use-issue-action.ts";
 import { mutationErrorText } from "../mutation-error.ts";
 import { OpenInForgejo } from "../OpenInForgejo.tsx";
 import { Button } from "../ui/button.tsx";
-
-const CHECK_ICON: Record<CheckState, { icon: ReactNode; className: string }> = {
-  success: { icon: <CircleCheck aria-hidden="true" />, className: "text-added-foreground" },
-  failure: { icon: <CircleX aria-hidden="true" />, className: "text-deleted-foreground" },
-  error: { icon: <CircleX aria-hidden="true" />, className: "text-deleted-foreground" },
-  warning: { icon: <CircleAlert aria-hidden="true" />, className: "text-warning-foreground" },
-  pending: { icon: <CircleDot aria-hidden="true" />, className: "text-muted-foreground" },
-};
-
-const CHECK_SUMMARY: Record<CheckState, () => string> = {
-  success: m.checks_success,
-  failure: m.checks_failure,
-  error: m.checks_failure,
-  warning: m.checks_warning,
-  pending: m.checks_pending,
-};
+import { CHECK_ICON, CHECK_SUMMARY } from "./CheckBits.tsx";
 
 const STYLE_LABEL: Record<MergeStyle, () => string> = {
   merge: m.merge_style_merge,

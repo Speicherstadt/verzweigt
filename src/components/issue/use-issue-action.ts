@@ -6,6 +6,7 @@ export type IssueKey = { owner: string; repo: string; number: number };
 export function invalidateIssueLists(client: QueryClient, owner: string, repo: string) {
   return Promise.all([
     client.invalidateQueries({ queryKey: ["issues", owner, repo] }),
+    client.invalidateQueries({ queryKey: ["pull-list", owner, repo] }),
     client.invalidateQueries({ queryKey: ["milestones", owner, repo] }),
     client.invalidateQueries({ queryKey: ["my-issues"] }),
     client.invalidateQueries({ queryKey: ["repo", owner, repo] }),

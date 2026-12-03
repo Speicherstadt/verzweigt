@@ -1,29 +1,48 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
+import { ListFilter } from "lucide-react";
+import { EmptyState } from "~/components/EmptyState.tsx";
 import { activeFilters } from "~/components/IssueBits.tsx";
+import { IssueList } from "~/components/IssueList.tsx";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
-import { ISSUE_SEARCH_DEFAULTS, issueSearchSchema, toIssueFilters } from "~/lib/issue-search.ts";
+import { PullQuickFilters } from "~/components/pull/PullQuickFilters.tsx";
+import { PullRowStatus } from "~/components/pull/PullRowStatus.tsx";
+import { PULL_SEARCH_DEFAULTS, type PullSearch, pullSearchSchema, toIssueFilters } from "~/lib/issue-search.ts";
+import { matchesPullFilter } from "~/lib/pull-filters.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
-import { issuesQuery } from "~/queries/index.ts";
+import { pullListQuery, viewerQuery } from "~/queries/index.ts";
+
+/** Die Filter für listPulls; die Schnellfilter wirken im Browser auf die geladene Seite */
+const listFilters = (search: PullSearch) => {
+  const { type: _, ...filters } = toIssueFilters(search, "pulls");
+  return filters;
+};
 
 export const Route = createFileRoute("/$owner/$repo/pulls/")({
-  validateSearch: issueSearchSchema,
-  search: { middlewares: [stripSearchParams(ISSUE_SEARCH_DEFAULTS)] },
-  loaderDeps: ({ search }) => search,
-  loader: ({ context, params, deps }) =>
-    context.queryClient.ensureQueryData(issuesQuery({ ...params, ...toIssueFilters(deps, "pulls") })),
+  validateSearch: pullSearchSchema,
+  search: { middlewares: [stripSearchParams(PULL_SEARCH_DEFAULTS)] },
+  loaderDeps: ({ search }) => listFilters(search),
+  loader: ({ context, params, deps }) => context.queryClient.ensureQueryData(pullListQuery({ ...params, ...deps })),
   head: ({ params }) => pageTitle(m.repo_tab_pulls(), `${params.owner}/${params.repo}`),
   component: PullsPage,
 });
 
-/** Pull Requests eines Repos; neue legt man in Forgejo an (Vergleich zweier Branches) */
+/**
+ * Pull Requests eines Repos mit Prüfungen, Konflikt, Entwurf, Reviews und Größe je Zeile, dazu die Schnellfilter
+ * „bereit“, „kaputt“ und „wartet auf mich“ über offenen Pull Requests; neue legt man in Forgejo an.
+ */
 function PullsPage() {
   const params = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { data } = useSuspenseQuery(issuesQuery({ ...params, ...toIssueFilters(search, "pulls") }));
+  const { data } = useSuspenseQuery(pullListQuery({ ...params, ...listFilters(search) }));
+  const { data: viewer } = useQuery(viewerQuery());
   const go = (next: Partial<typeof search>) => navigate({ search: { ...search, ...next } });
+  const signedIn = Boolean(viewer);
+  // Ready und kaputt gibt es nur offen, „wartet auf mich“ nur angemeldet
+  const filter = search.state !== "open" || (search.filter === "waiting" && !signedIn) ? ("" as const) : search.filter;
+  const visible = data.items.filter((pull) => matchesPullFilter(pull, filter));
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <h2 className="sr-only">{m.repo_tab_pulls()}</h2>
@@ -31,9 +50,35 @@ function PullsPage() {
         data={data}
         counts={data.counts}
         search={search}
-        go={go}
+        go={(next) => go({ ...next, filter: next.state ? "" : search.filter })}
         filters={activeFilters(search, go)}
         pulls
+        quickFilters={
+          search.state === "open" && data.items.length > 0 ? (
+            <PullQuickFilters
+              pulls={data.items}
+              active={filter}
+              signedIn={signedIn}
+              select={(next) => go({ filter: next })}
+            />
+          ) : null
+        }
+        list={
+          <IssueList
+            issues={visible}
+            pulls
+            status={(pull) => <PullRowStatus pull={pull} />}
+            empty={
+              filter && data.items.length > 0 ? (
+                <EmptyState
+                  icon={<ListFilter aria-hidden="true" />}
+                  title={m.pulls_filter_empty()}
+                  text={m.pulls_filter_empty_text()}
+                />
+              ) : undefined
+            }
+          />
+        }
         linkPage={(page) => ({ to: "/$owner/$repo/pulls", params, search: { ...search, page } })}
       />
     </div>

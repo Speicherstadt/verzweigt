@@ -3,11 +3,11 @@ import { z } from "zod";
 import type { IssuePage, IssueSummary, Milestone, Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
+import { countIssues, fetchIssues, ISSUE_LIMIT, milestoneFilter, toIssueQuery } from "../issue-list.ts";
 import { loadIssuePage } from "../issue-page.ts";
 import { toIssueSummary, toMilestone } from "../issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
-const ISSUE_LIMIT = 25;
 const name = z.string().min(1).max(100);
 const repoSchema = z.object({ owner: name, repo: name });
 
@@ -33,26 +33,6 @@ export const issueListSchema = repoSchema.extend({
 
 export type IssueList = Page<IssueSummary> & { counts: { open: number; closed: number } };
 
-type RepoPath = { owner: string; repo: string };
-
-/**
- * Wert für `milestones`: Forgejo trennt ihn an Kommas, sucht zuerst nach dem Namen, dann nach der ID
- * (routers/api/v1/repo/issue.go) und übergeht unbekannte. Ein Titel mit Komma geht deshalb als ID; einen
- * unbekannten meldet null, damit die Liste leer bleibt statt ungefiltert.
- */
-async function milestoneFilter(path: RepoPath, title: string): Promise<string | null | undefined> {
-  if (!title) return undefined;
-  // Die Spezifikation nennt `id` eine Zahl; Forgejo nimmt auch den Namen (getMilestoneByIDOrName in milestone.go)
-  const id = title as unknown as number;
-  const result = await call(() =>
-    forgejo().GET("/repos/{owner}/{repo}/milestones/{id}", { params: { path: { ...path, id } } }),
-  );
-  if (!result.ok) return result.error === "not_found" ? null : unwrap(result);
-  // Ein rein numerischer Titel kann die ID eines anderen Meilensteins treffen (getMilestoneByIDOrName)
-  if (result.data.title !== title) return title;
-  return title.includes(",") ? String(result.data.id) : title;
-}
-
 /** Issues oder Pull Requests eines Repos (Forgejo trennt sie mit `type`), mit der Zahl offener und geschlossener für die Umschalter */
 export const listIssues = createServerFn({ method: "GET" })
   .validator(issueListSchema)
@@ -61,33 +41,13 @@ export const listIssues = createServerFn({ method: "GET" })
     const milestones = await milestoneFilter(path, data.milestone);
     if (milestones === null)
       return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
-    const filters = {
-      type: data.type,
-      q: data.q || undefined,
-      labels: data.labels.join(",") || undefined,
-      milestones,
-    };
-    const count = (state: "open" | "closed") =>
-      call(() =>
-        forgejo().GET("/repos/{owner}/{repo}/issues", { params: { path, query: { ...filters, state, limit: 1 } } }),
-      );
-    const [list, open, closed] = await Promise.all([
-      call(() =>
-        forgejo().GET("/repos/{owner}/{repo}/issues", {
-          params: { path, query: { ...filters, state: data.state, page: data.page, limit: ISSUE_LIMIT } },
-        }),
-      ),
-      count("open"),
-      count("closed"),
+    const query = toIssueQuery(data, milestones);
+    const [list, counts] = await Promise.all([
+      fetchIssues(path, query, { state: data.state, page: data.page, limit: ISSUE_LIMIT }),
+      countIssues(path, query),
     ]);
     const { data: issues, total } = unwrapPage(list);
-    return {
-      items: issues.map(toIssueSummary),
-      total,
-      page: data.page,
-      limit: ISSUE_LIMIT,
-      counts: { open: unwrapPage(open).total, closed: unwrapPage(closed).total },
-    };
+    return { items: issues.map(toIssueSummary), total, page: data.page, limit: ISSUE_LIMIT, counts };
   });
 
 /** Ein Issue mit Timeline, gerendertem Text und dem, was die Seitenleiste zum Bearbeiten braucht */
