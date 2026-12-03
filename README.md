@@ -44,8 +44,9 @@ look from another decade. Verzweigt puts a modern interface in front of it, with
 
 ## Features
 
-Browse without an account, or sign in with Forgejo for private repositories, issues and pull requests ([phases 1 to 3
-of the roadmap](ROADMAP.md)); every page links to the same page in Forgejo for everything else.
+Browse without an account, or sign in with Forgejo for private repositories, issues, pull requests, Actions and
+repository settings ([phases 1 to 3 and part of phase 4 of the roadmap](ROADMAP.md)); every page links to the same page
+in Forgejo for everything else.
 
 | Area | What Verzweigt does |
 |---|---|
