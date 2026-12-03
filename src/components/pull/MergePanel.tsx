@@ -1,0 +1,191 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { CircleAlert, CircleCheck, CircleDot, CircleX, ExternalLink, GitMerge } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
+import { cn } from "~/lib/cn.ts";
+import type { Check, CheckState, MergeStyle, PullPage } from "~/lib/types.ts";
+import { m } from "~/paraglide/messages.js";
+import { type MergeResult, mergePull } from "~/server/fns/pull-actions.ts";
+import type { MergeFailure } from "~/server/pulls.ts";
+import { invalidateIssueLists } from "../issue/use-issue-action.ts";
+import { mutationErrorText } from "../mutation-error.ts";
+import { OpenInForgejo } from "../OpenInForgejo.tsx";
+import { Button } from "../ui/button.tsx";
+
+const CHECK_ICON: Record<CheckState, { icon: ReactNode; className: string }> = {
+  success: { icon: <CircleCheck aria-hidden="true" />, className: "text-added-foreground" },
+  failure: { icon: <CircleX aria-hidden="true" />, className: "text-deleted-foreground" },
+  error: { icon: <CircleX aria-hidden="true" />, className: "text-deleted-foreground" },
+  warning: { icon: <CircleAlert aria-hidden="true" />, className: "text-warning-foreground" },
+  pending: { icon: <CircleDot aria-hidden="true" />, className: "text-muted-foreground" },
+};
+
+const CHECK_SUMMARY: Record<CheckState, () => string> = {
+  success: m.checks_success,
+  failure: m.checks_failure,
+  error: m.checks_failure,
+  warning: m.checks_warning,
+  pending: m.checks_pending,
+};
+
+const STYLE_LABEL: Record<MergeStyle, () => string> = {
+  merge: m.merge_style_merge,
+  rebase: m.merge_style_rebase,
+  "rebase-merge": m.merge_style_rebase_merge,
+  squash: m.merge_style_squash,
+  "fast-forward-only": m.merge_style_fast_forward,
+};
+
+const FAILURE_TEXT: Record<MergeFailure, () => string> = {
+  conflict: m.merge_failed_conflict,
+  draft: m.merge_failed_draft,
+  not_allowed: m.merge_failed_not_allowed,
+  blocked: m.merge_failed_blocked,
+  outdated: m.merge_failed_outdated,
+  already_merged: m.merge_failed_already_merged,
+  unknown: m.merge_failed_unknown,
+};
+
+function Row({ icon, className, children }: { icon: ReactNode; className?: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 px-4 py-3">
+      <span className={cn("mt-0.5 shrink-0 [&_svg]:size-4", className)}>{icon}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">{children}</div>
+    </div>
+  );
+}
+
+function Checks({ state, items }: { state: CheckState; items: Check[] }) {
+  return (
+    <Row icon={CHECK_ICON[state].icon} className={CHECK_ICON[state].className}>
+      <p className="font-medium">{CHECK_SUMMARY[state]()}</p>
+      <ul className="flex flex-col gap-1.5">
+        {items.map((check) => (
+          <li key={check.context} className="flex items-center gap-2 text-sm">
+            <span className={cn("shrink-0 [&_svg]:size-3.5", CHECK_ICON[check.state].className)}>
+              {CHECK_ICON[check.state].icon}
+            </span>
+            <span className="font-medium">{check.context}</span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">{check.description}</span>
+            {check.url ? (
+              <a
+                href={check.url}
+                rel="noopener noreferrer nofollow"
+                className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                {m.checks_details()}
+                <ExternalLink aria-hidden="true" className="size-3" />
+                <span className="sr-only">{check.context}</span>
+              </a>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </Row>
+  );
+}
+
+/**
+ * Unter der Unterhaltung: Prüfungen am Kopf-Commit, ob sich mergen lässt, und mit Recht dazu die Varianten des Repos.
+ * Forgejo meldet Konflikte nur als `mergeable: false`, ohne Dateien; gelöst werden sie in Forgejo oder lokal.
+ */
+export function MergePanel({ owner, repo, page }: { owner: string; repo: string; page: PullPage }) {
+  const { issue: pull, checks } = page;
+  if (pull.merged) return null;
+  return (
+    <section
+      aria-label={m.merge_panel_label()}
+      className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border bg-surface"
+    >
+      {checks.state ? <Checks state={checks.state} items={checks.items} /> : null}
+      {pull.state === "closed" ? (
+        <Row icon={<CircleX aria-hidden="true" />} className="text-muted-foreground">
+          <p>{m.merge_closed()}</p>
+        </Row>
+      ) : pull.draft ? (
+        <Row icon={<CircleDot aria-hidden="true" />} className="text-muted-foreground">
+          <p className="font-medium">{m.merge_draft()}</p>
+          <p className="text-muted-foreground">{m.merge_draft_text()}</p>
+        </Row>
+      ) : !pull.mergeable ? (
+        <Row icon={<CircleAlert aria-hidden="true" />} className="text-warning-foreground">
+          <p className="font-medium">{m.merge_conflict()}</p>
+          <p className="text-muted-foreground">{m.merge_conflict_text()}</p>
+          <div>
+            <OpenInForgejo page={{ kind: "pull", owner, repo, number: pull.number }} />
+          </div>
+        </Row>
+      ) : (
+        <Row icon={<CircleCheck aria-hidden="true" />} className="text-added-foreground">
+          <p className="font-medium">{m.merge_ready()}</p>
+          {page.canMerge ? <MergeForm owner={owner} repo={repo} page={page} /> : null}
+        </Row>
+      )}
+    </section>
+  );
+}
+
+function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: PullPage }) {
+  const pull = page.issue;
+  const client = useQueryClient();
+  const styleId = useId();
+  const [style, setStyle] = useState<MergeStyle>(page.defaultMergeStyle);
+  const sameRepo = pull.head.owner === pull.base.owner && pull.head.repo === pull.base.repo;
+  const [deleteBranch, setDeleteBranch] = useState(sameRepo && page.deleteBranchAfterMerge);
+  const merge = useMutation({
+    mutationFn: () =>
+      mergePull({
+        data: { owner, repo, number: pull.number, style, headCommitId: pull.head.sha, deleteBranch },
+      }),
+    onSettled: (result: MergeResult | undefined) =>
+      result?.ok === false && result.reason !== "outdated"
+        ? undefined
+        : Promise.all([
+            client.invalidateQueries({ queryKey: ["pull", owner, repo, pull.number] }),
+            client.invalidateQueries({ queryKey: ["pull-files", owner, repo, pull.number] }),
+            invalidateIssueLists(client, owner, repo),
+          ]),
+  });
+  const failure = merge.data?.ok === false ? FAILURE_TEXT[merge.data.reason]() : null;
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!merge.isPending) merge.mutate();
+      }}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor={styleId} className="sr-only">
+          {m.merge_style()}
+        </label>
+        <select
+          id={styleId}
+          value={style}
+          onChange={(event) => setStyle(event.target.value as MergeStyle)}
+          className="h-8 rounded-md border border-border bg-surface px-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {page.mergeStyles.map((option) => (
+            <option key={option} value={option}>
+              {STYLE_LABEL[option]()}
+            </option>
+          ))}
+        </select>
+        <Button type="submit" size="sm" disabled={merge.isPending}>
+          <GitMerge aria-hidden="true" />
+          {m.merge_submit()}
+        </Button>
+      </div>
+      {sameRepo ? (
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <input type="checkbox" checked={deleteBranch} onChange={(event) => setDeleteBranch(event.target.checked)} />
+          {m.merge_delete_branch({ branch: pull.head.ref })}
+        </label>
+      ) : null}
+      {failure || merge.isError ? (
+        <p role="alert" className="text-deleted-foreground">
+          {failure ?? mutationErrorText(merge.error)}
+        </p>
+      ) : null}
+    </form>
+  );
+}
