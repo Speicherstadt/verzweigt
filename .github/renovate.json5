@@ -21,6 +21,13 @@
       depNameTemplate: "codeberg.org/forgejo/forgejo",
       datasourceTemplate: "docker",
     },
+    {
+      // Der Forgejo-Runner der E2E-Tests für Actions (die CI zieht ihn vorab)
+      customType: "regex",
+      managerFilePatterns: ["/^e2e/runner\\.ts$/"],
+      matchStrings: ['RUNNER_IMAGE = "(?<depName>[^:"]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)"'],
+      datasourceTemplate: "docker",
+    },
   ],
   packageRules: [
     {
