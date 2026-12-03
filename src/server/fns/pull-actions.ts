@@ -3,7 +3,7 @@ import { z } from "zod";
 import { UPDATE_STYLES } from "../../lib/settings-types.ts";
 import { MERGE_STYLES } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
-import { call, forgejo } from "../forgejo/client.ts";
+import { call, callNoContent, forgejo } from "../forgejo/client.ts";
 import {
   type CancelAutoMergeFailure,
   cancelAutoMergeFailure,
@@ -188,4 +188,24 @@ export const updateBranch = createServerFn({ method: "POST" })
     if (response.ok) return { ok: true };
     if (response.status >= 500) console.error(`Forgejo ${response.status} beim Update`);
     return { ok: false, reason: updateFailure(response.status) };
+  });
+
+/**
+ * Löscht einen Zeilenkommentar eines Reviews. Der allgemeine Aufruf für Kommentare lässt Zeilenkommentare stehen und
+ * antwortet trotzdem mit 204 (deleteIssueComment prüft den Typ, routers/api/v1/repo/issue_comment.go); dieser hier
+ * löscht nur sie (DeletePullReviewComment in routers/api/v1/repo/pull_review.go). Rechte wie beim Kommentar.
+ */
+export const deleteReviewComment = createServerFn({ method: "POST" })
+  .validator(pullSchema.extend({ reviewId: z.number().int().min(1), id: z.number().int().min(1) }))
+  .handler(async ({ data }): Promise<void> => {
+    await requireSession();
+    unwrap(
+      await callNoContent(() =>
+        forgejo().DELETE("/repos/{owner}/{repo}/pulls/{index}/reviews/{id}/comments/{comment}", {
+          params: {
+            path: { owner: data.owner, repo: data.repo, index: data.number, id: data.reviewId, comment: data.id },
+          },
+        }),
+      ),
+    );
   });

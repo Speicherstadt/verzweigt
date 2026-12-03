@@ -27,6 +27,8 @@ Umgesetzt; Zuständige, Sperren und Abhängigkeiten setzt Verzweigt noch nicht, 
 - Anmelden mit OAuth2 über Forgejo, Sitzung im verschlüsselten Cookie
 - Private Repos
 - Issues lesen, anlegen und kommentieren, Labels und Meilensteine
+- Reaktionen an Issues, Pull Requests und Kommentaren, Kommentare löschen, auch Zeilenkommentare (Phase 7, Punkt 3);
+  Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
 - Benachrichtigungen
 - Favoriten (Sterne) und Beobachten
 - Dashboard mit Aktivität der eigenen Repos und Organisationen
@@ -99,7 +101,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 
 1. Branches anlegen und löschen, auch nach dem Merge; Reviewer anfordern und entfernen (umgesetzt, siehe Phase 1 und 3)
 2. Pull Request anlegen mit Vergleichsansicht (`compare/{basehead}`), Titel und Beschreibung bearbeiten (umgesetzt, siehe Phase 3 und Grenzen der API)
-3. Reaktionen an Issues und Kommentaren, Kommentare löschen
+3. Reaktionen an Issues und Kommentaren, Kommentare löschen (umgesetzt, siehe Phase 2)
 4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen
 5. Actions: Artefakte, Workflow von Hand starten
 6. Releases anlegen, bearbeiten und löschen, mit Anhängen

@@ -5,6 +5,7 @@ import { cn } from "~/lib/cn.ts";
 import type { ReviewThread as Thread } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { editComment } from "~/server/fns/issue-actions.ts";
+import { deleteReviewComment } from "~/server/fns/pull-actions.ts";
 import { CommentCard } from "../issue/CommentCard.tsx";
 import { useIssueAction } from "../issue/use-issue-action.ts";
 
@@ -34,7 +35,8 @@ function DiffHunk({ hunk }: { hunk: string }) {
 
 /**
  * Ein Faden aus Zeilenkommentaren. In der Unterhaltung mit Datei, Zeile und Ausschnitt des Diffs; im Diff nur die
- * Kommentare. Erledigt markieren geht in Forgejo 17 nur im Web-UI, Verzweigt zeigt den Zustand.
+ * Kommentare. Erledigt markieren geht in Forgejo 17 nur im Web-UI, Verzweigt zeigt den Zustand. Löschen wie bei
+ * Kommentaren: Autorin oder Schreibrecht.
  */
 export function ReviewThread({
   owner,
@@ -57,6 +59,9 @@ export function ReviewThread({
   const key = { owner, repo, number };
   const save = useIssueAction(key, ({ id, body }: { id: number; body: string }) =>
     editComment({ data: { owner, repo, id, body } }),
+  );
+  const remove = useIssueAction(key, (id: number) =>
+    deleteReviewComment({ data: { owner, repo, number, reviewId: thread.reviewId, id } }),
   );
   return (
     <section
@@ -97,6 +102,7 @@ export function ReviewThread({
             bodyHtml={comment.bodyHtml}
             canEdit={mayEdit(comment.author.login)}
             onSave={(body) => save.mutateAsync({ id: comment.id, body })}
+            onDelete={mayEdit(comment.author.login) ? () => remove.mutateAsync(comment.id) : undefined}
           />
         ))}
         {footer}

@@ -1,12 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import type { IssuePage, TimelineItem, Viewer } from "~/lib/types.ts";
-import { editComment, editIssue } from "~/server/fns/issue-actions.ts";
+import { deleteComment, editComment, editIssue } from "~/server/fns/issue-actions.ts";
 import { CommentCard } from "./CommentCard.tsx";
 import { commentEditor } from "./permissions.ts";
 import { TimelineEvent } from "./TimelineEvent.tsx";
 import { useIssueAction } from "./use-issue-action.ts";
+import { useReactions } from "./use-reactions.tsx";
 
-/** Text des Issues, dann Kommentare und Ereignisse in der Reihenfolge von Forgejo */
+/** Text des Issues, dann Kommentare und Ereignisse in der Reihenfolge von Forgejo; unter Text und Kommentaren die Reaktionen */
 export function IssueTimeline({
   owner,
   repo,
@@ -30,7 +31,9 @@ export function IssueTimeline({
   const saveComment = useIssueAction(key, ({ id, body }: { id: number; body: string }) =>
     editComment({ data: { owner, repo, id, body } }),
   );
+  const removeComment = useIssueAction(key, (id: number) => deleteComment({ data: { owner, repo, id } }));
   const mayEdit = commentEditor(page, viewer);
+  const reactions = useReactions(owner, repo, page, viewer);
   return (
     <div className="flex flex-col gap-3">
       <CommentCard
@@ -43,6 +46,7 @@ export function IssueTimeline({
         bodyHtml={issue.bodyHtml}
         canEdit={canEditIssue}
         onSave={(body) => saveBody.mutateAsync(body)}
+        footer={reactions()}
       />
       {timeline.map((item) =>
         item.kind === "review" ? (
@@ -59,6 +63,8 @@ export function IssueTimeline({
             bodyHtml={item.bodyHtml}
             canEdit={mayEdit(item.actor.login)}
             onSave={(body) => saveComment.mutateAsync({ id: item.id, body })}
+            onDelete={mayEdit(item.actor.login) ? () => removeComment.mutateAsync(item.id) : undefined}
+            footer={reactions(item.id)}
           />
         ) : (
           <TimelineEvent key={item.id} item={item} owner={owner} repo={repo} isPull={issue.isPull} />

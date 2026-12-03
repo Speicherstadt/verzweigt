@@ -22,6 +22,7 @@ import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
 import { getOrgMembers, getOrgProfile, getOrgRole, getOrgTeam, getOrgTeams } from "~/server/fns/org.ts";
 import { getPullCommits, getPullFiles, getPullPage, listPulls } from "~/server/fns/pulls.ts";
+import { getReactions } from "~/server/fns/reactions.ts";
 import { listRefs } from "~/server/fns/refs.ts";
 import { getReleases } from "~/server/fns/releases.ts";
 import { getRepoSocial } from "~/server/fns/repo-social.ts";
@@ -161,6 +162,16 @@ export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }
   queryOptions({
     queryKey: ["issue", owner, repo, number],
     queryFn: () => getIssuePage({ data: { owner, repo, number } }),
+  });
+
+/**
+ * Reaktionen eines Issues oder Pull Requests und der genannten Kommentare; die Seite lädt sie nach, damit Text und
+ * Timeline nicht auf die Anfragen je Kommentar warten. Ein neuer Kommentar ändert den Schlüssel.
+ */
+export const reactionsQuery = ({ owner, repo, number, comments }: RepoKey & { number: number; comments: number[] }) =>
+  queryOptions({
+    queryKey: ["reactions", owner, repo, number, comments],
+    queryFn: () => getReactions({ data: { owner, repo, number, comments } }),
   });
 
 /** Abstand des Nachladens eines Pull Requests, der sich gerade von selbst ändert */

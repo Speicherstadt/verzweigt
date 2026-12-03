@@ -1,16 +1,21 @@
-import { Pencil } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { mutationErrorText } from "~/components/mutation-error.ts";
+import { cn } from "~/lib/cn.ts";
 import type { Person } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "../Avatar.tsx";
 import { Markdown } from "../Markdown.tsx";
 import { MarkdownEditor } from "../MarkdownEditor.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
+import { ConfirmButton } from "../settings/SettingsPanel.tsx";
 import { Button } from "../ui/button.tsx";
 import { useDraftGuard } from "./use-draft-guard.ts";
 
-/** Text des Issues oder ein Kommentar: Kopf mit Person und Zeit, Markdown, auf Wunsch zum Bearbeiten */
+/**
+ * Text des Issues oder ein Kommentar: Kopf mit Person und Zeit, Markdown, auf Wunsch zum Bearbeiten und Löschen (mit
+ * Nachfrage); darunter `footer`, etwa die Reaktionen.
+ */
 export function CommentCard({
   owner,
   repo,
@@ -21,7 +26,9 @@ export function CommentCard({
   bodyHtml,
   canEdit,
   onSave,
+  onDelete,
   badge,
+  footer,
 }: {
   owner: string;
   repo: string;
@@ -32,11 +39,15 @@ export function CommentCard({
   bodyHtml: string;
   canEdit: boolean;
   onSave: (body: string) => Promise<unknown>;
+  /** Ohne kein Knopf zum Löschen */
+  onDelete?: () => Promise<unknown>;
   badge?: ReactNode;
+  footer?: ReactNode;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
+  const [deleteError, setDeleteError] = useState<unknown>(null);
   useDraftGuard(draft !== null && draft !== body);
   const save = async () => {
     if (draft === null || saving) return;
@@ -49,6 +60,14 @@ export function CommentCard({
       setError(caught);
     } finally {
       setSaving(false);
+    }
+  };
+  const remove = async () => {
+    setDeleteError(null);
+    try {
+      await onDelete?.();
+    } catch (caught) {
+      setDeleteError(caught);
     }
   };
   return (
@@ -72,7 +91,26 @@ export function CommentCard({
               <Pencil aria-hidden="true" />
             </Button>
           ) : null}
+          {onDelete && draft === null ? (
+            <ConfirmButton
+              variant="ghost"
+              size="icon-sm"
+              className={cn("-my-1.5 text-muted-foreground", !canEdit && "ml-auto")}
+              aria-label={m.comment_delete()}
+              title={m.comment_delete_title()}
+              text={m.comment_delete_text()}
+              confirmLabel={m.comment_delete_confirm()}
+              onConfirm={remove}
+            >
+              <Trash2 aria-hidden="true" />
+            </ConfirmButton>
+          ) : null}
         </header>
+        {deleteError ? (
+          <p role="alert" className="border-b border-border-subtle px-4 py-2 text-deleted-foreground">
+            {mutationErrorText(deleteError)}
+          </p>
+        ) : null}
         {draft !== null ? (
           <div className="flex flex-col gap-3 p-3">
             <MarkdownEditor
@@ -104,6 +142,7 @@ export function CommentCard({
         ) : (
           <p className="px-4 py-3 text-muted-foreground italic">{m.comment_no_description()}</p>
         )}
+        {draft === null ? footer : null}
       </div>
     </article>
   );

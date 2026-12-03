@@ -114,6 +114,25 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 (`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit
 `Cache-Control: private` und `Vary: Cookie` hinaus.
 
+### Reaktionen und Kommentare
+
+Issues und Pull Requests teilen sich die Timeline (`IssueTimeline`, `CommentCard`). Unter dem Text und jedem
+Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-reactions.tsx`, `src/server/reactions.ts`):
+
+- **Laden:** Weder die Timeline noch die Kommentarliste enthalten Reaktionen; die API liefert sie je Issue und je
+  Kommentar (`routers/api/v1/repo/issue_reaction.go`). Die Seite lädt sie nach dem Text in einer eigenen Abfrage
+  (`getReactions`): `GET /settings/ui` für die erlaubten Arten (`allowed_reactions`, `[ui] REACTIONS` der Instanz),
+  einmal `…/issues/{index}/reactions` (ohne `page` alle) und `…/issues/comments/{id}/reactions` für die letzten 50
+  Kommentare, höchstens acht gleichzeitig. Ältere Kommentare zeigen keine Leiste, Zeilenkommentare auch nicht.
+- **Umschalten** (`toggleReaction`): `POST` oder `DELETE` mit `content`; danach lädt nur die Abfrage der Reaktionen
+  neu. Reagieren bietet die Seite an, wer kommentieren darf (im gesperrten Issue mit Schreibrecht,
+  `reqIssueUnlockedOrCanWrite`, im archivierten Repo nicht); ohne Anmeldung nur die Anzeige, wer reagiert hat im
+  `title`.
+- **Löschen** von Kommentaren (`deleteComment`): `DELETE …/issues/comments/{id}` für Autorin oder Schreibrecht.
+  Zeilenkommentare lässt dieser Aufruf stehen und antwortet trotzdem mit 204 (`deleteIssueComment` prüft den Typ,
+  `routers/api/v1/repo/issue_comment.go`); sie löscht `deleteReviewComment` über
+  `DELETE …/pulls/{index}/reviews/{id}/comments/{comment}`.
+
 ### Pull Requests
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert
