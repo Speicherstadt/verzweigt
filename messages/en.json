@@ -1141,5 +1141,9 @@
   "org_delete": "Delete organization",
   "org_delete_text": "Only an organization without repositories and packages can be deleted. Its members, teams and webhooks go with it; this can't be undone.",
   "settings_failed_org_has_repos": "The organization still owns repositories. Transfer or delete them first.",
-  "settings_failed_org_has_packages": "The organization still owns packages. Delete them first."
+  "settings_failed_org_has_packages": "The organization still owns packages. Delete them first.",
+  "gpg_key_verify": "Verify",
+  "gpg_key_verify_named": "Verify {key}",
+  "gpg_key_verify_text": "Sign this token with the key and paste the signature. The token changes every minute; Forgejo also accepts the previous one.",
+  "gpg_key_verify_action": "Verify key"
 }

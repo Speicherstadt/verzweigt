@@ -1141,5 +1141,9 @@
   "org_delete": "Organisation löschen",
   "org_delete_text": "Löschen lässt sich nur eine Organisation ohne Repositories und Pakete. Mitglieder, Teams und Webhooks verschwinden mit ihr; das lässt sich nicht rückgängig machen.",
   "settings_failed_org_has_repos": "Der Organisation gehören noch Repositories. Erst übertragen oder löschen.",
-  "settings_failed_org_has_packages": "Der Organisation gehören noch Pakete. Erst löschen."
+  "settings_failed_org_has_packages": "Der Organisation gehören noch Pakete. Erst löschen.",
+  "gpg_key_verify": "Bestätigen",
+  "gpg_key_verify_named": "{key} bestätigen",
+  "gpg_key_verify_text": "Dieses Token mit dem Schlüssel signieren und die Signatur einfügen. Das Token wechselt jede Minute; Forgejo nimmt auch das vorige.",
+  "gpg_key_verify_action": "Schlüssel bestätigen"
 }
