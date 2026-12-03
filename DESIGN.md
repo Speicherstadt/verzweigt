@@ -60,6 +60,10 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   hat.
 - Schreiben: Strg+Enter sendet, Esc bricht das Bearbeiten ab; ungespeicherter Text fragt vor dem Verlassen nach.
 - Befehlspalette (⌘K / Strg+K) und die Suche in der Seitenleiste sind derselbe Dialog.
+- Zustände von Actions als Symbol mit Text für Screenreader (`RunStatusIcon`): Erfolg `added`, Fehler `deleted`,
+  laufend und blockiert `warning`, wartend, abgebrochen und übersprungen `muted`; nichts dreht sich oder pulsiert,
+  auch nicht beim Laufen. Logs in Geist Mono mit Zeilennummern; ANSI-Farben werden zu denselben Tokens, alles andere
+  bleibt Text.
 - Badges für Sichtbarkeit, Mirror (im Repo-Kopf im Akzent), Fork und Archiviert (`warning`); ein Mirror oder Fork
   nennt seine Quelle als Link.
 

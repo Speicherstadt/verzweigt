@@ -28,7 +28,8 @@ FORGEJO_URL=https://codeberg.org bun run dev
 ```
 
 Gegen ein lokales Forgejo mit denselben Testdaten wie die E2E-Tests (Organisation `acme`, Benutzerin `alice`, Repos
-mit großen Ordnern, Branches, Tags, Releases, Mirror, Issues mit Labels und Meilensteinen, Pull Requests):
+mit großen Ordnern, Branches, Tags, Releases, Mirror, Issues mit Labels und Meilensteinen, Pull Requests, Workflows
+mit einem Runner für Actions):
 
 ```sh
 bun scripts/dev-forgejo.ts
@@ -58,8 +59,14 @@ Die E2E-Tests starten `codeberg.org/forgejo/forgejo` in der Version aus `e2e/for
 Server auf Port 3100, dazu einen zweiten mit `THEME=speicherstadt` auf 3101 und einen dritten ohne Anmeldung auf
 3102. axe prüft jede Seite hell und
 dunkel auf dem Desktop, im Theme `speicherstadt` und in Telefon-Breite (Projekte in `playwright.config.ts`).
-Der Container bleibt stehen und wird beim nächsten Lauf wiederverwendet; die Daten früherer Läufe bleiben darin.
-Schlagen Listen-Tests nach vielen Läufen fehl, `docker rm -f verzweigt-e2e-forgejo` und neu starten.
+Für Forgejo Actions startet daneben ein Forgejo-Runner (`e2e/runner.ts`, Image und Version dort) als Container
+`verzweigt-e2e-runner` im Netz des Forgejo-Containers. Er ist über die API für das Repo `acme/pipelines` registriert
+und führt dessen Workflows (`e2e/seed-actions.ts`) mit dem Executor `host` im eigenen Container aus, ohne Docker im
+Runner. Läuft der Runner nicht oder hängt er an einem alten Forgejo-Container, registriert der nächste Lauf einen
+neuen.
+Die Container bleiben stehen und werden beim nächsten Lauf wiederverwendet; die Daten früherer Läufe bleiben darin.
+Schlagen Listen-Tests nach vielen Läufen fehl, `docker rm -f verzweigt-e2e-forgejo verzweigt-e2e-runner` und neu
+starten.
 
 ## API-Client
 

@@ -116,6 +116,27 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   mitgemergt wird; die Fehlermeldungen von Forgejo werden auf eigene Texte abgebildet (`mergeFailure` in
   `src/server/pulls.ts`).
 
+### Actions
+
+- **Läufe** holt `GET /actions/runs` (Filter nach Zustand und Workflow, `src/server/fns/actions.ts`); die Workflows
+  für den Filter sind die YAML-Dateien im ersten vorhandenen Ordner von `.forgejo/workflows`, `.gitea/workflows`,
+  `.github/workflows` auf dem Standard-Branch, wie Forgejo sie sucht (`ListWorkflows` in
+  `modules/actions/workflows.go`). Die URL eines Laufs trägt wie in Forgejo seine Nummer im Repo, nicht die ID der
+  API (`/actions/runs/{nummer}`, aufgelöst über `run_number`), der Job seine Stelle im Lauf (`?job=0`).
+- **Jobs** kommen ohne Schritte und Zeiten aus der Liste; Verzweigt holt je Job `GET /actions/jobs/{id}` (bis 50)
+  und nimmt Beginn und Ende aus den Schritten (`src/server/actions.ts`).
+- **Logs** sind Text aus dem Runner und damit aus dem Repo. Verzweigt holt mit `Range` nur das letzte MB
+  (`src/server/action-log.ts`), entfernt die Zeitstempel und Steuerzeichen und macht aus den ANSI-Farben Stücke mit
+  einem Token (`added`, `deleted`, `warning`, `muted`); der Browser bekommt Zeilen als Daten und setzt sie als Text,
+  nie als HTML. Ab 1.000 Zeilen virtualisiert die Liste. Das Log lädt der Browser über eine Server-Funktion nach,
+  damit es nicht im HTML der Seite steckt.
+- **Laufendes** lädt alle fünf Sekunden nach (`refetchInterval` in `src/queries/index.ts`), Lauf, Liste und Log,
+  solange etwas nicht fertig ist; die API hat keinen Push-Kanal.
+- **Neu starten und Abbrechen** (`src/server/fns/action-actions.ts`) gehen im Namen der angemeldeten Person; Forgejo
+  verlangt Schreibrecht auf Actions (`reqRepoWriter(unit.TypeActions)`). Die API nennt dieses Recht nicht einzeln,
+  Verzweigt zeigt die Knöpfe deshalb bei Schreibrecht auf das Repo (`permissions.push`) und bildet Ablehnungen auf
+  eigene Texte ab (`actionFailure`).
+
 ### Theming
 
 Alle Farben, Radien, Schatten und Schriften sind CSS-Variablen in `src/styles/themes/`. Ein Theme ist eine Datei mit
@@ -175,7 +196,7 @@ deploy/             compose.yml und Podman-Quadlet
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
 - **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
-  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge), keine Mocks;
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, Workflows für Actions mit einem Forgejo-Runner), keine Mocks;
   angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in
