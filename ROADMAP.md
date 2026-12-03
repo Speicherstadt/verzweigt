@@ -55,7 +55,26 @@ Push-Mirrors.
 - Zugriff: Mitarbeitende, Deploy Keys, Branch- und Tag-Schutz
 - Webhooks und Push-Mirrors
 
-## Phase 5: Konten und Organisationen
+## Phase 5: Agenten-Workflow
+
+Pull Requests kommen zunehmend von Coding-Agenten, viele gleichzeitig. Diese Phase macht schneller, wer sie prüft und
+mergt; nur mit der API von Forgejo, ohne eigenen Dienst und ohne Speicher. Klein anfangen: erst das, was beim
+Abarbeiten sofort Zeit spart.
+
+- Liste der Pull Requests mit Prüfungen, Konflikten und Filtern „bereit“ und „kaputt“ ([#11](https://github.com/Speicherstadt/verzweigt/issues/11))
+- Auto-Merge nach grüner CI (`merge_when_checks_succeed`) und Branch aktualisieren ([#13](https://github.com/Speicherstadt/verzweigt/issues/13))
+- Zustimmen mit einem Klick ([#18](https://github.com/Speicherstadt/verzweigt/issues/18))
+- Große Diffs flüssig: Patches nachladen, in Stücken zeichnen, erzeugte Dateien einklappen ([#19](https://github.com/Speicherstadt/verzweigt/issues/19))
+- Inbox für Pull Requests über alle Repos, mit Tastatur ([#12](https://github.com/Speicherstadt/verzweigt/issues/12))
+- Seite „Agenten verbinden“: Token-Scopes, Skill und MCP-Konfiguration ([#20](https://github.com/Speicherstadt/verzweigt/issues/20))
+
+Erst wenn es im Alltag fehlt:
+
+- Agent und Sitzung am Pull Request anzeigen ([#15](https://github.com/Speicherstadt/verzweigt/issues/15))
+- Überschneidungen offener Pull Requests ([#14](https://github.com/Speicherstadt/verzweigt/issues/14))
+- Review „An Agent zurückgeben“ ([#16](https://github.com/Speicherstadt/verzweigt/issues/16))
+
+## Phase 6: Konten und Organisationen
 
 - Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren
 - Organisationen: Teams, Mitglieder, Avatar, Webhooks
