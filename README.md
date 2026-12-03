@@ -44,8 +44,9 @@ look from another decade. Verzweigt puts a modern interface in front of it, with
 
 ## Features
 
-Browse without an account, or sign in with Forgejo for private repositories, issues and pull requests ([phases 1 to 3
-of the roadmap](ROADMAP.md)); every page links to the same page in Forgejo for everything else.
+Browse without an account, or sign in with Forgejo for private repositories, issues, pull requests, Actions and
+repository settings ([phases 1 to 3 and part of phase 4 of the roadmap](ROADMAP.md)); every page links to the same page
+in Forgejo for everything else.
 
 | Area | What Verzweigt does |
 |---|---|
@@ -55,6 +56,8 @@ of the roadmap](ROADMAP.md)); every page links to the same page in Forgejo for e
 | 🔑 Sign-in | [Sign in with Forgejo](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in) (OAuth2), private repositories, a dashboard with activity, your repositories and organisations, notifications, stars and watching |
 | 🐞 Issues | Lists with open/closed, search and filters by label and milestone; your issues across repositories; open, comment with Markdown preview, edit, close and reopen; labels and milestones; milestone progress |
 | 🔀 Pull requests | Lists with the same filters; conversation with reviews and checks, commits and files; comments on lines with replies, reviews that comment, approve or request changes; merge, rebase, squash or fast-forward, as the repository allows; conflicts and drafts marked |
+| ⚙️ Actions | Workflow runs with filters by workflow and status; jobs with their steps and logs (colours kept, live while running); re-run a run or a single job, cancel a run |
+| 🛠️ Settings | For repository admins: description, visibility, features, merge styles and default branch; rename, transfer (accept or decline incoming ones), archive; collaborators and teams, deploy keys, branch and tag protection |
 | 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes; releases with notes and attachments |
 | 🎨 Interface | Light, dark or system; English and German; [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens; checked with axe in both modes and at phone width |
 | 🔒 Operation | One container for amd64 and arm64, [Compose and Podman Quadlet](https://speicherstadt.github.io/verzweigt/installation.html), health check, [hardened defaults](https://speicherstadt.github.io/verzweigt/security.html) |
@@ -76,7 +79,7 @@ of the roadmap](ROADMAP.md)); every page links to the same page in Forgejo for e
 
 | | What it is | Where Verzweigt differs |
 |---|---|---|
-| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | Verzweigt covers code, issues and pull requests so far, faster to navigate and modern in look; Forgejo stays reachable |
+| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | Verzweigt covers code, issues, pull requests, Actions and repository settings so far, faster to navigate and modern in look; Forgejo stays reachable |
 | [Gitea](https://about.gitea.com) | The project Forgejo forked from, with a similar interface | Verzweigt is a front end, not a forge; it is tested against Forgejo |
 | [GitHub](https://github.com) | Hosted forge with a polished interface | Verzweigt brings a similar experience to a forge you host yourself |
 
@@ -103,8 +106,10 @@ next to it, for example on its own subdomain.
 <summary><b>Can I log in, open issues or review pull requests?</b></summary>
 
 Yes: sign in with your Forgejo account once the instance has an OAuth2 application for
-Verzweigt ([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). Settings and
-Forgejo Actions follow in phase 4 ([roadmap](ROADMAP.md)); until then every page links to the same page in Forgejo.
+Verzweigt ([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). With write access
+you can also re-run and cancel Forgejo Actions runs, and as a repository admin change its settings and access.
+Secrets, variables, runners, webhooks and push mirrors come later ([roadmap](ROADMAP.md)); until then every page links
+to the same page in Forgejo.
 </details>
 
 <details>

@@ -1,10 +1,13 @@
+import type { RunStatus } from "./action-types.ts";
 import { encodePath, type RefKind } from "./paths.ts";
 
 /**
  * Abbildung zwischen den Seiten von Verzweigt und denen des Forgejo-UI, an einer Stelle (ARCHITECTURE.md,
  * Abgrenzung). Die Pfade folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/src/branch/…,
  * /commit/{sha}, /commits/branch/…, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
- * /milestones, /pulls, /pulls/{index}/commits und /files; für die Angemeldete / als Dashboard, /issues und /notifications).
+ * /milestones, /pulls, /pulls/{index}/commits und /files, /actions und /actions/runs/{index}/jobs/{job},
+ * /settings mit /settings/collaboration, /settings/branches, /settings/tags und /settings/keys; für die
+ * Angemeldete / als Dashboard, /issues und /notifications).
  */
 
 export type Page =
@@ -19,7 +22,34 @@ export type Page =
   | { kind: "tree" | "blob"; owner: string; repo: string; ref: string; refKind: RefKind; path: string }
   | { kind: "commits"; owner: string; repo: string; ref: string; refKind: RefKind; path: string }
   | { kind: "commit"; owner: string; repo: string; sha: string }
-  | { kind: "releases"; owner: string; repo: string };
+  | { kind: "releases"; owner: string; repo: string }
+  | { kind: "actions"; owner: string; repo: string; workflow?: string; status?: RunStatus }
+  | { kind: "action-run"; owner: string; repo: string; number: number; job?: number }
+  /** `section` ist der Pfad unter /settings, leer für die allgemeinen Einstellungen */
+  | { kind: "settings"; owner: string; repo: string; section: string };
+
+/**
+ * Forgejo filtert die Liste im UI nach dem Zustand als Zahl (Status in models/actions/status.go, `?status=`
+ * in routers/web/repo/actions/actions.go); 0 heißt dort „alle“.
+ */
+const STATUS_NUMBER: Record<RunStatus, number> = {
+  unknown: 0,
+  success: 1,
+  failure: 2,
+  cancelled: 3,
+  skipped: 4,
+  waiting: 5,
+  running: 6,
+  blocked: 7,
+};
+
+function actionsQuery(workflow: string | undefined, status: RunStatus | undefined): string {
+  const params = new URLSearchParams();
+  if (workflow) params.set("workflow", workflow);
+  if (status && STATUS_NUMBER[status] > 0) params.set("status", String(STATUS_NUMBER[status]));
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
 
 const repoBase = (owner: string, repo: string) => `/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 
@@ -64,6 +94,13 @@ export function forgejoUrl(forgejo: string, page: Page): string {
       return `${forgejo}${repoBase(page.owner, page.repo)}/commit/${encodeURIComponent(page.sha)}`;
     case "releases":
       return `${forgejo}${repoBase(page.owner, page.repo)}/releases`;
+    case "actions":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/actions${actionsQuery(page.workflow, page.status)}`;
+    case "action-run":
+      // Der Job ist in Forgejo seine Stelle im Lauf, ab 0 (routers/web/repo/actions/view.go)
+      return `${forgejo}${repoBase(page.owner, page.repo)}/actions/runs/${page.number}${page.job !== undefined ? `/jobs/${page.job}` : ""}`;
+    case "settings":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/settings${page.section ? `/${page.section}` : ""}`;
   }
 }
 

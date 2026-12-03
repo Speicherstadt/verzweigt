@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { Owner, Page, Repo, RepoSummary } from "../../lib/types.ts";
+import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toOwner, toRepo, toRepoSummary } from "../forgejo/map.ts";
+import { canAnswerTransfer } from "../settings-calls.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 /** Sortierungen der Repo-Suche, wie GET /repos/search sie kennt */
@@ -84,5 +86,11 @@ export const getRepo = createServerFn({ method: "GET" })
     const result = await call(() =>
       forgejo().GET("/repos/{owner}/{repo}", { params: { path: { owner: data.owner, repo: data.repo } } }),
     );
-    return toRepo(unwrap(result));
+    const repo = toRepo(unwrap(result));
+    if (!repo.transfer) return repo;
+    const viewer = (await currentSession())?.viewer ?? null;
+    return {
+      ...repo,
+      transfer: { ...repo.transfer, canAnswer: await canAnswerTransfer(repo.transfer.recipient, viewer) },
+    };
   });

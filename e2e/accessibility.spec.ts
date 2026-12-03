@@ -10,8 +10,10 @@ import { allPages, signedInPages } from "./pages.ts";
  * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases"
  * "/acme/showcase/tree/${splat}" "/acme/showcase/blob/${splat}" (Ref und Pfad im Splat)
  * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/pulls"
- * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"; angemeldet "/explore" "/issues"
- * "/notifications" "/acme/showcase/issues/new"
+ * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"
+ * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1"; angemeldet "/explore" "/issues" "/notifications"
+ * "/acme/showcase/issues/new" "/acme/governance/settings" "/acme/governance/settings/collaboration"
+ * "/acme/governance/settings/branches" "/acme/governance/settings/tags" "/acme/governance/settings/keys"
  */
 
 type AxePage = { name: string; path: string };

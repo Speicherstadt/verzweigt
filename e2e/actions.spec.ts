@@ -1,0 +1,151 @@
+import { expect, type Page, test } from "@playwright/test";
+import { api } from "./api.ts";
+import { ALICE_STATE } from "./auth.ts";
+import { SEED } from "./seed.ts";
+import { ACTIONS, dispatch } from "./seed-actions.ts";
+
+/**
+ * Forgejo Actions gegen das echte Forgejo mit dem Runner der Tests (e2e/runner.ts): Liste, Lauf mit Jobs und Log,
+ * neu starten und abbrechen. Lauf #1 (hello.yml, beim Seeden) bleibt unverändert; wer schreibt, startet eigene Läufe.
+ */
+
+const REPO = `/${SEED.org}/${ACTIONS.repo}`;
+const RUNS = `/repos/${SEED.org}/${ACTIONS.repo}/actions/runs`;
+const admin = api();
+
+type Run = { id: number; status: string };
+
+/** Überschrift des Laufs mit Zustand, Titel und Nummer; die Seitenleiste hat eine eigene zweite Ebene */
+const title = (page: Page) => page.getByRole("main").getByRole("heading", { level: 2 });
+
+async function runByNumber(number: number): Promise<Run> {
+  const { workflow_runs } = await admin<{ workflow_runs: Run[] }>("GET", `${RUNS}?run_number=${number}`);
+  const run = workflow_runs[0];
+  if (!run) throw new Error(`Lauf #${number} fehlt`);
+  return run;
+}
+
+/** Wartet, bis Forgejo den Lauf als fertig meldet; der Runner braucht dafür wenige Sekunden */
+async function waitForStatus(number: number, status: string) {
+  await expect(async () => expect((await runByNumber(number)).status).toBe(status)).toPass({ timeout: 60_000 });
+}
+
+/** Läufe, die auf einen Runner warten, den es nicht gibt, bleiben sonst für immer stehen */
+async function cancel(number: number) {
+  const run = await runByNumber(number);
+  await admin("POST", `${RUNS}/${run.id}/cancel`);
+}
+
+test.describe("ohne Anmeldung", () => {
+  test("Liste der Läufe mit Filtern nach Workflow und Zustand", async ({ page }) => {
+    const waiting = await dispatch(admin, ACTIONS.waiting);
+    try {
+      await page.goto(REPO);
+      await page.getByRole("link", { name: "Actions" }).click();
+      await expect(page).toHaveURL(new RegExp(`${REPO}/actions$`));
+      const runs = page.getByRole("list", { name: "Workflow runs" });
+      await expect(runs.getByRole("listitem").first()).toBeVisible();
+
+      await page.getByLabel("Workflow", { exact: true }).selectOption(ACTIONS.waiting);
+      await expect(page).toHaveURL(/workflow=waiting\.yml/);
+      const row = runs.getByRole("listitem").filter({ hasText: `#${waiting}` });
+      await expect(row).toContainText(ACTIONS.waiting);
+      await expect(row).toContainText("workflow_dispatch");
+      await expect(row.getByText("Waiting", { exact: true })).toBeAttached();
+      await expect(runs.getByRole("listitem").filter({ hasText: ACTIONS.hello })).toHaveCount(0);
+
+      await page.getByLabel("Status").selectOption("success");
+      await expect(page).toHaveURL(/status=success/);
+      await expect(page.getByText("No runs match these filters.")).toBeVisible();
+      await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
+        "href",
+        /\/acme\/pipelines\/actions\?workflow=waiting\.yml&status=1$/,
+      );
+
+      // Lauf #1 steht auf der letzten Seite; die Gesamtzahl kommt aus der API, weil andere Tests Läufe anlegen
+      const { total_count } = await admin<{ total_count: number }>("GET", `${RUNS}?limit=1`);
+      await page.goto(`${REPO}/actions?page=${Math.ceil(total_count / 20)}`);
+      const first = runs
+        .getByRole("listitem")
+        .filter({ hasText: /#1(?!\d)/ })
+        .filter({ hasText: ACTIONS.hello });
+      await expect(first.getByRole("link", { name: ACTIONS.firstRunTitle })).toBeVisible();
+      await expect(first).toContainText("push");
+      await expect(first).toContainText("main");
+    } finally {
+      await cancel(waiting);
+    }
+  });
+
+  test("Lauf mit Jobs, Schritten und Log als reiner Text", async ({ page }) => {
+    await waitForStatus(1, "success");
+    await page.goto(`${REPO}/actions/runs/1`);
+    await expect(title(page)).toHaveText(new RegExp(`Success\\s*${ACTIONS.firstRunTitle}\\s*#1`));
+    const jobs = page.getByRole("navigation", { name: "Jobs" });
+    await expect(jobs.getByRole("link", { name: new RegExp(ACTIONS.job) })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("list", { name: "Steps" })).toContainText(ACTIONS.step);
+
+    const log = page.getByRole("region", { name: `Log of ${ACTIONS.job}` });
+    await expect(log).toContainText(ACTIONS.line);
+    // ANSI-Grün wird zum Token, HTML aus dem Log bleibt Text
+    await expect(log.locator(".text-added-foreground", { hasText: ACTIONS.green })).toBeVisible();
+    await expect(log.getByText(ACTIONS.html, { exact: false })).toBeVisible();
+    await expect(log.locator("b")).toHaveCount(0);
+    await expect(log).not.toContainText("\u001b");
+    await expect(log).not.toContainText("2026-");
+
+    await jobs.getByRole("link", { name: new RegExp(ACTIONS.followUp) }).click();
+    await expect(page).toHaveURL(/job=1/);
+    await expect(page.getByRole("region", { name: `Log of ${ACTIONS.followUp}` })).toContainText("done");
+    await expect(page.getByText(`Needs ${ACTIONS.job}`)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
+      "href",
+      /\/acme\/pipelines\/actions\/runs\/1\/jobs\/1$/,
+    );
+    // Ohne Anmeldung kein Neu starten
+    await expect(page.getByRole("button", { name: /Re-run/ })).toHaveCount(0);
+  });
+
+  test("Einen Lauf, den es nicht gibt, gibt es nicht", async ({ page }) => {
+    const response = await page.goto(`${REPO}/actions/runs/999999`);
+    expect(response?.status()).toBe(404);
+  });
+});
+
+test.describe("als alice", () => {
+  test.use({ storageState: ALICE_STATE });
+
+  test("Lauf und einzelnen Job neu starten", async ({ page }) => {
+    const number = await dispatch(admin, ACTIONS.hello);
+    await waitForStatus(number, "success");
+    await page.goto(`${REPO}/actions/runs/${number}`);
+    await expect(title(page)).toContainText("Success");
+
+    await page.getByRole("button", { name: "Re-run all jobs" }).click();
+    // Die Seite lädt nach, solange der Lauf nicht fertig ist; danach steht der zweite Versuch da
+    await expect(page.getByText("Attempt 2")).toBeVisible({ timeout: 60_000 });
+    await expect(title(page)).toContainText("Success", { timeout: 60_000 });
+    await expect(page.getByRole("region", { name: `Log of ${ACTIONS.job}` })).toContainText(ACTIONS.line);
+
+    await page.getByRole("button", { name: "Re-run job" }).click();
+    await expect(page.getByText("Attempt 3")).toBeVisible({ timeout: 60_000 });
+    await expect(title(page)).toContainText("Success", { timeout: 60_000 });
+  });
+
+  test("Wartenden Lauf abbrechen", async ({ page }) => {
+    const number = await dispatch(admin, ACTIONS.waiting);
+    try {
+      await page.goto(`${REPO}/actions/runs/${number}`);
+      await expect(title(page)).toContainText("Waiting");
+      await expect(page.getByText("No runner has picked up this job yet.")).toBeVisible();
+      await expect(page.getByText("There is no log for this job yet.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Re-run all jobs" })).toHaveCount(0);
+
+      await page.getByRole("button", { name: "Cancel run" }).click();
+      await expect(title(page)).toContainText("Cancelled");
+      await expect(page.getByRole("button", { name: "Re-run all jobs" })).toBeVisible();
+    } finally {
+      await cancel(number);
+    }
+  });
+});

@@ -12,6 +12,8 @@ export const buttonVariants = cva(
         outline: "border border-border bg-surface hover:bg-muted",
         ghost: "hover:bg-muted",
         link: "underline-offset-4 hover:underline",
+        /** Entfernen, Übertragen, Archivieren: Text in `deleted-foreground`, Fläche erst beim Überfahren */
+        danger: "border border-border bg-surface text-deleted-foreground hover:bg-deleted",
       },
       size: {
         default: "h-9 px-3.5",

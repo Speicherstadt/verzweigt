@@ -46,6 +46,9 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 
 ## Phase 4: Betrieb
 
+Teilweise umgesetzt: Actions, Repo-Einstellungen und Zugriff. Offen sind Secrets, Variablen und Runner, Webhooks und
+Push-Mirrors.
+
 - Forgejo Actions: Läufe, Jobs und Logs, neu starten und abbrechen
 - Secrets, Variablen und Runner für Repo, Organisation und Nutzer
 - Repo-Einstellungen: Allgemeines, Bereiche, Merge-Varianten, Archivieren, Übertragen

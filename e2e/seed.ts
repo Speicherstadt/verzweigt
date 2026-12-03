@@ -1,11 +1,15 @@
 /**
  * Testdaten für die E2E-Tests, nur über die Forgejo-API angelegt: Benutzer, Organisation und Repos mit Ordnern,
  * Markdown, Code, Binärdatei, großer Datei, großem Ordner, mehreren Branches, Tags, Releases mit Anhang, vielen Commits
- * (Paginierung), einem großen Diff, einem Mirror, einem leeren und einem privaten Repo; Issues in e2e/seed-issues.ts.
+ * (Paginierung), einem großen Diff, einem Mirror, einem leeren und einem privaten Repo; Issues in e2e/seed-issues.ts,
+ * Pull Requests in e2e/seed-pulls.ts, Workflows für Actions in e2e/seed-actions.ts, ein Repo für die Einstellungen in
+ * e2e/seed-settings.ts.
  */
 import type { Forgejo } from "./forgejo.ts";
+import { seedActions } from "./seed-actions.ts";
 import { seedIssues } from "./seed-issues.ts";
 import { seedPulls } from "./seed-pulls.ts";
+import { seedSettings } from "./seed-settings.ts";
 
 export const SEED = {
   org: "acme",
@@ -310,6 +314,8 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   if (existing.ok) {
     await seedIssues(forgejo);
     await seedPulls(forgejo);
+    await seedActions(forgejo);
+    await seedSettings(forgejo);
     const commits = await api<{ sha: string; commit: { message: string } }[]>(
       "GET",
       `/repos/${SEED.org}/${SEED.repo}/commits?limit=100&stat=false&files=false&verification=false&path=fixtures`,
@@ -324,5 +330,7 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   await otherRepos(api, forgejo);
   await seedIssues(forgejo);
   await seedPulls(forgejo);
+  await seedActions(forgejo);
+  await seedSettings(forgejo);
   return { bigDiffSha };
 }

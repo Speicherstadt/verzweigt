@@ -69,8 +69,11 @@ export function callNoContent(request: () => Promise<{ response: Response }>): P
   });
 }
 
-/** Rohe Antwort (Dateien, Diffs) mit derselben Fehlerzuordnung */
-export async function fetchRaw(path: string, init?: RequestInit): Promise<Result<Response>> {
+/**
+ * Rohe Antwort (Dateien, Diffs) mit derselben Fehlerzuordnung. `pass`: Status, die der Aufrufer selbst behandelt und
+ * als Antwort bekommt statt als Fehler (etwa 416 auf einen Range).
+ */
+export async function fetchRaw(path: string, init?: RequestInit, pass: number[] = []): Promise<Result<Response>> {
   // Pfade aus der URL nie über „..“ aus /repos/{owner}/{repo}/… hinaus (fetch normalisiert die Segmente)
   if (hasDotSegment(path.split("?", 1)[0] ?? "")) return { ok: false, error: "not_found" };
   try {
@@ -79,7 +82,7 @@ export async function fetchRaw(path: string, init?: RequestInit): Promise<Result
       headers: { ...(await authHeaders()), ...init?.headers },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) return { ok: false, error: errorFromStatus(response.status) };
+    if (!response.ok && !pass.includes(response.status)) return { ok: false, error: errorFromStatus(response.status) };
     return { ok: true, data: response };
   } catch (error) {
     console.error("Forgejo unreachable:", error instanceof Error ? error.message : error);

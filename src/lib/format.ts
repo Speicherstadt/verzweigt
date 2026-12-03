@@ -79,3 +79,22 @@ export function initials(name: string | undefined): string {
   const letters = parts.length > 1 ? `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}` : (parts[0] ?? "?").slice(0, 2);
   return letters.toUpperCase();
 }
+
+/** Dauer kurz wie in Forgejo und GitHub, etwa „45s“, „3m 5s“ oder „1h 2m“; unter einer Sekunde „0s“ */
+export function formatDuration(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return "–";
+  const seconds = Math.floor(ms / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
+  return `${seconds}s`;
+}
+
+/** Millisekunden zwischen zwei Zeitpunkten; ohne Ende bis `now` (läuft noch), ohne Beginn 0 */
+export function elapsedMs(startedAt: string, stoppedAt: string, now: Date): number {
+  if (!startedAt) return 0;
+  const start = new Date(startedAt).getTime();
+  const end = stoppedAt ? new Date(stoppedAt).getTime() : now.getTime();
+  return Number.isFinite(start) && Number.isFinite(end) ? Math.max(0, end - start) : 0;
+}

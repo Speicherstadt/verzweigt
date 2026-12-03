@@ -7,7 +7,7 @@ description: Verzweigt is a modern, open-source web UI for Forgejo and Codeberg.
 **A modern web interface for any Forgejo instance, built only on the Forgejo API.**
 
 Verzweigt runs as one container in front of Codeberg or your own Forgejo. It reads repositories, code, commits, diffs,
-releases, issues and pull requests through the Forgejo API and shows them in a fast, accessible interface, light and dark, in English and
+releases, issues, pull requests and Actions runs through the Forgejo API and shows them in a fast, accessible interface, light and dark, in English and
 German. Forgejo itself stays untouched and keeps its own interface.
 
 <picture>
@@ -26,7 +26,8 @@ all settings [Configuration](configuration.md).
 
 ## What it does today
 
-Verzweigt covers code, issues and pull requests (phases 1 to 3 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)):
+Verzweigt covers code, issues and pull requests (phases 1 to 3 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)),
+Forgejo Actions and repository settings (the first part of phase 4):
 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
 - **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
@@ -40,8 +41,15 @@ Verzweigt covers code, issues and pull requests (phases 1 to 3 of the [roadmap](
   closing, labels and milestones.
 - **Review pull requests**: conversation with reviews and checks, commits, files with comments on lines and replies;
   submit a review that comments, approves or requests changes; merge in the styles the repository allows.
+- **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
+  while a run is in progress; re-run a run or a single job, or cancel it.
+- **Manage a repository** as its admin: description, website, visibility and template; which features are on; merge
+  styles and other pull request defaults; the default branch; rename, transfer and archive. Add collaborators with
+  read, write or admin access and, in organisations, teams; deploy keys; rules for protected branches (who may push,
+  required approvals, status checks, signed commits, protected files) and protected tags.
 
-Settings and Forgejo Actions follow in the next phase. Until then every page links to the same page in Forgejo.
+Secrets, variables, runners, webhooks and push mirrors follow later in phase 4. Until then every page links to the same
+page in Forgejo.
 
 ## How it works
 

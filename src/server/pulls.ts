@@ -165,6 +165,29 @@ function messageOf(body: string): string {
 }
 
 /**
+ * Ob Forgejo den Merge nur abgelehnt hat, weil es den Pull Request gerade (neu) prüft: Dann heißt es „Please try
+ * again later“ (ErrNotMergeableState, auch während `pr.IsChecking()`, services/pull/check.go), und ein zweiter
+ * Versuch kurz danach gelingt. Bei einem echten Konflikt bleibt die Antwort dieselbe.
+ */
+export function mergeIsPending(status: number, body: string): boolean {
+  return status === 405 && messageOf(body).toLowerCase().includes("try again later");
+}
+
+/** Ruft `attempt` bis zu `tries`-mal auf, solange `again` zutrifft, mit `wait` dazwischen; liefert das letzte Ergebnis */
+export async function retrying<T>(
+  attempt: () => Promise<T>,
+  again: (result: T) => boolean,
+  { tries, wait }: { tries: number; wait: () => Promise<void> },
+): Promise<T> {
+  let result = await attempt();
+  for (let n = 1; n < tries && again(result); n++) {
+    await wait();
+    result = await attempt();
+  }
+  return result;
+}
+
+/**
  * Grund eines abgelehnten Merges nach Status und Text (MergePullRequest in routers/api/v1/repo/pull.go). Bei
  * Konflikten heißt er nur „Please try again later“, „bereits gemergt“ kommt ohne Text, Schutzregeln als
  * „not allowed to merge [reason: …]“ (ErrDisallowedToMerge in models/error.go). `branch_kept`: gemergt, nur der
