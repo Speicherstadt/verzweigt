@@ -13,11 +13,12 @@ const FAILURE_TEXT: Record<ActionFailure, () => string> = {
 
 /**
  * Neu starten oder Abbrechen; danach lädt die Seite Lauf, Liste und Logs neu, statt den Stand im Browser nachzubauen.
- * `error` ist der Text zu einem abgelehnten oder gescheiterten Aufruf.
+ * `error` ist der Text zu einem abgelehnten oder gescheiterten Aufruf; `texts` ersetzt einzelne davon.
  */
 export function useRunAction<T>(
   { owner, repo, number }: { owner: string; repo: string; number: number },
   action: (variables: T) => Promise<ActionResult>,
+  texts: Partial<Record<ActionFailure, () => string>> = {},
 ) {
   const client = useQueryClient();
   const mutation = useMutation({
@@ -34,7 +35,7 @@ export function useRunAction<T>(
   const error = mutation.error
     ? mutationErrorText(mutation.error)
     : mutation.data && !mutation.data.ok
-      ? FAILURE_TEXT[mutation.data.reason]()
+      ? (texts[mutation.data.reason] ?? FAILURE_TEXT[mutation.data.reason])()
       : null;
   return { mutation, error };
 }

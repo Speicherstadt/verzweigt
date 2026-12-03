@@ -1,16 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
-import { Workflow } from "lucide-react";
+import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
+import { Play, Workflow } from "lucide-react";
 import { useId } from "react";
 import { z } from "zod";
 import { statusLabel } from "~/components/actions/ActionBits.tsx";
 import { RunList } from "~/components/actions/RunList.tsx";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
+import { buttonVariants } from "~/components/ui/button.tsx";
 import { RUN_STATUSES, type RunStatus } from "~/lib/action-types.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
-import { actionRunsQuery } from "~/queries/index.ts";
+import { actionRunsQuery, repoQuery } from "~/queries/index.ts";
 
 const searchSchema = z.object({
   status: z.enum(RUN_STATUSES).optional().catch(undefined),
@@ -33,12 +34,13 @@ export const Route = createFileRoute("/$owner/$repo/actions/")({
 const SELECT =
   "h-8 rounded-md border border-border bg-surface px-2 text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-/** Läufe von Forgejo Actions, gefiltert nach Workflow und Zustand; gestartet wird per Push oder in Forgejo */
+/** Läufe von Forgejo Actions, gefiltert nach Workflow und Zustand; mit Schreibrecht ein Workflow von Hand starten */
 function ActionsPage() {
   const params = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const { data } = useSuspenseQuery(actionRunsQuery({ ...params, ...search }));
+  const { data: repo } = useSuspenseQuery(repoQuery(params));
   const statusId = useId();
   const workflowId = useId();
   const go = (next: Partial<typeof search>) => navigate({ search: { ...search, ...next, page: 1 } });
@@ -85,6 +87,17 @@ function ActionsPage() {
                 </option>
               ))}
             </select>
+            {repo.canPush && !repo.archived ? (
+              <Link
+                to="/$owner/$repo/actions/dispatch"
+                params={params}
+                search={{ workflow: search.workflow }}
+                className={buttonVariants({ variant: "outline", size: "sm", className: "ml-auto" })}
+              >
+                <Play aria-hidden="true" />
+                {m.actions_dispatch()}
+              </Link>
+            ) : null}
           </div>
           {data.items.length > 0 ? (
             <RunList owner={params.owner} repo={params.repo} runs={data.items} />

@@ -55,7 +55,9 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   reviews and withdraw requests; merge in the styles the repository allows, right away or automatically once the
   checks pass (auto-merge, which you can cancel), and delete the branch afterwards; update a branch that is behind its target by merge or, where the repository allows it, rebase.
 - **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
-  while a run is in progress; re-run a run or a single job, or cancel it.
+  while a run is in progress; re-run a run or a single job, or cancel it. Run a workflow that has `workflow_dispatch`
+  by hand, on a branch you pick and with its inputs (text, number, switch, choice). Download a run's artifacts as ZIP
+  through Verzweigt, see which have expired, and delete them.
 - **Manage a repository** as its admin: description, website, visibility and template; which features are on; merge
   styles and other pull request defaults; the default branch; rename, transfer and archive. Add collaborators with
   read, write or admin access and, in organisations, teams; deploy keys; rules for protected branches (who may push,

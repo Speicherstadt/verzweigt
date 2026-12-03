@@ -57,6 +57,8 @@ werden sie in Forgejo), der Authorization-Header eines Webhooks, Push-Mirrors ü
 seit Forgejo 15 veraltete Registrierungstoken für Runner.
 
 - Forgejo Actions: Läufe, Jobs und Logs, neu starten und abbrechen
+- Artefakte laden und löschen, Workflows mit `workflow_dispatch` von Hand starten (Phase 7, Punkt 5); welche Workflows
+  das können, liest Verzweigt wie Forgejo aus den Dateien des Standard-Branches
 - Secrets, Variablen und Runner für Repo, Organisation und Nutzer
 - Repo-Einstellungen: Allgemeines, Bereiche, Merge-Varianten, Archivieren, Übertragen
 - Zugriff: Mitarbeitende, Deploy Keys, Branch- und Tag-Schutz
@@ -104,7 +106,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 2. Pull Request anlegen mit Vergleichsansicht (`compare/{basehead}`), Titel und Beschreibung bearbeiten (umgesetzt, siehe Phase 3 und Grenzen der API)
 3. Reaktionen an Issues und Kommentaren, Kommentare löschen (umgesetzt, siehe Phase 2)
 4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen (umgesetzt, siehe Phase 6)
-5. Actions: Artefakte, Workflow von Hand starten
+5. Actions: Artefakte, Workflow von Hand starten (umgesetzt, siehe Phase 4)
 6. Releases anlegen, bearbeiten und löschen, mit Anhängen
 7. Labels und Meilensteine verwalten, im Repo und in der Organisation
 8. Issues: sperren, anpinnen, Abhängigkeiten, Frist; Anhänge hochladen; Vorlagen

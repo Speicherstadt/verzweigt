@@ -1,7 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { type ActionRunList, type ActionRunPage, type JobLog, RUN_STATUSES } from "../../lib/action-types.ts";
-import { findRun, loadJobLog, loadJobs, loadWorkflows } from "../action-calls.ts";
+import {
+  type ActionRunList,
+  type ActionRunPage,
+  type DispatchWorkflow,
+  type JobLog,
+  RUN_STATUSES,
+} from "../../lib/action-types.ts";
+import { findRun, loadArtifacts, loadDispatchWorkflows, loadJobLog, loadJobs, loadWorkflows } from "../action-calls.ts";
 import { toRun } from "../actions.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { unwrap } from "./shared.ts";
@@ -51,15 +57,15 @@ export const listRuns = createServerFn({ method: "GET" })
     };
   });
 
-/** Ein Lauf nach seiner Nummer im Repo, mit Jobs und Schritten */
+/** Ein Lauf nach seiner Nummer im Repo, mit Jobs, Schritten und Artefakten */
 export const getRunPage = createServerFn({ method: "GET" })
   .validator(repoSchema.extend({ number: z.number().int().min(1) }))
   .handler(async ({ data }): Promise<ActionRunPage> => {
     const path = { owner: data.owner, repo: data.repo };
     const found = unwrap(await findRun(path, data.number));
     if (!found) return unwrap<never>({ ok: false, error: "not_found" });
-    const jobs = unwrap(await loadJobs(path, found.run.id));
-    return { run: found.run, jobs, canWrite: found.canWrite };
+    const [jobs, artifacts] = await Promise.all([loadJobs(path, found.run.id), loadArtifacts(path, found.run.id)]);
+    return { run: found.run, jobs: unwrap(jobs), artifacts: unwrap(artifacts), canWrite: found.canWrite };
   });
 
 /** Das Ende des Logs eines Jobs als Zeilen; `none`, solange es keins gibt */
@@ -68,3 +74,8 @@ export const getJobLog = createServerFn({ method: "GET" })
   .handler(
     async ({ data }): Promise<JobLog> => unwrap(await loadJobLog({ owner: data.owner, repo: data.repo }, data.jobId)),
   );
+
+/** Workflows mit `workflow_dispatch` auf dem Standard-Branch, mit ihren Eingaben */
+export const listDispatchWorkflows = createServerFn({ method: "GET" })
+  .validator(repoSchema)
+  .handler(({ data }): Promise<DispatchWorkflow[]> => loadDispatchWorkflows({ owner: data.owner, repo: data.repo }));

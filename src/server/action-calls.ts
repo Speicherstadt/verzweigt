@@ -1,4 +1,6 @@
-import type { ActionJob, ActionRun, JobLog } from "../lib/action-types.ts";
+import type { ActionArtifact, ActionJob, ActionRun, DispatchWorkflow, JobLog } from "../lib/action-types.ts";
+import { encodePath } from "../lib/paths.ts";
+import { parseDispatchWorkflow, toArtifact } from "./action-dispatch.ts";
 import { LOG_TAIL_BYTES, parseLog } from "./action-log.ts";
 import { type ActionFailure, actionFailure, toJob, toRun, workflowFiles } from "./actions.ts";
 import { call, fetchRaw, forgejo } from "./forgejo/client.ts";
@@ -11,15 +13,50 @@ type RepoPath = { owner: string; repo: string };
 /** Die Ordner, in denen Forgejo Workflows sucht, in seiner Reihenfolge; es nimmt den ersten, den es gibt */
 const WORKFLOW_DIRS = [".forgejo/workflows", ".gitea/workflows", ".github/workflows"] as const;
 
-/** Workflow-Dateien auf dem Standard-Branch (ListWorkflows in modules/actions/workflows.go) */
-export async function loadWorkflows(path: RepoPath): Promise<string[]> {
+/** Ordner und Workflow-Dateien auf dem Standard-Branch (ListWorkflows in modules/actions/workflows.go) */
+async function loadWorkflowDir(path: RepoPath): Promise<{ dir: string; files: string[] }> {
   for (const filepath of WORKFLOW_DIRS) {
     const result = await call(() =>
       forgejo().GET("/repos/{owner}/{repo}/contents/{filepath}", { params: { path: { ...path, filepath } } }),
     );
-    if (result.ok && Array.isArray(result.data)) return workflowFiles(result.data);
+    if (result.ok && Array.isArray(result.data)) return { dir: filepath, files: workflowFiles(result.data) };
   }
-  return [];
+  return { dir: "", files: [] };
+}
+
+export const loadWorkflows = async (path: RepoPath): Promise<string[]> => (await loadWorkflowDir(path)).files;
+
+/** Höchstens so viele Workflow-Dateien liest die Seite „Workflow starten“ */
+const DISPATCH_FILE_LIMIT = 50;
+
+/**
+ * Workflows mit `workflow_dispatch` auf dem Standard-Branch, mit ihren Eingaben. Wie das UI von Forgejo liest
+ * Verzweigt dazu die Dateien des Standard-Branches (routers/web/repo/actions/actions.go); gestartet wird dann die
+ * Datei des gewählten Branches.
+ */
+export async function loadDispatchWorkflows(path: RepoPath): Promise<DispatchWorkflow[]> {
+  const { dir, files } = await loadWorkflowDir(path);
+  const base = `/repos/${encodeURIComponent(path.owner)}/${encodeURIComponent(path.repo)}/raw/`;
+  const workflows = await Promise.all(
+    files.slice(0, DISPATCH_FILE_LIMIT).map(async (file) => {
+      const result = await fetchRaw(base + encodePath(`${dir}/${file}`));
+      return result.ok ? parseDispatchWorkflow(file, await result.data.text()) : null;
+    }),
+  );
+  return workflows.filter((workflow) => workflow !== null);
+}
+
+/** Höchstens so viele Artefakte zeigt ein Lauf; Forgejo gibt je Seite höchstens 50 (MaxResponseItems) */
+export const ARTIFACT_LIMIT = 50;
+
+/** Artefakte eines Laufs, hochgeladene und abgelaufene (ListActionRunArtifacts in routers/api/v1/repo/action.go) */
+export async function loadArtifacts(path: RepoPath, runId: number): Promise<Result<ActionArtifact[]>> {
+  const result = await call(() =>
+    forgejo().GET("/repos/{owner}/{repo}/actions/runs/{run_id}/artifacts", {
+      params: { path: { ...path, run_id: runId }, query: { limit: ARTIFACT_LIMIT } },
+    }),
+  );
+  return result.ok ? { ok: true, data: result.data.map(toArtifact) } : result;
 }
 
 /**
