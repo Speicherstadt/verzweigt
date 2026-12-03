@@ -63,6 +63,7 @@ Abarbeiten sofort Zeit spart.
 - Zustimmen mit einem Klick ([#18](https://github.com/Speicherstadt/verzweigt/issues/18))
 - Große Diffs flüssig: Patches nachladen, in Stücken zeichnen, erzeugte Dateien einklappen ([#19](https://github.com/Speicherstadt/verzweigt/issues/19))
 - Inbox für Pull Requests über alle Repos, mit Tastatur ([#12](https://github.com/Speicherstadt/verzweigt/issues/12))
+- Seite „Agenten verbinden“: Token-Scopes, Skill und MCP-Konfiguration ([#20](https://github.com/Speicherstadt/verzweigt/issues/20))
 
 Erst wenn es im Alltag fehlt:
 
