@@ -248,6 +248,18 @@ dabei offene Pull Requests von und in diesen Branch (`CloseBranchPulls` in `serv
   verlangt Schreibrecht auf Actions (`reqRepoWriter(unit.TypeActions)`). Die API nennt dieses Recht nicht einzeln,
   Verzweigt zeigt die Knöpfe deshalb bei Schreibrecht auf das Repo (`permissions.push`) und bildet Ablehnungen auf
   eigene Texte ab (`actionFailure`).
+- **Artefakte** eines Laufs holt `GET /actions/runs/{id}/artifacts` (bis 50) mit der Seite des Laufs. Geladen wird
+  über Verzweigt: `/$owner/$repo/actions/artifacts/{id}` (`src/server/artifacts.ts`) nimmt nur eine Zahl als ID, fragt
+  mit dem Token der Person nach Name und Ablauf und reicht `…/artifacts/{id}/zip` gestreamt als Anhang `{name}.zip`
+  weiter, mit `RAW_CSP` und `nosniff` wie Rohdateien. Abgelaufene zeigt die Seite ohne Link (Forgejo gibt dann 404).
+  Löschen (`DELETE …/artifacts/{id}`) markiert das Artefakt nur; den Platz gibt Forgejo später frei.
+- **Von Hand starten** (`/$owner/$repo/actions/dispatch`): Die API nennt die Workflows mit `workflow_dispatch` nicht.
+  Verzweigt liest wie das UI von Forgejo die Workflow-Dateien des Standard-Branches mit `Bun.YAML` und nimmt `on` als
+  Ereignis, Liste oder Abbildung (`WorkflowDispatchConfig` im Runner, `src/server/action-dispatch.ts`). Eingaben der
+  Arten `string`, `number`, `boolean` und `choice` werden zu Feldern wie in `templates/repo/actions/dispatch.tmpl`,
+  andere zu Textfeldern; Schalter schicken `true` oder `false`. `POST …/workflows/{datei}/dispatches` mit
+  `return_run_info` gibt die Nummer des neuen Laufs zurück, die Seite führt dorthin. Forgejo liest die Datei auf dem
+  gewählten Branch; dort können die Eingaben andere sein als auf dem Standard-Branch.
 
 ### Einstellungen
 

@@ -64,7 +64,10 @@ Für Forgejo Actions startet daneben ein Forgejo-Runner (`e2e/runner.ts`, Image 
 und führt dessen Workflows (`e2e/seed-actions.ts`) mit dem Executor `host` im eigenen Container aus, ohne Docker im
 Runner. `gated.yml` prüft dort jeden neuen Pull Request und wird erst grün, wenn er das Label `go` trägt; so läuft
 die Prüfung sicher noch, während der Test des Auto-Merge (`e2e/auto-merge.spec.ts`) plant und abbricht. Der Job
-wartet höchstens vier Minuten und gibt den Runner danach frei. Läuft der Runner nicht oder hängt er an einem alten Forgejo-Container, registriert der nächste Lauf einen
+wartet höchstens vier Minuten und gibt den Runner danach frei. `dispatch.yml` und `artifact.yml` liegen in
+`e2e/workflows/` und laufen nur von Hand: das erste mit Eingaben aller Arten, das zweite lädt ohne Node und curl, nur
+mit Bash, zwei Artefakte über das Protokoll v3 hoch, eins davon gleich fällig; abgelaufen ist es, sobald ein Test die
+Cron-Aufgabe `cleanup_actions` startet. Läuft der Runner nicht oder hängt er an einem alten Forgejo-Container, registriert der nächste Lauf einen
 neuen.
 Die Einstellungen prüft axe in `acme/governance` (`e2e/seed-settings.ts`), in dem alice Admin ist, mit einer Regel für
 `main`, einem geschützten Tag und einem Deploy Key; Tests, die Einstellungen ändern, legen eigene Repos von alice an,
