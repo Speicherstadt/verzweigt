@@ -61,6 +61,11 @@ test("Datei mit Highlighting und Zeilenbereich", async ({ page }) => {
   await expect(page.locator("#L5")).toHaveAttribute("data-selected", "true");
   await expect(page.locator("#L6")).not.toHaveAttribute("data-selected", "true");
   await expect(page.locator(".code-line span[style*='--shiki-light']").first()).toBeVisible();
+  // Der Anker füllt die Nummernspalte in voller Breite; die Zeilenhöhe bleibt 20 px (DESIGN.md, Barrierefreiheit)
+  const anchor = await page.getByRole("link", { name: "Line 7" }).boundingBox();
+  const cell = await page.locator("#L7 > td").first().boundingBox();
+  expect(anchor?.width).toBe(cell?.width);
+  expect(anchor?.height).toBe(20);
   await page.getByRole("link", { name: "Line 7" }).click();
   await expect(page).toHaveURL(/#L7$/);
   await page.getByRole("link", { name: "Line 9" }).click({ modifiers: ["Shift"] });
