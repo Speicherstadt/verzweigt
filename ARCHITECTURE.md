@@ -107,10 +107,10 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   Suche, Label oder Meilenstein drei) bei 25 Zeilen je Seite, dazu je Ziel-Branch `GET …/branches/{branch}` für die Pflicht-Zustimmungen
   (`required_approvals`, für alle mit Leserecht) und angemeldet einmal die Teams der Person, wenn eine Zeile ein Team
   anfragt.
-  `requested_reviewers` taugt nicht für „wartet auf mich“, Forgejo füllt es auch mit allen, die schon zugestimmt oder
-  abgelehnt haben; maßgeblich ist das letzte entscheidende Review der Person. Die Schnellfilter „bereit“, „kaputt“
-  und „wartet auf mich“ (Suchparameter `filter`) wirken im Browser auf die geladene Seite; die Entscheidung steht in
-  `src/lib/pull-filters.ts`. Gespeichert wird nichts, jeder Aufruf fragt Forgejo neu.
+  Für „wartet auf mich“ zählt das letzte entscheidende Review der Person, nicht `requested_reviewers`
+  ([Grenzen der API](ROADMAP.md#grenzen-der-api)). Die Schnellfilter „bereit“, „kaputt“ und „wartet auf mich“
+  (Suchparameter `filter`) wirken im Browser auf die geladene Seite; die Entscheidung steht in
+  `src/lib/pull-filters.ts`.
 - Die Ansicht holt den Pull Request, seine Reviews mit den Zeilenkommentaren und den kombinierten Status des
   Head-Commits (`src/server/fns/pulls.ts`); die Timeline teilt sie mit den Issues (`src/server/issue-page.ts`).
 - **Zeilenkommentare:** `position` der API ist die Zeile in dem Commit, den Forgejo per Blame findet
