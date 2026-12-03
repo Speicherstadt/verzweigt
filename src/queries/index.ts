@@ -8,7 +8,7 @@ import { pullRefresh, type Unmergeable } from "~/lib/pull-refresh.ts";
 import { type HookScope, hookScopeKey } from "~/lib/webhooks.ts";
 import { getBlocked, getEmails, getProfile } from "~/server/fns/account.ts";
 import { getKeys, getOAuthApps } from "~/server/fns/account-keys.ts";
-import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
+import { getJobLog, getRunPage, listDispatchWorkflows, listRuns } from "~/server/fns/actions.ts";
 import { getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { listBranches } from "~/server/fns/branches.ts";
@@ -268,6 +268,14 @@ export const actionRunQuery = ({ owner, repo, number }: RepoKey & { number: numb
     queryKey: ["action-run", owner, repo, number],
     queryFn: () => getRunPage({ data: { owner, repo, number } }),
     refetchInterval: (query) => (query.state.data && !isDone(query.state.data.run.status) ? ACTIONS_REFRESH_MS : false),
+  });
+
+/** Workflows, die man von Hand starten kann; ändern sich nur mit einem Push auf den Standard-Branch */
+export const dispatchWorkflowsQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["dispatch-workflows", owner, repo],
+    queryFn: () => listDispatchWorkflows({ data: { owner, repo } }),
+    staleTime: 60_000,
   });
 
 /** Das Log eines Jobs; `live`, solange der Job läuft */

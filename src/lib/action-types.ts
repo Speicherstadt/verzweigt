@@ -66,9 +66,22 @@ export type ActionJob = {
   stoppedAt: string;
 };
 
+/** Ein Artefakt eines Laufs; Name und Lauf zusammen bestimmen es (ListAggregatedArtifacts in models/actions/artifact.go) */
+export type ActionArtifact = {
+  id: number;
+  name: string;
+  /** Größe in Bytes, Summe aller Dateien */
+  size: number;
+  /** Abgelaufen: Forgejo hat die Dateien gelöscht, laden geht nicht mehr */
+  expired: boolean;
+  expiresAt: string;
+};
+
 export type ActionRunPage = {
   run: ActionRun;
   jobs: ActionJob[];
+  /** Höchstens ARTIFACT_LIMIT, die neuesten zuerst */
+  artifacts: ActionArtifact[];
   /** Darf neu starten und abbrechen (Schreibrecht; Forgejo prüft reqRepoWriter(unit.TypeActions)) */
   canWrite: boolean;
 };
@@ -80,6 +93,35 @@ export type ActionRunList = {
   limit: number;
   /** Workflow-Dateien auf dem Standard-Branch, für den Filter */
   workflows: string[];
+};
+
+/**
+ * Arten der Eingaben eines Workflows, die Forgejo im Formular kennt (templates/repo/actions/dispatch.tmpl); fehlt die
+ * Art oder kennt Forgejo sie nicht, nimmt Verzweigt ein Textfeld: Forgejo gibt jeden Wert als Text weiter.
+ */
+export const DISPATCH_INPUT_TYPES = ["string", "number", "boolean", "choice"] as const;
+
+export type DispatchInputType = (typeof DISPATCH_INPUT_TYPES)[number];
+
+/** Eine Eingabe unter `on.workflow_dispatch.inputs` (WorkflowDispatchInput im Runner, act/model/workflow.go) */
+export type DispatchInput = {
+  key: string;
+  description: string;
+  required: boolean;
+  /** Als Text, wie Forgejo ihn liest; bei boolean „true“ oder „false“ */
+  default: string;
+  type: DispatchInputType;
+  /** Nur bei choice */
+  options: string[];
+};
+
+/** Ein Workflow, den man von Hand starten kann */
+export type DispatchWorkflow = {
+  /** Dateiname, etwa build.yml; so heißt er in der API */
+  file: string;
+  /** `name` aus der Datei, sonst leer */
+  name: string;
+  inputs: DispatchInput[];
 };
 
 /** Ein Stück einer Log-Zeile; `tone` aus den ANSI-Farben, nur als Token der Themes, nie als Wert */
@@ -106,4 +148,14 @@ export function selectJob(jobs: Pick<ActionJob, "status">[], requested: number |
   if (failed >= 0) return failed;
   const running = jobs.findIndex((job) => job.status === "running");
   return Math.max(0, running);
+}
+
+/**
+ * Anfangswerte des Formulars: die Vorgaben aus der Datei. Ein Schalter ist an, wenn die Vorgabe „true“ ist, und
+ * schickt sonst „false“, wie das Formular von Forgejo (templates/repo/actions/dispatch.tmpl).
+ */
+export function initialInputs(inputs: DispatchInput[]): Record<string, string> {
+  return Object.fromEntries(
+    inputs.map((input) => [input.key, input.type === "boolean" ? String(input.default === "true") : input.default]),
+  );
 }

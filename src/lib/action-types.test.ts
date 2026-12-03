@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDone, selectJob } from "./action-types.ts";
+import { initialInputs, isDone, selectJob } from "./action-types.ts";
 
 describe("selectJob", () => {
   const jobs = [{ status: "success" as const }, { status: "running" as const }, { status: "failure" as const }];
@@ -24,5 +24,19 @@ describe("isDone", () => {
     expect(isDone("skipped")).toBe(true);
     expect(isDone("running")).toBe(false);
     expect(isDone("waiting")).toBe(false);
+  });
+});
+
+describe("initialInputs", () => {
+  it("starts with the defaults; a switch sends true or false", () => {
+    const input = { description: "", required: false, options: [] };
+    expect(
+      initialInputs([
+        { ...input, key: "name", type: "string", default: "world" },
+        { ...input, key: "on", type: "boolean", default: "true" },
+        { ...input, key: "off", type: "boolean", default: "" },
+        { ...input, key: "pick", type: "choice", default: "", options: ["a", "b"] },
+      ]),
+    ).toEqual({ name: "world", on: "true", off: "false", pick: "" });
   });
 });
