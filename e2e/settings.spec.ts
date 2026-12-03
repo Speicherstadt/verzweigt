@@ -121,7 +121,8 @@ test.describe("als alice", () => {
 
     await danger.getByRole("button", { name: "Unarchive repository" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Unarchive repository" }).click();
-    await expect(danger.getByRole("button", { name: "Archive repository" })).toBeVisible();
+    // exact: „Archive repository“ steckt auch in „Unarchive repository“
+    await expect(danger.getByRole("button", { name: "Archive repository", exact: true })).toBeVisible();
     expect((await admin<ApiRepo>("GET", `/repos/${SEED.user}/${name}-renamed`)).archived).toBe(false);
   });
 
