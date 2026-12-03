@@ -41,7 +41,9 @@ export default defineConfig({
     command: "bun e2e/server.ts",
     url: `${VERZWEIGT_URL}/`,
     reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
+    // Forgejo starten und alle Testdaten anlegen (darunter 10.001 Dateien in acme/many-files) braucht auf dem
+    // Runner knapp vier Minuten
+    timeout: 480_000,
     stdout: "pipe",
     stderr: "pipe",
   },
