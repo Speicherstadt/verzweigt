@@ -1,4 +1,4 @@
-import { Marked } from "marked";
+import { Marked, type Tokens } from "marked";
 import sanitizeHtml from "sanitize-html";
 import { rewriteForgejoLink } from "../lib/forgejo-links.ts";
 import { encodePath, parentPath } from "../lib/paths.ts";
@@ -136,12 +136,43 @@ export function resolveRelative(href: string, base: string): string {
   return new URL(href, `${base}/`).toString();
 }
 
-/** Rendert ohne Forgejo: GFM mit marked, relative Links wie Forgejo aufgelöst */
+/** Hinweise wie bei GitHub; Forgejo erkennt dieselben fünf (modules/markup/markdown/callout/github.go) */
+const ATTENTION = /^\[!(note|tip|important|warning|caution)\][ \t]*\n?/i;
+
+type Attention = Tokens.Blockquote & { attention?: string };
+
+/**
+ * `> [!NOTE]` am Anfang eines Zitats: merkt die Art am Zitat und nimmt die Markierung aus dem Text, wie Forgejos
+ * GitHubCalloutTransformer; der Renderer unten gibt dann dessen HTML aus.
+ */
+function markAttention(quote: Attention): void {
+  const paragraph = quote.tokens[0] as Tokens.Paragraph | undefined;
+  if (paragraph?.type !== "paragraph") return;
+  const first = paragraph.tokens[0] as Tokens.Text | undefined;
+  const match = first?.type === "text" ? ATTENTION.exec(first.text) : null;
+  if (!first || !match?.[1]) return;
+  quote.attention = match[1].toLowerCase();
+  first.text = first.text.slice(match[0].length);
+  first.raw = first.raw.slice(match[0].length);
+  if (first.text === "") paragraph.tokens.shift();
+  if (paragraph.tokens.length === 0) quote.tokens.shift();
+}
+
+/** Rendert ohne Forgejo: GFM mit marked, relative Links und Hinweise (`attention-*`) wie Forgejo */
 export function renderLocally(text: string, base: string): string {
   const marked = new Marked({ gfm: true, async: false });
   marked.use({
     walkTokens: (token) => {
       if (token.type === "link" || token.type === "image") token.href = resolveRelative(token.href, base);
+      if (token.type === "blockquote") markAttention(token as Attention);
+    },
+    renderer: {
+      blockquote(token: Attention) {
+        const type = token.attention;
+        if (!type) return false;
+        const title = `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+        return `<blockquote class="attention-header attention-${type}"><p class="attention-title"><strong class="attention-${type}">${title}</strong></p>\n${this.parser.parse(token.tokens)}</blockquote>\n`;
+      },
     },
   });
   return marked.parse(text) as string;

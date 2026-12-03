@@ -2,9 +2,8 @@
  * Server der E2E-Tests (webServer in playwright.config.ts): startet Forgejo im Container, legt die Testdaten an und
  * startet dann den gebauten Verzweigt-Server (.output) davor, mit Render-Token für Markdown und Anmeldung über eine
  * OAuth2-App (e2e/oauth.ts); einmal mit dem Standard-Theme, einmal mit THEME=speicherstadt für axe und einmal ohne
- * Anmeldung. Playwright
- * wartet auf den Standard-Server, der deshalb zuletzt startet; so gibt es keine Reihenfolge zwischen globalSetup und
- * webServer zu beachten.
+ * Anmeldung und ohne Render-Token (Markdown dann mit marked). Playwright wartet auf den Standard-Server, der deshalb
+ * zuletzt startet; so gibt es keine Reihenfolge zwischen globalSetup und webServer zu beachten.
  */
 import { adminToken, renderToken, startForgejo } from "./forgejo.ts";
 import { createOAuthApp } from "./oauth.ts";
@@ -64,7 +63,8 @@ async function ready(target: string) {
 }
 
 const themed = start(THEMED_PORT, THEMED_URL, { ...env, THEME: "speicherstadt" });
-const { FORGEJO_OAUTH_CLIENT_ID, FORGEJO_OAUTH_CLIENT_SECRET, SESSION_SECRET, ...withoutLogin } = env;
+const { FORGEJO_OAUTH_CLIENT_ID, FORGEJO_OAUTH_CLIENT_SECRET, SESSION_SECRET, FORGEJO_RENDER_TOKEN, ...withoutLogin } =
+  env;
 const noLogin = start(NO_LOGIN_PORT, NO_LOGIN_URL, withoutLogin);
 await Promise.all([ready(THEMED_URL), ready(NO_LOGIN_URL)]);
 const server = start(VERZWEIGT_PORT, VERZWEIGT_URL);

@@ -62,7 +62,9 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
   Attributen, bevor es ausgeliefert wird, und schreibt relative Links und Bilder auf die Rohdateien um, auch in rohem
   HTML. Forgejo (Version in `e2e/forgejo-version.ts`) verlangt für `/markdown` ein Token (`read:misc`); ohne
   `FORGEJO_RENDER_TOKEN` rendert Forgejo mit dem Token der angemeldeten Person, für anonyme Besucher dann `marked`
-  auf dem Server, mit demselben Sanitizer.
+  auf dem Server, mit demselben Sanitizer. Hinweise (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`,
+  `[!CAUTION]`) baut Verzweigt dann wie Forgejo mit den Klassen `attention-*`, ohne dessen Icon (SVG fällt beim
+  Säubern ohnehin weg); die ältere Form `> **Note**` erkennt nur Forgejo.
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.

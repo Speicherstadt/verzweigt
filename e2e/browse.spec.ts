@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { bigDiffSha } from "./data.ts";
-import { FORGEJO_URL } from "./ports.ts";
+import { FORGEJO_URL, NO_LOGIN_URL } from "./ports.ts";
 import { SEED } from "./seed.ts";
 
 /** Die Seiten aus Phase 1 gegen das echte Forgejo mit den Testdaten aus e2e/seed.ts */
@@ -164,6 +164,14 @@ test("„In Forgejo öffnen“ steht einmal je Seite, im Kopf, mit dem Ziel der 
     "href",
     `${repo}/src/branch/main/src`,
   );
+});
+
+test("Hinweis-Kasten im README auch ohne Render-Token (marked)", async ({ page }) => {
+  await page.goto(`${NO_LOGIN_URL}/acme/showcase`);
+  const note = page.locator(".markdown blockquote.attention-note");
+  await expect(note.locator(".attention-title")).toHaveText("Note");
+  await expect(note).toContainText("Rendered by Forgejo, sanitized by Verzweigt.");
+  await expect(note).not.toContainText("[!NOTE]");
 });
 
 test("Mirror zeigt Kennzeichen und Quelle", async ({ page }) => {
