@@ -1,5 +1,6 @@
 import { bigDiffSha, contextSha, sourcesSha } from "./data.ts";
 import { ISSUES } from "./seed-issues.ts";
+import { PULLS } from "./seed-pulls.ts";
 
 /** Alle Seiten ohne Anmeldung mit Testdaten; dieselbe Liste prüft axe (accessibility.spec.ts) */
 export async function allPages(): Promise<{ name: string; path: string }[]> {
@@ -27,6 +28,11 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "issues-closed", path: "/acme/showcase/issues?state=closed" },
     { name: "issue", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
     { name: "milestones", path: "/acme/showcase/milestones" },
+    { name: "pulls", path: "/acme/showcase/pulls" },
+    { name: "pull", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
+    { name: "pull-conflict", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
+    { name: "pull-commits", path: `/acme/showcase/pulls/${PULLS.greeting.number}/commits` },
+    { name: "pull-files", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files` },
     { name: "not-found", path: "/acme/does-not-exist" },
   ];
 }
@@ -42,5 +48,7 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "private-repo", path: "/acme/secret" },
     { name: "issue-triage", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
     { name: "issue-new", path: "/acme/showcase/issues/new" },
+    { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
+    { name: "pull-files-review", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files?view=split` },
   ];
 }
