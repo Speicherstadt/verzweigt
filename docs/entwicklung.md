@@ -62,7 +62,9 @@ dunkel auf dem Desktop, im Theme `speicherstadt` und in Telefon-Breite (Projekte
 Für Forgejo Actions startet daneben ein Forgejo-Runner (`e2e/runner.ts`, Image und Version dort) als Container
 `verzweigt-e2e-runner` im Netz des Forgejo-Containers. Er ist über die API für das Repo `acme/pipelines` registriert
 und führt dessen Workflows (`e2e/seed-actions.ts`) mit dem Executor `host` im eigenen Container aus, ohne Docker im
-Runner. Läuft der Runner nicht oder hängt er an einem alten Forgejo-Container, registriert der nächste Lauf einen
+Runner. `gated.yml` prüft dort jeden neuen Pull Request und wird erst grün, wenn er das Label `go` trägt; so läuft
+die Prüfung sicher noch, während der Test des Auto-Merge (`e2e/auto-merge.spec.ts`) plant und abbricht. Der Job
+wartet höchstens vier Minuten und gibt den Runner danach frei. Läuft der Runner nicht oder hängt er an einem alten Forgejo-Container, registriert der nächste Lauf einen
 neuen.
 Die Einstellungen prüft axe in `acme/governance` (`e2e/seed-settings.ts`), in dem alice Admin ist, mit einer Regel für
 `main`, einem geschützten Tag und einem Deploy Key; Tests, die Einstellungen ändern, legen eigene Repos von alice an,

@@ -132,7 +132,19 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   (`quickApproval` in `src/lib/reviews.ts`).
 - **Merge** mit den Varianten, die das Repo erlaubt, und `head_commit_id`, damit ein neuer Push nicht unbemerkt
   mitgemergt wird; die Fehlermeldungen von Forgejo werden auf eigene Texte abgebildet (`mergeFailure` in
-  `src/server/pulls.ts`).
+  `src/server/merge.ts`). Prüft Forgejo den Pull Request gerade („Please try again later“), versucht der Server es
+  bis zu sechsmal im Abstand einer Sekunde.
+- **Auto-Merge** ist derselbe Aufruf mit `merge_when_checks_succeed`; Forgejo plant ihn (201) und merged selbst,
+  sobald die Pflicht-Prüfungen grün sind. Verzweigt bietet ihn wie Forgejo nur an, solange Prüfungen laufen oder
+  fehlschlagen. Ob einer geplant ist, steht nur in der Timeline (`scheduledAutoMerge`); Abbrechen ist
+  `DELETE …/pulls/{index}/merge` (`cancelAutoMerge` in `src/server/fns/pull-actions.ts`). Verzweigt hat keinen eigenen
+  Dienst, der Pull Requests nacheinander aktualisiert und mergt; das tut Forgejo je Pull Request.
+- **Branch aktualisieren** (`POST …/pulls/{index}/update`, Merge oder Rebase nach `allow_rebase_update` und
+  `default_update_style` des Repos) erscheint, wenn `merge_base` nicht die Spitze des Ziels ist (`isBehind`). Zu
+  sehen für Schreibrechte am Repo und die Autorin; ob sie in den Branch pushen darf, prüft Forgejo.
+- **Nachladen:** Solange Prüfungen laufen, ein Auto-Merge wartet oder `mergeable` false ist (das heißt auch „prüft
+  gerade“), lädt die Seite alle 5 s nach (`pullIsSettling` in `src/lib/pull-refresh.ts`, `pullQuery`); die API hat
+  keinen Push-Kanal. Bei einem echten Konflikt lädt eine offene Seite deshalb weiter nach.
 
 ### Actions
 
