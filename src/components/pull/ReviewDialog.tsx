@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Draft } from "~/lib/review-drafts.ts";
 import { m } from "~/paraglide/messages.js";
 import { REVIEW_EVENTS, submitReview } from "~/server/fns/pull-actions.ts";
@@ -31,6 +31,8 @@ export function ReviewDialog({
   isAuthor,
   drafts,
   onSubmitted,
+  requested = null,
+  onRequestSeen,
 }: {
   owner: string;
   repo: string;
@@ -39,6 +41,9 @@ export function ReviewDialog({
   isAuthor: boolean;
   drafts: Draft[];
   onSubmitted: () => void;
+  /** Von außen angefordert (Knopf „Zustimmen“ mit Entwürfen): Dialog öffnen und diese Art vorwählen */
+  requested?: ReviewEvent | null;
+  onRequestSeen?: () => void;
 }) {
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -47,6 +52,12 @@ export function ReviewDialog({
   useDraftGuard(body.trim() !== "");
   const groupName = useId();
   const events = isAuthor ? (["COMMENT"] as const) : REVIEW_EVENTS;
+  useEffect(() => {
+    if (requested === null) return;
+    if (!isAuthor || requested === "COMMENT") setEvent(requested);
+    setOpen(true);
+    onRequestSeen?.();
+  }, [requested, isAuthor, onRequestSeen]);
   const submit = useMutation({
     mutationFn: () =>
       submitReview({

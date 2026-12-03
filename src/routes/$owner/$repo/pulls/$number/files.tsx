@@ -17,7 +17,11 @@ import type { DiffFile } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ view: z.enum(["split", "unified"]).default("unified").catch("unified") });
+const searchSchema = z.object({
+  view: z.enum(["split", "unified"]).default("unified").catch("unified"),
+  /** Gesetzt vom Knopf „Zustimmen“, wenn Entwürfe vorliegen: öffnet den Review-Dialog mit vorgewählter Zustimmung */
+  review: z.enum(["approve"]).optional().catch(undefined),
+});
 
 export const Route = createFileRoute("/$owner/$repo/pulls/$number/files")({
   validateSearch: searchSchema,
@@ -33,7 +37,8 @@ export const Route = createFileRoute("/$owner/$repo/pulls/$number/files")({
  */
 function PullFiles() {
   const params = Route.useParams();
-  const { view } = Route.useSearch();
+  const { view, review } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const number = toIssueNumber(params.number) ?? 0;
   const { data: page } = useSuspenseQuery(pullQuery({ ...params, number }));
   const { data: diff } = useSuspenseQuery(pullFilesQuery({ ...params, number }));
@@ -107,26 +112,7 @@ function PullFiles() {
           <span className="font-mono text-added-foreground">+{stats.additions}</span>{" "}
           <span className="font-mono text-deleted-foreground">−{stats.deletions}</span>
         </p>
-        <fieldset className="ml-auto flex rounded-md border border-border p-0.5">
-          <legend className="sr-only">{m.diff_view()}</legend>
-          {(["unified", "split"] as const).map((mode) => (
-            <Link
-              key={mode}
-              to="."
-              search={{ view: mode }}
-              replace
-              aria-current={view === mode ? "true" : undefined}
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "sm" }),
-                "h-7",
-                view === mode ? "bg-muted text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {mode === "split" ? <Columns2 aria-hidden="true" /> : <Rows3 aria-hidden="true" />}
-              {mode === "split" ? m.diff_split() : m.diff_unified()}
-            </Link>
-          ))}
-        </fieldset>
+        <ViewSwitch view={view} />
         {canReview ? (
           <ReviewDialog
             owner={params.owner}
@@ -136,18 +122,16 @@ function PullFiles() {
             isAuthor={isAuthor}
             drafts={placed}
             onSubmitted={() => drafts.removeAll(placed.map((draft) => draft.id))}
+            requested={review === "approve" ? "APPROVED" : null}
+            onRequestSeen={() =>
+              void navigate({ search: (previous) => ({ ...previous, review: undefined }), replace: true })
+            }
           />
         ) : null}
       </div>
       {canReview ? <p className="text-xs text-muted-foreground">{m.review_hint()}</p> : null}
       {stray.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-warning px-4 py-3 text-warning-foreground">
-          <TriangleAlert aria-hidden="true" className="size-4" />
-          <p className="min-w-0 flex-1">{m.review_stray_drafts({ count: stray.length })}</p>
-          <Button variant="outline" size="sm" onClick={() => drafts.removeAll(stray.map((draft) => draft.id))}>
-            {m.review_discard_stray()}
-          </Button>
-        </div>
+        <StrayDrafts count={stray.length} onDiscard={() => drafts.removeAll(stray.map((draft) => draft.id))} />
       ) : null}
       {elsewhere > 0 ? (
         <p className="flex items-center gap-2 text-muted-foreground">
@@ -171,6 +155,45 @@ function PullFiles() {
         mode={view}
         annotate={annotate}
       />
+    </div>
+  );
+}
+
+/** Diff einspaltig oder nebeneinander; die Wahl steht in der Adresse */
+function ViewSwitch({ view }: { view: "split" | "unified" }) {
+  return (
+    <fieldset className="ml-auto flex rounded-md border border-border p-0.5">
+      <legend className="sr-only">{m.diff_view()}</legend>
+      {(["unified", "split"] as const).map((mode) => (
+        <Link
+          key={mode}
+          to="."
+          search={{ view: mode }}
+          replace
+          aria-current={view === mode ? "true" : undefined}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            "h-7",
+            view === mode ? "bg-muted text-foreground" : "text-muted-foreground",
+          )}
+        >
+          {mode === "split" ? <Columns2 aria-hidden="true" /> : <Rows3 aria-hidden="true" />}
+          {mode === "split" ? m.diff_split() : m.diff_unified()}
+        </Link>
+      ))}
+    </fieldset>
+  );
+}
+
+/** Entwürfe, deren Zeile es nach einem Push nicht mehr gibt; sie gehen nicht mit dem Review hinaus */
+function StrayDrafts({ count, onDiscard }: { count: number; onDiscard: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-warning px-4 py-3 text-warning-foreground">
+      <TriangleAlert aria-hidden="true" className="size-4" />
+      <p className="min-w-0 flex-1">{m.review_stray_drafts({ count })}</p>
+      <Button variant="outline" size="sm" onClick={onDiscard}>
+        {m.review_discard_stray()}
+      </Button>
     </div>
   );
 }

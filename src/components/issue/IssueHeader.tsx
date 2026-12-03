@@ -16,6 +16,7 @@ export function IssueHeader({
   issue,
   canEdit,
   summary,
+  actions,
 }: {
   owner: string;
   repo: string;
@@ -23,6 +24,8 @@ export function IssueHeader({
   canEdit: boolean;
   /** Statt „eröffnet von … · Kommentare“, etwa die Branches eines Pull Requests */
   summary?: ReactNode;
+  /** Knöpfe rechts neben dem Titel, etwa „Zustimmen“ an einem Pull Request */
+  actions?: ReactNode;
 }) {
   const key = { owner, repo, number: issue.number };
   const [draft, setDraft] = useState<string | null>(null);
@@ -39,6 +42,7 @@ export function IssueHeader({
           <h2 className="min-w-0 flex-1 text-xl font-semibold break-words">
             {issue.title} <span className="font-normal text-muted-foreground">#{issue.number}</span>
           </h2>
+          {actions}
           {canEdit ? (
             <Button variant="outline" size="sm" onClick={() => setDraft(issue.title)}>
               {m.action_edit()}

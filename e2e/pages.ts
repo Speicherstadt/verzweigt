@@ -52,6 +52,8 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "issue-new", path: "/acme/showcase/issues/new" },
     { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
     { name: "pull-files-review", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files?view=split` },
+    // Fremder offener Pull Request mit Schreibrecht: der Kopf zeigt „Zustimmen“
+    { name: "pull-approve", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
     { name: "action-run-signed-in", path: "/acme/pipelines/actions/runs/1" },
     // alice ist Admin von acme/governance (e2e/seed-settings.ts)
     { name: "settings", path: "/acme/governance/settings" },
