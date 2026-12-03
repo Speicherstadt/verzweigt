@@ -63,10 +63,7 @@ Pull Requests kommen zunehmend von Coding-Agenten, viele gleichzeitig. Diese Pha
 mergt; nur mit der API von Forgejo, ohne eigenen Dienst und ohne Speicher. Klein anfangen: erst das, was beim
 Abarbeiten sofort Zeit spart.
 
-- Liste der Pull Requests mit Prüfungen, Konflikten und Filtern „bereit“ und „kaputt“ ([#11](https://github.com/Speicherstadt/verzweigt/issues/11)),
-  umgesetzt: je Zeile Prüfungen, Konflikt, Entwurf, Review-Stand (zugestimmt, Änderungen angefordert, offen, eigenes
-  Review angefragt) und Größe (`+/-`, Dateien); Schnellfilter „bereit“, „kaputt“ und „wartet auf mich“ auf der
-  geladenen Seite. „Bereit“ verlangt so viele offizielle Zustimmungen wie der Branch-Schutz des Ziel-Branches
+- Liste der Pull Requests mit Prüfungen, Konflikten und Filtern „bereit“ und „kaputt“ ([#11](https://github.com/Speicherstadt/verzweigt/issues/11)), umgesetzt, dazu „wartet auf mich“
 - Auto-Merge nach grüner CI (`merge_when_checks_succeed`) und Branch aktualisieren ([#13](https://github.com/Speicherstadt/verzweigt/issues/13))
 - Zustimmen mit einem Klick ([#18](https://github.com/Speicherstadt/verzweigt/issues/18)), umgesetzt
 - Große Diffs flüssig: Patches nachladen, in Stücken zeichnen, erzeugte Dateien einklappen ([#19](https://github.com/Speicherstadt/verzweigt/issues/19))
