@@ -183,7 +183,7 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   Einstellungen). Organisationen nur für Owner (`reqOrgOwnership`): das Layout `/org/$org/settings` prüft
   `GET /users/{username}/orgs/{org}/permissions` und antwortet sonst mit 404; ihr Profil zeigt Ownern „Einstellungen“.
   `/user/settings` zeigt nur die eigenen, erreichbar über das Konto-Menü.
-- **Rahmen für Phase 5:** `/org/$org/settings` und `/user/settings` folgen den Pfaden von Forgejo und haben eine
+- **Rahmen für Phase 6:** `/org/$org/settings` und `/user/settings` folgen den Pfaden von Forgejo und haben eine
   Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`; bisher nur
   mit Actions, ohne Unterseite leiten sie dorthin weiter. Profil, Teams und Schlüssel kommen als weitere Einträge dazu.
 - **Secrets** zeigen nur Namen; derselbe Name ersetzt den Wert. **Runner** registriert `POST …/runners`

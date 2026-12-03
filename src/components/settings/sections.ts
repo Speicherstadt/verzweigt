@@ -58,7 +58,7 @@ export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /**
  * Einstellungen einer Organisation und der angemeldeten Person, wie in Forgejo unter /org/{org}/settings und
- * /user/settings. Bisher nur Actions; Profil, Teams und Schlüssel kommen hier dazu (ROADMAP.md, Phase 5).
+ * /user/settings. Bisher nur Actions; Profil, Teams und Schlüssel kommen hier dazu (ROADMAP.md, Phase 6).
  */
 export const ORG_SETTINGS_SECTIONS = [
   { key: "actions", to: "/org/$org/settings/actions", forgejo: "actions", label: m.settings_actions, icon: Workflow },
