@@ -5,7 +5,8 @@ import { encodePath, type RefKind } from "./paths.ts";
  * Abbildung zwischen den Seiten von Verzweigt und denen des Forgejo-UI, an einer Stelle (ARCHITECTURE.md,
  * Abgrenzung). Die Pfade folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/src/branch/…,
  * /commit/{sha}, /commits/branch/…, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
- * /milestones, /pulls, /pulls/{index}/commits und /files, /actions und /actions/runs/{index}/jobs/{job}; für die
+ * /milestones, /pulls, /pulls/{index}/commits und /files, /actions und /actions/runs/{index}/jobs/{job},
+ * /settings mit /settings/collaboration, /settings/branches, /settings/tags und /settings/keys; für die
  * Angemeldete / als Dashboard, /issues und /notifications).
  */
 
@@ -23,7 +24,9 @@ export type Page =
   | { kind: "commit"; owner: string; repo: string; sha: string }
   | { kind: "releases"; owner: string; repo: string }
   | { kind: "actions"; owner: string; repo: string; workflow?: string; status?: RunStatus }
-  | { kind: "action-run"; owner: string; repo: string; number: number; job?: number };
+  | { kind: "action-run"; owner: string; repo: string; number: number; job?: number }
+  /** `section` ist der Pfad unter /settings, leer für die allgemeinen Einstellungen */
+  | { kind: "settings"; owner: string; repo: string; section: string };
 
 /**
  * Forgejo filtert die Liste im UI nach dem Zustand als Zahl (Status in models/actions/status.go, `?status=`
@@ -96,6 +99,8 @@ export function forgejoUrl(forgejo: string, page: Page): string {
     case "action-run":
       // Der Job ist in Forgejo seine Stelle im Lauf, ab 0 (routers/web/repo/actions/view.go)
       return `${forgejo}${repoBase(page.owner, page.repo)}/actions/runs/${page.number}${page.job !== undefined ? `/jobs/${page.job}` : ""}`;
+    case "settings":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/settings${page.section ? `/${page.section}` : ""}`;
   }
 }
 

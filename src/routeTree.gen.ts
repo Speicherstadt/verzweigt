@@ -23,6 +23,7 @@ import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as OwnerRepoIndexRouteImport } from './routes/$owner/$repo/index'
 import { Route as OwnerRepoMilestonesRouteImport } from './routes/$owner/$repo/milestones'
 import { Route as OwnerRepoReleasesRouteImport } from './routes/$owner/$repo/releases'
+import { Route as OwnerRepoSettingsRouteRouteImport } from './routes/$owner/$repo/settings/route'
 import { Route as OwnerRepoActionsIndexRouteImport } from './routes/$owner/$repo/actions/index'
 import { Route as OwnerRepoBlobSplatRouteImport } from './routes/$owner/$repo/blob.$'
 import { Route as OwnerRepoCommitShaRouteImport } from './routes/$owner/$repo/commit.$sha'
@@ -33,6 +34,11 @@ import { Route as OwnerRepoIssuesNewRouteImport } from './routes/$owner/$repo/is
 import { Route as OwnerRepoPullsIndexRouteImport } from './routes/$owner/$repo/pulls/index'
 import { Route as OwnerRepoPullsNumberRouteRouteImport } from './routes/$owner/$repo/pulls/$number/route'
 import { Route as OwnerRepoRawSplatRouteImport } from './routes/$owner/$repo/raw.$'
+import { Route as OwnerRepoSettingsIndexRouteImport } from './routes/$owner/$repo/settings/index'
+import { Route as OwnerRepoSettingsBranchesRouteImport } from './routes/$owner/$repo/settings/branches'
+import { Route as OwnerRepoSettingsCollaborationRouteImport } from './routes/$owner/$repo/settings/collaboration'
+import { Route as OwnerRepoSettingsKeysRouteImport } from './routes/$owner/$repo/settings/keys'
+import { Route as OwnerRepoSettingsTagsRouteImport } from './routes/$owner/$repo/settings/tags'
 import { Route as OwnerRepoTreeSplatRouteImport } from './routes/$owner/$repo/tree.$'
 import { Route as OwnerRepoActionsRunsRunRouteImport } from './routes/$owner/$repo/actions/runs/$run'
 import { Route as OwnerRepoPullsNumberIndexRouteImport } from './routes/$owner/$repo/pulls/$number/index'
@@ -109,6 +115,11 @@ const OwnerRepoReleasesRoute = OwnerRepoReleasesRouteImport.update({
   path: '/releases',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
+const OwnerRepoSettingsRouteRoute = OwnerRepoSettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
 const OwnerRepoActionsIndexRoute = OwnerRepoActionsIndexRouteImport.update({
   id: '/actions/',
   path: '/actions/',
@@ -160,6 +171,33 @@ const OwnerRepoRawSplatRoute = OwnerRepoRawSplatRouteImport.update({
   path: '/raw/$',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
+const OwnerRepoSettingsIndexRoute = OwnerRepoSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OwnerRepoSettingsRouteRoute,
+} as any)
+const OwnerRepoSettingsBranchesRoute =
+  OwnerRepoSettingsBranchesRouteImport.update({
+    id: '/branches',
+    path: '/branches',
+    getParentRoute: () => OwnerRepoSettingsRouteRoute,
+  } as any)
+const OwnerRepoSettingsCollaborationRoute =
+  OwnerRepoSettingsCollaborationRouteImport.update({
+    id: '/collaboration',
+    path: '/collaboration',
+    getParentRoute: () => OwnerRepoSettingsRouteRoute,
+  } as any)
+const OwnerRepoSettingsKeysRoute = OwnerRepoSettingsKeysRouteImport.update({
+  id: '/keys',
+  path: '/keys',
+  getParentRoute: () => OwnerRepoSettingsRouteRoute,
+} as any)
+const OwnerRepoSettingsTagsRoute = OwnerRepoSettingsTagsRouteImport.update({
+  id: '/tags',
+  path: '/tags',
+  getParentRoute: () => OwnerRepoSettingsRouteRoute,
+} as any)
 const OwnerRepoTreeSplatRoute = OwnerRepoTreeSplatRouteImport.update({
   id: '/tree/$',
   path: '/tree/$',
@@ -201,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/$owner/': typeof OwnerIndexRoute
+  '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
@@ -211,10 +250,15 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
   '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
+  '/$owner/$repo/settings/branches': typeof OwnerRepoSettingsBranchesRoute
+  '/$owner/$repo/settings/collaboration': typeof OwnerRepoSettingsCollaborationRoute
+  '/$owner/$repo/settings/keys': typeof OwnerRepoSettingsKeysRoute
+  '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/$owner/$repo/actions/': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
   '/$owner/$repo/pulls/': typeof OwnerRepoPullsIndexRoute
+  '/$owner/$repo/settings/': typeof OwnerRepoSettingsIndexRoute
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
@@ -240,10 +284,15 @@ export interface FileRoutesByTo {
   '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
   '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
+  '/$owner/$repo/settings/branches': typeof OwnerRepoSettingsBranchesRoute
+  '/$owner/$repo/settings/collaboration': typeof OwnerRepoSettingsCollaborationRoute
+  '/$owner/$repo/settings/keys': typeof OwnerRepoSettingsKeysRoute
+  '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/$owner/$repo/actions': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues': typeof OwnerRepoIssuesIndexRoute
   '/$owner/$repo/pulls': typeof OwnerRepoPullsIndexRoute
+  '/$owner/$repo/settings': typeof OwnerRepoSettingsIndexRoute
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
@@ -262,6 +311,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/$owner/': typeof OwnerIndexRoute
+  '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
@@ -272,10 +322,15 @@ export interface FileRoutesById {
   '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
   '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
+  '/$owner/$repo/settings/branches': typeof OwnerRepoSettingsBranchesRoute
+  '/$owner/$repo/settings/collaboration': typeof OwnerRepoSettingsCollaborationRoute
+  '/$owner/$repo/settings/keys': typeof OwnerRepoSettingsKeysRoute
+  '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/$owner/$repo/actions/': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
   '/$owner/$repo/pulls/': typeof OwnerRepoPullsIndexRoute
+  '/$owner/$repo/settings/': typeof OwnerRepoSettingsIndexRoute
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
@@ -295,6 +350,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/logout'
     | '/$owner/'
+    | '/$owner/$repo/settings'
     | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/$owner/$repo/'
@@ -305,10 +361,15 @@ export interface FileRouteTypes {
     | '/$owner/$repo/issues/$number'
     | '/$owner/$repo/issues/new'
     | '/$owner/$repo/raw/$'
+    | '/$owner/$repo/settings/branches'
+    | '/$owner/$repo/settings/collaboration'
+    | '/$owner/$repo/settings/keys'
+    | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/$owner/$repo/actions/'
     | '/$owner/$repo/issues/'
     | '/$owner/$repo/pulls/'
+    | '/$owner/$repo/settings/'
     | '/$owner/$repo/actions/runs/$run'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
@@ -334,10 +395,15 @@ export interface FileRouteTypes {
     | '/$owner/$repo/issues/$number'
     | '/$owner/$repo/issues/new'
     | '/$owner/$repo/raw/$'
+    | '/$owner/$repo/settings/branches'
+    | '/$owner/$repo/settings/collaboration'
+    | '/$owner/$repo/settings/keys'
+    | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/$owner/$repo/actions'
     | '/$owner/$repo/issues'
     | '/$owner/$repo/pulls'
+    | '/$owner/$repo/settings'
     | '/$owner/$repo/actions/runs/$run'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
@@ -355,6 +421,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/logout'
     | '/$owner/'
+    | '/$owner/$repo/settings'
     | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/$owner/$repo/'
@@ -365,10 +432,15 @@ export interface FileRouteTypes {
     | '/$owner/$repo/issues/$number'
     | '/$owner/$repo/issues/new'
     | '/$owner/$repo/raw/$'
+    | '/$owner/$repo/settings/branches'
+    | '/$owner/$repo/settings/collaboration'
+    | '/$owner/$repo/settings/keys'
+    | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/$owner/$repo/actions/'
     | '/$owner/$repo/issues/'
     | '/$owner/$repo/pulls/'
+    | '/$owner/$repo/settings/'
     | '/$owner/$repo/actions/runs/$run'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
@@ -489,6 +561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRepoReleasesRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
+    '/$owner/$repo/settings': {
+      id: '/$owner/$repo/settings'
+      path: '/settings'
+      fullPath: '/$owner/$repo/settings'
+      preLoaderRoute: typeof OwnerRepoSettingsRouteRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
     '/$owner/$repo/actions/': {
       id: '/$owner/$repo/actions/'
       path: '/actions'
@@ -559,6 +638,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRepoRawSplatRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
+    '/$owner/$repo/settings/': {
+      id: '/$owner/$repo/settings/'
+      path: '/'
+      fullPath: '/$owner/$repo/settings/'
+      preLoaderRoute: typeof OwnerRepoSettingsIndexRouteImport
+      parentRoute: typeof OwnerRepoSettingsRouteRoute
+    }
+    '/$owner/$repo/settings/branches': {
+      id: '/$owner/$repo/settings/branches'
+      path: '/branches'
+      fullPath: '/$owner/$repo/settings/branches'
+      preLoaderRoute: typeof OwnerRepoSettingsBranchesRouteImport
+      parentRoute: typeof OwnerRepoSettingsRouteRoute
+    }
+    '/$owner/$repo/settings/collaboration': {
+      id: '/$owner/$repo/settings/collaboration'
+      path: '/collaboration'
+      fullPath: '/$owner/$repo/settings/collaboration'
+      preLoaderRoute: typeof OwnerRepoSettingsCollaborationRouteImport
+      parentRoute: typeof OwnerRepoSettingsRouteRoute
+    }
+    '/$owner/$repo/settings/keys': {
+      id: '/$owner/$repo/settings/keys'
+      path: '/keys'
+      fullPath: '/$owner/$repo/settings/keys'
+      preLoaderRoute: typeof OwnerRepoSettingsKeysRouteImport
+      parentRoute: typeof OwnerRepoSettingsRouteRoute
+    }
+    '/$owner/$repo/settings/tags': {
+      id: '/$owner/$repo/settings/tags'
+      path: '/tags'
+      fullPath: '/$owner/$repo/settings/tags'
+      preLoaderRoute: typeof OwnerRepoSettingsTagsRouteImport
+      parentRoute: typeof OwnerRepoSettingsRouteRoute
+    }
     '/$owner/$repo/tree/$': {
       id: '/$owner/$repo/tree/$'
       path: '/tree/$'
@@ -597,6 +711,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface OwnerRepoSettingsRouteRouteChildren {
+  OwnerRepoSettingsBranchesRoute: typeof OwnerRepoSettingsBranchesRoute
+  OwnerRepoSettingsCollaborationRoute: typeof OwnerRepoSettingsCollaborationRoute
+  OwnerRepoSettingsKeysRoute: typeof OwnerRepoSettingsKeysRoute
+  OwnerRepoSettingsTagsRoute: typeof OwnerRepoSettingsTagsRoute
+  OwnerRepoSettingsIndexRoute: typeof OwnerRepoSettingsIndexRoute
+}
+
+const OwnerRepoSettingsRouteRouteChildren: OwnerRepoSettingsRouteRouteChildren =
+  {
+    OwnerRepoSettingsBranchesRoute: OwnerRepoSettingsBranchesRoute,
+    OwnerRepoSettingsCollaborationRoute: OwnerRepoSettingsCollaborationRoute,
+    OwnerRepoSettingsKeysRoute: OwnerRepoSettingsKeysRoute,
+    OwnerRepoSettingsTagsRoute: OwnerRepoSettingsTagsRoute,
+    OwnerRepoSettingsIndexRoute: OwnerRepoSettingsIndexRoute,
+  }
+
+const OwnerRepoSettingsRouteRouteWithChildren =
+  OwnerRepoSettingsRouteRoute._addFileChildren(
+    OwnerRepoSettingsRouteRouteChildren,
+  )
+
 interface OwnerRepoPullsNumberRouteRouteChildren {
   OwnerRepoPullsNumberCommitsRoute: typeof OwnerRepoPullsNumberCommitsRoute
   OwnerRepoPullsNumberFilesRoute: typeof OwnerRepoPullsNumberFilesRoute
@@ -616,6 +752,7 @@ const OwnerRepoPullsNumberRouteRouteWithChildren =
   )
 
 interface OwnerRepoRouteRouteChildren {
+  OwnerRepoSettingsRouteRoute: typeof OwnerRepoSettingsRouteRouteWithChildren
   OwnerRepoMilestonesRoute: typeof OwnerRepoMilestonesRoute
   OwnerRepoReleasesRoute: typeof OwnerRepoReleasesRoute
   OwnerRepoIndexRoute: typeof OwnerRepoIndexRoute
@@ -634,6 +771,7 @@ interface OwnerRepoRouteRouteChildren {
 }
 
 const OwnerRepoRouteRouteChildren: OwnerRepoRouteRouteChildren = {
+  OwnerRepoSettingsRouteRoute: OwnerRepoSettingsRouteRouteWithChildren,
   OwnerRepoMilestonesRoute: OwnerRepoMilestonesRoute,
   OwnerRepoReleasesRoute: OwnerRepoReleasesRoute,
   OwnerRepoIndexRoute: OwnerRepoIndexRoute,

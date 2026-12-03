@@ -8,6 +8,8 @@ import { CloneButton } from "./CloneButton.tsx";
 import { OpenInForgejo } from "./OpenInForgejo.tsx";
 import { RepoSocialButtons } from "./RepoSocialButtons.tsx";
 import { RepoTabs } from "./RepoTabs.tsx";
+import { SETTINGS_SECTIONS } from "./settings/sections.ts";
+import { TransferNotice } from "./settings/TransferNotice.tsx";
 import { Badge } from "./ui/badge.tsx";
 
 /** Kopf eines Repos wie in der Vorlage: Pfad, Kennzeichen, Kennzahlen, Klonen, Tabs */
@@ -60,6 +62,7 @@ export function RepoHeader({ repo }: { repo: Repo }) {
           </Link>
         </p>
       ) : null}
+      {repo.transfer && (repo.transfer.canAnswer || repo.canAdmin) ? <TransferNotice repo={repo} /> : null}
       <RepoTabs repo={repo} />
     </header>
   );
@@ -123,6 +126,8 @@ function useForgejoPage(params: { owner: string; repo: string }): Page {
     const job = typeof search.job === "number" ? search.job : undefined;
     return { kind: "action-run", ...params, number: Number(run.run), job };
   }
+  const settings = SETTINGS_SECTIONS.find((section) => matchRoute({ to: section.to }));
+  if (settings) return { kind: "settings", ...params, section: settings.forgejo };
   if (matchRoute({ to: "/$owner/$repo/actions" })) {
     const workflow = typeof search.workflow === "string" ? search.workflow : undefined;
     const status = RUN_STATUSES.find((value: RunStatus) => value === search.status);

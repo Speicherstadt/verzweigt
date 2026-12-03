@@ -48,6 +48,18 @@ describe("forgejoUrl", () => {
   });
 });
 
+describe("forgejoUrl for settings", () => {
+  it("maps the settings and their sections", () => {
+    expect(forgejoUrl(F, { kind: "settings", owner: "acme", repo: "app", section: "" })).toBe(`${F}/acme/app/settings`);
+    expect(forgejoUrl(F, { kind: "settings", owner: "acme", repo: "app", section: "collaboration" })).toBe(
+      `${F}/acme/app/settings/collaboration`,
+    );
+    expect(forgejoUrl(F, { kind: "settings", owner: "acme", repo: "app", section: "branches" })).toBe(
+      `${F}/acme/app/settings/branches`,
+    );
+  });
+});
+
 describe("rewriteForgejoLink", () => {
   it("points files, folders and images at Verzweigt", () => {
     expect(rewriteForgejoLink("/acme/app/src/branch/main/docs/guide.md#setup", F)).toEqual({
