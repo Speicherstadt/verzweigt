@@ -88,7 +88,12 @@ export function toPullSummary(
     review: details ? reviewStatus(details.reviews) : "none",
     approvals: details ? officialApprovals(details.reviews) : 0,
     requiredApprovals: details?.requiredApprovals ?? 0,
-    waitingOnViewer: details ? isWaitingOn({ reviews: details.reviews, requestedTeams }, viewer) : false,
+    // Eigene Pull Requests nie, auch nicht über ein angefragtes Team (applyReviewRequestedCondition in
+    // models/issues/issue_search.go); zustimmen darf die Autorin nicht
+    waitingOnViewer:
+      details && viewer?.login !== pull.user?.login
+        ? isWaitingOn({ reviews: details.reviews, requestedTeams }, viewer)
+        : false,
     additions: pull.additions ?? 0,
     deletions: pull.deletions ?? 0,
     changedFiles: pull.changed_files ?? 0,
