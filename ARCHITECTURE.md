@@ -103,8 +103,8 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert
   `mergeable`, `draft`, `head.sha` und die Größe, kennt aber keine Textsuche und Labels und Meilensteine nur als ID.
   Mit Suche, Label oder Meilenstein sucht deshalb die Issue-Liste, und je Treffer kommt `GET …/pulls/{index}`. Je
-  offener Zeile laden parallel der kombinierte Status des Kopf-Commits und die Reviews: höchstens zwei Abfragen je
-  Zeile bei 25 Zeilen je Seite, dazu je Ziel-Branch `GET …/branches/{branch}` für die Pflicht-Zustimmungen
+  offener Zeile laden parallel der kombinierte Status des Kopf-Commits und die Reviews: zwei Abfragen je Zeile (mit
+  Suche, Label oder Meilenstein drei) bei 25 Zeilen je Seite, dazu je Ziel-Branch `GET …/branches/{branch}` für die Pflicht-Zustimmungen
   (`required_approvals`, für alle mit Leserecht) und angemeldet einmal die Teams der Person, wenn eine Zeile ein Team
   anfragt.
   `requested_reviewers` taugt nicht für „wartet auf mich“, Forgejo füllt es auch mit allen, die schon zugestimmt oder
