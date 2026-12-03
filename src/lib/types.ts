@@ -368,6 +368,10 @@ export type PullSummary = IssueSummary & {
   mergeable: boolean;
   checks: CheckState | "";
   review: ReviewStatus;
+  /** Offizielle Zustimmungen, wie der Branch-Schutz sie zählt (GetGrantedApprovalsCount in models/issues/pull.go) */
+  approvals: number;
+  /** Pflicht-Zustimmungen des Ziel-Branches (`required_approvals` aus GET …/branches/{branch}), 0 ohne Schutz */
+  requiredApprovals: number;
   waitingOnViewer: boolean;
   additions: number;
   deletions: number;

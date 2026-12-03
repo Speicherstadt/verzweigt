@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
+import { api } from "./api.ts";
 import { ALICE_STATE } from "./auth.ts";
 import { SEED } from "./seed.ts";
-import { PULLS } from "./seed-pulls.ts";
+import { PULLS, writeFile } from "./seed-pulls.ts";
 import { QUEUE } from "./seed-queue.ts";
 
 /**
@@ -78,6 +79,37 @@ test.describe("ohne Anmeldung", () => {
     await expect(row(page, PULLS.merged.title).getByRole("img", { name: "Merged" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Broken/ })).toHaveCount(0);
   });
+});
+
+test("„bereit“ ohne Zustimmung, solange der Ziel-Branch keine verlangt", async ({ page }) => {
+  // Eigenes Repo, weil der Test einen Branch-Schutz anlegt; acme/review-queue bleibt unverändert
+  const admin = api();
+  const name = `queue-rule-${Date.now()}`;
+  const repo = `/repos/${SEED.org}/${name}`;
+  await admin("POST", `/orgs/${SEED.org}/repos`, { name, auto_init: true, readme: "Default" });
+  const title = "Unreviewed but green";
+  const head = await writeFile(admin, {
+    repo,
+    branch: "feature/green",
+    from: "main",
+    path: "green.md",
+    content: "# Green\n",
+    message: title,
+  });
+  const pull = await admin<{ number: number }>("POST", `${repo}/pulls`, { title, head: "feature/green", base: "main" });
+  await admin("POST", `${repo}/statuses/${head}`, { context: QUEUE.check, state: "success" });
+  await expect
+    .poll(async () => (await admin<{ mergeable: boolean }>("GET", `${repo}/pulls/${pull.number}`)).mergeable)
+    .toBe(true);
+
+  await page.goto(`/${SEED.org}/${name}/pulls?filter=ready`);
+  await expect(row(page, title).getByText("Not approved yet")).toBeVisible();
+
+  // Mit Branch-Schutz, der eine Zustimmung verlangt, ist derselbe Pull Request nicht mehr bereit
+  await admin("POST", `${repo}/branch_protections`, { rule_name: "main", required_approvals: 1 });
+  await page.reload();
+  await expect(page.getByText("No pull request on this page matches")).toBeVisible();
+  await admin("DELETE", repo);
 });
 
 test.describe("als alice", () => {

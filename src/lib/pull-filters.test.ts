@@ -5,6 +5,7 @@ import {
   isReady,
   isWaitingOn,
   matchesPullFilter,
+  officialApprovals,
   type PullFlags,
   reviewStatus,
 } from "./pull-filters.ts";
@@ -27,6 +28,8 @@ const ready: PullFlags = {
   mergeable: true,
   checks: "success",
   review: "approved",
+  approvals: 1,
+  requiredApprovals: 1,
   waitingOnViewer: false,
 };
 
@@ -53,6 +56,22 @@ describe("reviewStatus", () => {
   });
 });
 
+describe("officialApprovals", () => {
+  it("zählt je Person das maßgebliche Review, wenn es offiziell zustimmt", () => {
+    const reviews = [
+      review(1, "bob", "approved"),
+      review(2, "carol", "approved"),
+      review(3, "dave", "approved", { official: false }),
+      review(4, "erin", "approved", { dismissed: true }),
+    ];
+    expect(officialApprovals(reviews)).toBe(2);
+  });
+
+  it("eine neue Anfrage nimmt die frühere Zustimmung der Person zurück", () => {
+    expect(officialApprovals([review(1, "bob", "approved"), review(2, "bob", "request_review")])).toBe(0);
+  });
+});
+
 describe("hasConflict", () => {
   it("nur an offenen Pull Requests, die keine Entwürfe sind", () => {
     expect(hasConflict({ state: "open", draft: false, mergeable: false })).toBe(true);
@@ -70,6 +89,15 @@ describe("isReady", () => {
     expect(isReady({ ...ready, checks: "" })).toBe(true);
   });
 
+  it("ohne Zustimmung, wenn der Ziel-Branch keine verlangt", () => {
+    expect(isReady({ ...ready, review: "none", approvals: 0, requiredApprovals: 0 })).toBe(true);
+  });
+
+  it("erst mit so vielen Zustimmungen, wie der Branch-Schutz verlangt", () => {
+    expect(isReady({ ...ready, approvals: 1, requiredApprovals: 2 })).toBe(false);
+    expect(isReady({ ...ready, approvals: 2, requiredApprovals: 2 })).toBe(true);
+  });
+
   it.each([
     ["Prüfung läuft", { checks: "pending" }],
     ["Prüfung mit Warnung", { checks: "warning" }],
@@ -77,7 +105,8 @@ describe("isReady", () => {
     ["Konflikt", { mergeable: false }],
     ["Entwurf", { draft: true }],
     ["Änderungen angefordert", { review: "changes_requested" }],
-    ["ohne Zustimmung", { review: "none" }],
+    ["Änderungen angefordert ohne Pflicht-Review", { review: "changes_requested", approvals: 0, requiredApprovals: 0 }],
+    ["ohne Zustimmung", { review: "none", approvals: 0 }],
     ["geschlossen", { state: "closed" }],
   ] as const)("nicht bei %s", (_, change) => {
     expect(isReady({ ...ready, ...change })).toBe(false);
@@ -132,7 +161,7 @@ describe("isWaitingOn", () => {
 describe("matchesPullFilter", () => {
   it("ohne Filter alles, sonst nach Zustand", () => {
     const broken = { ...ready, checks: "failure" } as const;
-    const waiting = { ...ready, review: "none", waitingOnViewer: true } as const;
+    const waiting = { ...ready, review: "none", approvals: 0, waitingOnViewer: true } as const;
     const pulls = [ready, broken, waiting];
     expect(pulls.filter((pull) => matchesPullFilter(pull, ""))).toEqual(pulls);
     expect(pulls.filter((pull) => matchesPullFilter(pull, "ready"))).toEqual([ready]);

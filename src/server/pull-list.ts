@@ -50,7 +50,10 @@ export async function loadPulls(
  * Abfrage der Reviews je Zeile ist einfacher als die Timeline und wie der Status an die Seitengröße gebunden.
  * Scheitert eine der beiden, bleibt die Zeile ohne diese Angabe statt die Seite zu verlieren.
  */
-export async function loadPullDetails(path: RepoPath, pull: S["PullRequest"]): Promise<PullDetails> {
+export async function loadPullDetails(
+  path: RepoPath,
+  pull: S["PullRequest"],
+): Promise<Omit<PullDetails, "requiredApprovals">> {
   const sha = pull.head?.sha;
   const [status, reviews] = await Promise.all([
     sha
@@ -85,4 +88,23 @@ export async function loadViewer(pulls: S["PullRequest"][]): Promise<{ login: st
     return { login: session.viewer.login, teams: [] };
   const teams = await call(() => forgejo().GET("/user/teams", { params: { query: { limit: 50 } } }));
   return { login: session.viewer.login, teams: teams.ok ? teams.data.map((team) => team.id ?? 0) : [] };
+}
+
+/**
+ * Pflicht-Zustimmungen je Ziel-Branch der offenen Pull Requests, eine Abfrage je Branch (meist eine je Seite). GET
+ * …/branches/{branch} liefert `required_approvals` jeder Person mit Leserecht (ToBranch in services/convert/convert.go),
+ * 0 ohne Branch-Schutz; `/branch_protections` stünde nur Admins offen (reqAdmin in routers/api/v1/api.go). Scheitert
+ * die Abfrage, gilt eine Zustimmung als nötig, damit nichts ungeprüft „bereit“ heißt.
+ */
+export async function loadRequiredApprovals(path: RepoPath, pulls: S["PullRequest"][]): Promise<Map<string, number>> {
+  const branches = [...new Set(pulls.filter((pull) => pull.state === "open").map((pull) => pull.base?.ref ?? ""))];
+  const entries = await Promise.all(
+    branches.map(async (branch): Promise<[string, number]> => {
+      const result = await call(() =>
+        forgejo().GET("/repos/{owner}/{repo}/branches/{branch}", { params: { path: { ...path, branch } } }),
+      );
+      return [branch, result.ok ? (result.data.required_approvals ?? 0) : 1];
+    }),
+  );
+  return new Map(entries);
 }

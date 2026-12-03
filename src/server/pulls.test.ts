@@ -221,6 +221,8 @@ describe("toPullSummary", () => {
       mergeable: false,
       checks: "",
       review: "none",
+      approvals: 0,
+      requiredApprovals: 0,
       waitingOnViewer: false,
       additions: 12,
       deletions: 3,
@@ -233,9 +235,15 @@ describe("toPullSummary", () => {
     const summary = toPullSummary(
       path,
       pull,
-      { checks: "success", reviews: approval ? [approval] : [] },
+      { checks: "success", reviews: approval ? [approval] : [], requiredApprovals: 2 },
       { login: "bob", teams: [7] },
     );
-    expect(summary).toMatchObject({ checks: "success", review: "approved", waitingOnViewer: true });
+    expect(summary).toMatchObject({
+      checks: "success",
+      review: "approved",
+      approvals: 1,
+      requiredApprovals: 2,
+      waitingOnViewer: true,
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { hunkEndLine } from "../lib/diff.ts";
-import { isWaitingOn, reviewStatus } from "../lib/pull-filters.ts";
+import { isWaitingOn, officialApprovals, reviewStatus } from "../lib/pull-filters.ts";
 import {
   type Branch,
   type Check,
@@ -49,8 +49,11 @@ export const toPullParts = (pull: S["PullRequest"]): Omit<Pull, keyof import("..
   changedFiles: pull.changed_files ?? 0,
 });
 
-/** Was die Liste je offenem Pull Request zusätzlich lädt: kombinierter Status des Kopf-Commits und Reviews */
-export type PullDetails = { checks: CheckState | ""; reviews: Review[] };
+/**
+ * Was die Liste je offenem Pull Request zusätzlich lädt: kombinierter Status des Kopf-Commits, Reviews und die
+ * Pflicht-Zustimmungen des Ziel-Branches
+ */
+export type PullDetails = { checks: CheckState | ""; reviews: Review[]; requiredApprovals: number };
 
 /**
  * Eine Zeile der Liste aus GET …/pulls oder …/pulls/{index}; ohne `details` (geschlossen) bleiben Prüfungen und Reviews
@@ -83,6 +86,8 @@ export function toPullSummary(
     mergeable: pull.mergeable ?? false,
     checks: details?.checks ?? "",
     review: details ? reviewStatus(details.reviews) : "none",
+    approvals: details ? officialApprovals(details.reviews) : 0,
+    requiredApprovals: details?.requiredApprovals ?? 0,
     waitingOnViewer: details ? isWaitingOn({ reviews: details.reviews, requestedTeams }, viewer) : false,
     additions: pull.additions ?? 0,
     deletions: pull.deletions ?? 0,

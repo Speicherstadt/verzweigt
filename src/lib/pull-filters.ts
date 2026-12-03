@@ -16,7 +16,19 @@ export type PullFilter = (typeof PULL_FILTERS)[number];
  * Was die Entscheidung braucht. `mergeable` kommt aus Forgejo und ist false bei Konflikt, Fehler, laufender
  * Konfliktprüfung und Entwurf (Mergeable in models/issues/pull.go).
  */
-export type PullFlags = Pick<PullSummary, "state" | "draft" | "mergeable" | "checks" | "review" | "waitingOnViewer">;
+export type PullFlags = Pick<
+  PullSummary,
+  "state" | "draft" | "mergeable" | "checks" | "review" | "approvals" | "requiredApprovals" | "waitingOnViewer"
+>;
+
+/**
+ * Zahl der offiziellen Zustimmungen: je Person ihr maßgebliches Review, wenn es zustimmt und offiziell ist. Forgejo
+ * nimmt `official` bei jedem neuen Review und jeder neuen Anfrage von den früheren Reviews der Person zurück
+ * (SubmitReview, AddReviewRequest in models/issues/review.go) und zählt die übrigen (GetGrantedApprovalsCount in
+ * models/issues/pull.go).
+ */
+export const officialApprovals = (reviews: Review[]) =>
+  latestReviews(reviews).filter((review) => review.state === "approved" && review.official).length;
 
 /**
  * Stand der Reviews: Änderungen angefordert, sobald das maßgebliche Review einer Person es tut; zugestimmt mit
@@ -27,7 +39,7 @@ export type PullFlags = Pick<PullSummary, "state" | "draft" | "mergeable" | "che
 export function reviewStatus(reviews: Review[]): ReviewStatus {
   const latest = latestReviews(reviews);
   if (latest.some((review) => review.state === "changes_requested")) return "changes_requested";
-  return latest.some((review) => review.state === "approved" && review.official) ? "approved" : "none";
+  return officialApprovals(reviews) > 0 ? "approved" : "none";
 }
 
 /** Konflikt: Forgejo meldet ihn nur als `mergeable: false`, das bei Entwürfen immer gilt (Mergeable in models/issues/pull.go) */
@@ -35,9 +47,10 @@ export const hasConflict = (pull: Pick<PullFlags, "state" | "draft" | "mergeable
   pull.state === "open" && !pull.draft && !pull.mergeable;
 
 /**
- * Bereit: offen, kein Entwurf, kein Konflikt, Prüfungen grün oder keine, keine angeforderten Änderungen und
- * mindestens eine offizielle Zustimmung. Die Zahl der Pflicht-Zustimmungen aus dem Branch-Schutz bleibt außen vor:
- * Sie liest nur, wer Admin des Repos ist (`/branch_protections` hinter reqAdmin in routers/api/v1/api.go).
+ * Bereit: offen, kein Entwurf, kein Konflikt, Prüfungen grün oder keine, keine angeforderten Änderungen und so viele
+ * offizielle Zustimmungen, wie der Branch-Schutz des Ziel-Branches verlangt, ohne Schutz also keine (HasEnoughApprovals
+ * in models/issues/pull.go). Die Zahl liest jede Person mit Leserecht aus GET …/branches/{branch} (`required_approvals`,
+ * ToBranch in services/convert/convert.go); `/branch_protections` stünde nur Admins offen.
  */
 export function isReady(pull: PullFlags): boolean {
   return (
@@ -45,7 +58,8 @@ export function isReady(pull: PullFlags): boolean {
     !pull.draft &&
     pull.mergeable &&
     (pull.checks === "" || pull.checks === "success") &&
-    pull.review === "approved"
+    pull.review !== "changes_requested" &&
+    pull.approvals >= pull.requiredApprovals
   );
 }
 
