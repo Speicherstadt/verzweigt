@@ -1,16 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { diffStats, parseDiff } from "../../lib/diff.ts";
 import type { CommitDetail, CommitSummary, Page } from "../../lib/types.ts";
-import { call, fetchRaw, forgejo } from "../forgejo/client.ts";
+import { loadDiff } from "../diff.ts";
+import { call, forgejo } from "../forgejo/client.ts";
 import { toCommitSummary } from "../forgejo/map.ts";
 import { resolveSplat } from "../refs.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 /** Commit-Listen und einzelne Commits mit Diff */
-
-/** Größe des Diffs, ab der Verzweigt ihn nicht mehr zeigt, sondern zu Forgejo verlinkt */
-const MAX_DIFF_BYTES = 8 * 1024 * 1024;
 
 export const COMMITS_PER_PAGE = 50;
 
@@ -81,21 +78,13 @@ export const getCommit = createServerFn({ method: "GET" })
         }),
       ),
     );
-    const diff = unwrap(
-      await fetchRaw(
-        `/repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/git/commits/${data.sha}.diff`,
-      ),
+    const diff = await loadDiff(
+      `/repos/${encodeURIComponent(data.owner)}/${encodeURIComponent(data.repo)}/git/commits/${data.sha}.diff`,
     );
-    const length = Number(diff.headers.get("content-length") ?? 0);
-    const text = length > MAX_DIFF_BYTES ? "" : await diff.text();
-    const truncated = length > MAX_DIFF_BYTES || text.length > MAX_DIFF_BYTES;
-    const files = truncated ? [] : parseDiff(text);
     return {
       ...toCommitSummary(commit),
       parents: (commit.parents ?? []).map((parent) => parent.sha ?? ""),
       committerName: commit.commit?.committer?.name ?? "",
-      stats: diffStats(files),
-      files,
-      truncated,
+      ...diff,
     };
   });

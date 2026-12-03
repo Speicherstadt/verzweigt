@@ -21,9 +21,9 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 | `background`, `surface`, `sidebar` | Seite, Karten und Tabellen, Seitenleiste |
 | `foreground`, `subtle-foreground`, `muted-foreground` | Text in drei Stufen: Inhalt, Navigation, Nebensache |
 | `muted`, `border`, `border-subtle`, `ring` | Flächen für Hover und Code, Linien, Fokus |
-| `accent`, `accent-foreground`, `accent-soft` | Hauptaktion (Klonen), aktiver Tab, Auswahl |
+| `accent`, `accent-foreground`, `accent-soft` | Hauptaktion (Klonen, Mergen), aktiver Tab, Auswahl, „gemergt“ |
 | `radius`, `font-ui`, `font-code` | Radius und Schriften; für alle Themes in `src/styles/app.css`, ein Theme darf sie überschreiben |
-| `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt); `added` auch für „offen“ (Issues, Fortschritt der Meilensteine), `deleted-foreground` für Fehlermeldungen nach einem Schreibvorgang |
+| `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt, Konflikt, Entwurf eines Reviews); `added` auch für „offen“ (Issues, Pull Requests, Fortschritt der Meilensteine), für Zustimmung und erfolgreiche Prüfungen, `deleted` für einen geschlossenen Pull Request, angeforderte Änderungen und fehlgeschlagene Prüfungen, `deleted-foreground` für Fehlermeldungen nach einem Schreibvorgang |
 
 - **`neutral`** (Standard): Zink wie shadcn/ui, schwarzer bzw. weißer Akzent.
 - **`speicherstadt`**: Backstein auf warmem Papier; der helle Akzent ist `#b14a27` statt `#c4552f`: `#c4552f` auf

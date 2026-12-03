@@ -4,7 +4,7 @@ import { encodePath, type RefKind } from "./paths.ts";
  * Abbildung zwischen den Seiten von Verzweigt und denen des Forgejo-UI, an einer Stelle (ARCHITECTURE.md,
  * Abgrenzung). Die Pfade folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/src/branch/…,
  * /commit/{sha}, /commits/branch/…, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
- * /milestones; für die Angemeldete / als Dashboard, /issues und /notifications).
+ * /milestones, /pulls, /pulls/{index}/commits und /files; für die Angemeldete / als Dashboard, /issues und /notifications).
  */
 
 export type Page =
@@ -12,6 +12,8 @@ export type Page =
   | { kind: "dashboard" | "my-issues" | "notifications" }
   | { kind: "issues" | "new-issue" | "milestones"; owner: string; repo: string }
   | { kind: "issue"; owner: string; repo: string; number: number }
+  | { kind: "pulls"; owner: string; repo: string }
+  | { kind: "pull"; owner: string; repo: string; number: number; tab?: "commits" | "files" }
   | { kind: "owner"; owner: string }
   | { kind: "repo"; owner: string; repo: string }
   | { kind: "tree" | "blob"; owner: string; repo: string; ref: string; refKind: RefKind; path: string }
@@ -42,6 +44,10 @@ export function forgejoUrl(forgejo: string, page: Page): string {
       return `${forgejo}${repoBase(page.owner, page.repo)}/milestones`;
     case "issue":
       return `${forgejo}${repoBase(page.owner, page.repo)}/issues/${page.number}`;
+    case "pulls":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/pulls`;
+    case "pull":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/pulls/${page.number}${page.tab ? `/${page.tab}` : ""}`;
     case "owner":
       return `${forgejo}/${encodeURIComponent(page.owner)}`;
     case "repo":

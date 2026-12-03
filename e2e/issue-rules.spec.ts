@@ -1,42 +1,34 @@
 import { expect, test } from "@playwright/test";
+import { api } from "./api.ts";
 import { ALICE_STATE } from "./auth.ts";
-import { ADMIN } from "./forgejo.ts";
-import { FORGEJO_URL, NO_LOGIN_URL } from "./ports.ts";
+import { NO_LOGIN_URL } from "./ports.ts";
 import { SEED } from "./seed.ts";
 import { ISSUES } from "./seed-issues.ts";
 
 /** Rechte und Sonderfälle der Issues, wie Forgejo sie prüft; jeder Test legt eigene Daten über die API an */
 
 const REPO = `/${SEED.org}/${SEED.repo}`;
-const basic = `Basic ${Buffer.from(`${ADMIN.username}:${ADMIN.password}`).toString("base64")}`;
-
-async function api<T = unknown>(method: string, path: string, body?: unknown, sudo?: string): Promise<T> {
-  const response = await fetch(`${FORGEJO_URL}/api/v1${path}`, {
-    method,
-    headers: { Authorization: basic, "Content-Type": "application/json", ...(sudo ? { Sudo: sudo } : {}) },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${await response.text()}`);
-  return (response.status === 204 ? undefined : await response.json()) as T;
-}
+/** Aufruf als Administrator oder, mit `sudo`, im Namen dieser Person */
+const call = <T = unknown>(method: string, path: string, body?: unknown, sudo?: string) =>
+  api(sudo)<T>(method, path, body);
 
 test.describe("als alice", () => {
   test.use({ storageState: ALICE_STATE });
 
   test("archiviertes Repo: kein Formular zum Kommentieren, Schließen oder Bearbeiten", async ({ page }) => {
     const name = `archived-${Date.now()}`;
-    await api("POST", `/orgs/${SEED.org}/repos`, { name, auto_init: true });
-    await api("PUT", `/repos/${SEED.org}/${name}/collaborators/${SEED.user}`, { permission: "write" });
-    const issue = await api<{ number: number }>(
+    await call("POST", `/orgs/${SEED.org}/repos`, { name, auto_init: true });
+    await call("PUT", `/repos/${SEED.org}/${name}/collaborators/${SEED.user}`, { permission: "write" });
+    const issue = await call<{ number: number }>(
       "POST",
       `/repos/${SEED.org}/${name}/issues`,
       { title: "Issue in an archived repo", body: "Body" },
       SEED.user,
     );
-    await api("PATCH", `/repos/${SEED.org}/${name}`, { archived: true });
+    await call("PATCH", `/repos/${SEED.org}/${name}`, { archived: true });
     // Forgejo lehnt Kommentare in archivierten Repos ab (mustNotBeArchived in routers/api/v1/api.go)
     await expect(
-      api("POST", `/repos/${SEED.org}/${name}/issues/${issue.number}/comments`, { body: "x" }, SEED.user),
+      call("POST", `/repos/${SEED.org}/${name}/issues/${issue.number}/comments`, { body: "x" }, SEED.user),
     ).rejects.toThrow(/423|403/);
 
     await page.goto(`/${SEED.org}/${name}/issues/${issue.number}`);
@@ -51,15 +43,15 @@ test.describe("als alice", () => {
   }) => {
     // alice darf acme/secret nur lesen (e2e/seed-issues.ts)
     const repo = `/repos/${SEED.org}/${SEED.private}`;
-    const issue = await api<{ number: number }>(
+    const issue = await call<{ number: number }>(
       "POST",
       `${repo}/issues`,
       { title: `Locked by maintainers ${Date.now()}`, body: "Original text" },
       SEED.user,
     );
-    await api("PUT", `${repo}/issues/${issue.number}/lock`, { reason: "off-topic" });
+    await call("PUT", `${repo}/issues/${issue.number}/lock`, { reason: "off-topic" });
     // Forgejo lehnt das Bearbeiten ab (ReqEditIssue in routers/api/v1/permissions/req_edit_issue.go)
-    await expect(api("PATCH", `${repo}/issues/${issue.number}`, { title: "Renamed" }, SEED.user)).rejects.toThrow(
+    await expect(call("PATCH", `${repo}/issues/${issue.number}`, { title: "Renamed" }, SEED.user)).rejects.toThrow(
       /403/,
     );
 
@@ -86,11 +78,11 @@ test.describe("als alice", () => {
 test("Meilenstein mit Komma im Titel filtert die Liste", async ({ page }) => {
   // Eigenes Repo, damit die Liste von showcase nicht mit jedem Lauf wächst
   const name = `milestone-comma-${Date.now()}`;
-  await api("POST", `/orgs/${SEED.org}/repos`, { name, auto_init: true });
+  await call("POST", `/orgs/${SEED.org}/repos`, { name, auto_init: true });
   const title = "Sprint 3, June";
-  const milestone = await api<{ id: number }>("POST", `/repos/${SEED.org}/${name}/milestones`, { title });
-  await api("POST", `/repos/${SEED.org}/${name}/issues`, { title: "In the sprint", milestone: milestone.id });
-  await api("POST", `/repos/${SEED.org}/${name}/issues`, { title: "Outside the sprint" });
+  const milestone = await call<{ id: number }>("POST", `/repos/${SEED.org}/${name}/milestones`, { title });
+  await call("POST", `/repos/${SEED.org}/${name}/issues`, { title: "In the sprint", milestone: milestone.id });
+  await call("POST", `/repos/${SEED.org}/${name}/issues`, { title: "Outside the sprint" });
 
   await page.goto(`/${SEED.org}/${name}/milestones`);
   await page.getByRole("link", { name: title }).click();

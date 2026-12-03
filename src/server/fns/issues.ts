@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { IssuePage, IssueSummary, Milestone, Page, TimelineItem } from "../../lib/types.ts";
+import type { IssuePage, IssueSummary, Milestone, Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
-import { toIssue, toIssueSummary, toLabel, toMilestone, toTimeline } from "../issues.ts";
-import { renderMarkdown } from "../markdown.ts";
+import { loadIssuePage } from "../issue-page.ts";
+import { toIssueSummary, toMilestone } from "../issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 const ISSUE_LIMIT = 25;
@@ -14,6 +14,7 @@ const repoSchema = z.object({ owner: name, repo: name });
 export const ISSUE_STATES = ["open", "closed"] as const;
 
 export const issueListSchema = repoSchema.extend({
+  type: z.enum(["issues", "pulls"]).default("issues"),
   state: z.enum(ISSUE_STATES).default("open"),
   q: z.string().max(200).default(""),
   // Forgejo trennt `labels` an Kommas und sucht nur nach Namen (routers/api/v1/repo/issue.go)
@@ -52,7 +53,7 @@ async function milestoneFilter(path: RepoPath, title: string): Promise<string | 
   return title.includes(",") ? String(result.data.id) : title;
 }
 
-/** Issues eines Repos ohne Pull Requests, mit der Zahl offener und geschlossener für die Umschalter */
+/** Issues oder Pull Requests eines Repos (Forgejo trennt sie mit `type`), mit der Zahl offener und geschlossener für die Umschalter */
 export const listIssues = createServerFn({ method: "GET" })
   .validator(issueListSchema)
   .handler(async ({ data }): Promise<IssueList> => {
@@ -61,7 +62,7 @@ export const listIssues = createServerFn({ method: "GET" })
     if (milestones === null)
       return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
     const filters = {
-      type: "issues" as const,
+      type: data.type,
       q: data.q || undefined,
       labels: data.labels.join(",") || undefined,
       milestones,
@@ -89,65 +90,10 @@ export const listIssues = createServerFn({ method: "GET" })
     };
   });
 
-/** Höchstens so viele Einträge der Timeline; längere Issues zeigen den Rest in Forgejo */
-const TIMELINE_LIMIT = 200;
-
-async function renderItems(items: TimelineItem[], owner: string, repo: string): Promise<TimelineItem[]> {
-  return Promise.all(
-    items.map(async (item) => {
-      if (item.kind !== "comment" || !item.body) return item;
-      const html = await renderMarkdown(item.body, { owner, repo });
-      return { ...item, bodyHtml: html.ok ? html.data : "" };
-    }),
-  );
-}
-
 /** Ein Issue mit Timeline, gerendertem Text und dem, was die Seitenleiste zum Bearbeiten braucht */
 export const getIssuePage = createServerFn({ method: "GET" })
   .validator(repoSchema.extend({ number: z.number().int().min(1) }))
-  .handler(async ({ data }): Promise<IssuePage> => {
-    const path = { owner: data.owner, repo: data.repo };
-    const issuePath = { ...path, index: data.number };
-    const [issueResult, timelineResult, repoResult, session] = await Promise.all([
-      call(() => forgejo().GET("/repos/{owner}/{repo}/issues/{index}", { params: { path: issuePath } })),
-      call(() =>
-        forgejo().GET("/repos/{owner}/{repo}/issues/{index}/timeline", {
-          params: { path: issuePath, query: { limit: TIMELINE_LIMIT } },
-        }),
-      ),
-      call(() => forgejo().GET("/repos/{owner}/{repo}", { params: { path } })),
-      currentSession(),
-    ]);
-    const apiIssue = unwrap(issueResult);
-    const apiRepo = unwrap(repoResult);
-    // Archivierte Repos sind schreibgeschützt (mustNotBeArchived in routers/api/v1/api.go), auch mit push-Recht
-    const archived = apiRepo.archived ?? false;
-    const canTriage = (apiRepo.permissions?.push ?? false) && !archived;
-    const [labels, milestones, body, timeline] = await Promise.all([
-      canTriage
-        ? call(() => forgejo().GET("/repos/{owner}/{repo}/labels", { params: { path, query: { limit: 100 } } }))
-        : Promise.resolve(null),
-      canTriage
-        ? call(() =>
-            forgejo().GET("/repos/{owner}/{repo}/milestones", {
-              params: { path, query: { state: "open", limit: 100 } },
-            }),
-          )
-        : Promise.resolve(null),
-      apiIssue.body ? renderMarkdown(apiIssue.body, path) : Promise.resolve(null),
-      renderItems(toTimeline(unwrap(timelineResult)), data.owner, data.repo),
-    ]);
-    const issue = { ...toIssue(apiIssue), bodyHtml: body?.ok ? body.data : "" };
-    return {
-      issue,
-      timeline,
-      labels: labels?.ok ? labels.data.map(toLabel) : [],
-      milestones: milestones?.ok ? milestones.data.map(toMilestone) : [],
-      archived,
-      canTriage,
-      canComment: session !== null && !archived && (!issue.locked || canTriage),
-    };
-  });
+  .handler(async ({ data }): Promise<IssuePage> => (await loadIssuePage(data.owner, data.repo, data.number)).page);
 
 export const milestoneListSchema = repoSchema.extend({
   state: z.enum(ISSUE_STATES).default("open"),

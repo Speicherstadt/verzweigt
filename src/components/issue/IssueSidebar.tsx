@@ -11,7 +11,18 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover.tsx";
 import { useIssueAction } from "./use-issue-action.ts";
 
 /** Labels, Meilenstein und Zuständige; mit Schreibrecht lassen sich Labels und Meilenstein setzen */
-export function IssueSidebar({ owner, repo, page }: { owner: string; repo: string; page: IssuePage }) {
+export function IssueSidebar({
+  owner,
+  repo,
+  page,
+  top,
+}: {
+  owner: string;
+  repo: string;
+  page: IssuePage;
+  /** Abschnitte davor, etwa die Reviews eines Pull Requests */
+  top?: ReactNode;
+}) {
   const { issue, canTriage } = page;
   const key = { owner, repo, number: issue.number };
   const labels = useIssueAction(key, (ids: number[]) => setLabels({ data: { ...key, labels: ids } }));
@@ -22,6 +33,7 @@ export function IssueSidebar({ owner, repo, page }: { owner: string; repo: strin
   const error = labels.error ?? milestone.error;
   return (
     <aside className="flex flex-col gap-5 text-sm lg:w-64 lg:shrink-0">
+      {top}
       <Section
         title={m.issue_sidebar_labels()}
         picker={
@@ -100,7 +112,7 @@ export function IssueSidebar({ owner, repo, page }: { owner: string; repo: strin
   );
 }
 
-function Section({ title, picker, children }: { title: string; picker?: ReactNode; children: ReactNode }) {
+export function Section({ title, picker, children }: { title: string; picker?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2 border-b border-border-subtle pb-4">
       <div className="flex items-center justify-between">

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CircleDot, MessageSquare, Milestone as MilestoneIcon } from "lucide-react";
+import { CircleDot, GitPullRequest, MessageSquare, Milestone as MilestoneIcon } from "lucide-react";
 import type { IssueSummary } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "./Avatar.tsx";
@@ -11,7 +11,7 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
   const params = { owner: issue.owner, repo: issue.repo, number: String(issue.number) };
   return (
     <li className="flex gap-3 border-b border-border-subtle px-4 py-3 last:border-0">
-      <IssueStateIcon state={issue.state} className="mt-0.5" />
+      <IssueStateIcon item={issue} className="mt-0.5" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {showRepo ? (
@@ -23,7 +23,11 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
               {issue.owner}/{issue.repo}
             </Link>
           ) : null}
-          <Link to="/$owner/$repo/issues/$number" params={params} className="font-medium hover:underline">
+          <Link
+            to={issue.isPull ? "/$owner/$repo/pulls/$number" : "/$owner/$repo/issues/$number"}
+            params={params}
+            className="font-medium hover:underline"
+          >
             {issue.title}
           </Link>
           {issue.labels.map((label) =>
@@ -33,7 +37,7 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
             ) : (
               <Link
                 key={label.id}
-                to="/$owner/$repo/issues"
+                to={issue.isPull ? "/$owner/$repo/pulls" : "/$owner/$repo/issues"}
                 params={{ owner: issue.owner, repo: issue.repo }}
                 search={{ state: "open", q: "", label: label.name, milestone: "", page: 1 }}
                 className="rounded-full"
@@ -46,7 +50,11 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span>
             #{issue.number} ·{" "}
-            {issue.state === "open" ? m.issue_opened_by({ login: issue.author.login }) : m.issue_closed()}{" "}
+            {issue.state === "open"
+              ? m.issue_opened_by({ login: issue.author.login })
+              : issue.merged
+                ? m.pull_merged()
+                : m.issue_closed()}{" "}
             <RelativeTime iso={issue.state === "open" ? issue.createdAt : issue.closedAt || issue.updatedAt} />
           </span>
           {issue.milestone ? (
@@ -83,10 +91,22 @@ function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean 
   );
 }
 
-/** Issues als Liste wie in Forgejo: Zustand, Titel mit Labels, Nummer, Autor, Zeit, Kommentare */
-export function IssueList({ issues, showRepo = false }: { issues: IssueSummary[]; showRepo?: boolean }) {
+/** Issues oder Pull Requests als Liste wie in Forgejo: Zustand, Titel mit Labels, Nummer, Autor, Zeit, Kommentare */
+export function IssueList({
+  issues,
+  showRepo = false,
+  pulls = false,
+}: {
+  issues: IssueSummary[];
+  showRepo?: boolean;
+  pulls?: boolean;
+}) {
   if (issues.length === 0)
-    return <EmptyState icon={<CircleDot aria-hidden="true" />} title={m.issues_empty()} text={m.issues_empty_text()} />;
+    return pulls ? (
+      <EmptyState icon={<GitPullRequest aria-hidden="true" />} title={m.pulls_empty()} text={m.pulls_empty_text()} />
+    ) : (
+      <EmptyState icon={<CircleDot aria-hidden="true" />} title={m.issues_empty()} text={m.issues_empty_text()} />
+    );
   return (
     <ul>
       {issues.map((issue) => (

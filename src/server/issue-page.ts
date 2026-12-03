@@ -1,0 +1,66 @@
+import type { IssuePage } from "../lib/types.ts";
+import { currentSession } from "./auth/session.ts";
+import { unwrap } from "./fns/shared.ts";
+import { call, forgejo } from "./forgejo/client.ts";
+import type { components } from "./forgejo/schema.gen.ts";
+import { toIssue, toLabel, toMilestone, toTimeline } from "./issues.ts";
+import { renderMarkdown } from "./markdown.ts";
+import { renderItems } from "./render-timeline.ts";
+
+/** Höchstens so viele Einträge der Timeline; längere Issues zeigen den Rest in Forgejo */
+const TIMELINE_LIMIT = 200;
+
+type RepoResponse = components["schemas"]["Repository"];
+
+/**
+ * Was Issue und Pull Request gemeinsam haben: Text, Timeline, Rechte und die Auswahl für die Seitenleiste. Pull
+ * Requests sind in Forgejo Issues mit Anhang; dieselben Endpunkte liefern ihren Text und ihre Timeline.
+ */
+export async function loadIssuePage(
+  owner: string,
+  repo: string,
+  number: number,
+): Promise<{ page: IssuePage; repo: RepoResponse; signedIn: boolean }> {
+  const path = { owner, repo };
+  const issuePath = { ...path, index: number };
+  const [issueResult, timelineResult, repoResult, session] = await Promise.all([
+    call(() => forgejo().GET("/repos/{owner}/{repo}/issues/{index}", { params: { path: issuePath } })),
+    call(() =>
+      forgejo().GET("/repos/{owner}/{repo}/issues/{index}/timeline", {
+        params: { path: issuePath, query: { limit: TIMELINE_LIMIT } },
+      }),
+    ),
+    call(() => forgejo().GET("/repos/{owner}/{repo}", { params: { path } })),
+    currentSession(),
+  ]);
+  const apiIssue = unwrap(issueResult);
+  const apiRepo = unwrap(repoResult);
+  // Archivierte Repos sind schreibgeschützt (mustNotBeArchived in routers/api/v1/api.go), auch mit push-Recht
+  const archived = apiRepo.archived ?? false;
+  const canTriage = (apiRepo.permissions?.push ?? false) && !archived;
+  const [labels, milestones, body, timeline] = await Promise.all([
+    canTriage
+      ? call(() => forgejo().GET("/repos/{owner}/{repo}/labels", { params: { path, query: { limit: 100 } } }))
+      : Promise.resolve(null),
+    canTriage
+      ? call(() =>
+          forgejo().GET("/repos/{owner}/{repo}/milestones", {
+            params: { path, query: { state: "open", limit: 100 } },
+          }),
+        )
+      : Promise.resolve(null),
+    apiIssue.body ? renderMarkdown(apiIssue.body, path) : Promise.resolve(null),
+    renderItems(toTimeline(unwrap(timelineResult)), owner, repo),
+  ]);
+  const issue = { ...toIssue(apiIssue), bodyHtml: body?.ok ? body.data : "" };
+  const page: IssuePage = {
+    issue,
+    timeline,
+    labels: labels?.ok ? labels.data.map(toLabel) : [],
+    milestones: milestones?.ok ? milestones.data.map(toMilestone) : [],
+    archived,
+    canTriage,
+    canComment: session !== null && !archived && (!issue.locked || canTriage),
+  };
+  return { page, repo: apiRepo, signedIn: session !== null };
+}

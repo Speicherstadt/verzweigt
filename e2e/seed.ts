@@ -5,6 +5,7 @@
  */
 import type { Forgejo } from "./forgejo.ts";
 import { seedIssues } from "./seed-issues.ts";
+import { seedPulls } from "./seed-pulls.ts";
 
 export const SEED = {
   org: "acme",
@@ -308,6 +309,7 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   });
   if (existing.ok) {
     await seedIssues(forgejo);
+    await seedPulls(forgejo);
     const commits = await api<{ sha: string; commit: { message: string } }[]>(
       "GET",
       `/repos/${SEED.org}/${SEED.repo}/commits?limit=100&stat=false&files=false&verification=false&path=fixtures`,
@@ -321,5 +323,6 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   await attach(forgejo, releaseId);
   await otherRepos(api, forgejo);
   await seedIssues(forgejo);
+  await seedPulls(forgejo);
   return { bigDiffSha };
 }

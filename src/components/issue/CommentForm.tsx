@@ -62,7 +62,7 @@ export function CommentForm({
         </p>
       ) : null}
       <div className="flex flex-wrap justify-end gap-2">
-        {canClose ? (
+        {canClose && !issue.merged ? (
           <Button
             type="button"
             variant="outline"
@@ -73,10 +73,14 @@ export function CommentForm({
             {closing
               ? body.trim()
                 ? m.issue_close_with_comment()
-                : m.issue_close()
+                : issue.isPull
+                  ? m.pull_close()
+                  : m.issue_close()
               : body.trim()
                 ? m.issue_reopen_with_comment()
-                : m.issue_reopen()}
+                : issue.isPull
+                  ? m.pull_reopen()
+                  : m.issue_reopen()}
           </Button>
         ) : null}
         <Button type="submit" disabled={!body.trim() || pending}>

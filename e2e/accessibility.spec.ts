@@ -9,7 +9,8 @@ import { allPages, signedInPages } from "./pages.ts";
  * "/" "/acme" "/acme/showcase" "/acme/showcase/tree/main/src" "/acme/showcase/blob/main/src/main.ts"
  * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases"
  * "/acme/showcase/tree/${splat}" "/acme/showcase/blob/${splat}" (Ref und Pfad im Splat)
- * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones"; angemeldet "/explore" "/issues"
+ * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/pulls"
+ * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"; angemeldet "/explore" "/issues"
  * "/notifications" "/acme/showcase/issues/new"
  */
 

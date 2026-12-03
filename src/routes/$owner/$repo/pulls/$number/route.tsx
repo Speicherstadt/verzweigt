@@ -1,0 +1,41 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
+import { IssueHeader } from "~/components/issue/IssueHeader.tsx";
+import { issuePermissions } from "~/components/issue/permissions.ts";
+import { PullSummary } from "~/components/pull/PullSummary.tsx";
+import { PullTabs } from "~/components/pull/PullTabs.tsx";
+import { toIssueNumber } from "~/lib/issue-search.ts";
+import { pageTitle } from "~/lib/title.ts";
+import { pullQuery, viewerQuery } from "~/queries/index.ts";
+
+/** Rahmen eines Pull Requests: Titel, Branches und Tabs; darunter Unterhaltung, Commits oder Dateien */
+export const Route = createFileRoute("/$owner/$repo/pulls/$number")({
+  loader: async ({ context, params }) => {
+    const number = toIssueNumber(params.number);
+    if (number === null) throw notFound();
+    const page = await context.queryClient.ensureQueryData(pullQuery({ ...params, number }));
+    return { title: `${page.issue.title} #${number}` };
+  },
+  head: ({ params, loaderData }) => pageTitle(loaderData?.title, `${params.owner}/${params.repo}`),
+  component: PullLayout,
+});
+
+function PullLayout() {
+  const { owner, repo, number } = Route.useParams();
+  const { data: page } = useSuspenseQuery(pullQuery({ owner, repo, number: toIssueNumber(number) ?? 0 }));
+  const { data: viewer } = useSuspenseQuery(viewerQuery());
+  const { canEditIssue } = issuePermissions(page, viewer);
+  return (
+    <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
+      <IssueHeader
+        owner={owner}
+        repo={repo}
+        issue={page.issue}
+        canEdit={canEditIssue}
+        summary={<PullSummary pull={page.issue} />}
+      />
+      <PullTabs owner={owner} repo={repo} pull={page.issue} />
+      <Outlet />
+    </div>
+  );
+}

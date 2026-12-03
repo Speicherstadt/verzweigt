@@ -274,5 +274,134 @@
     }
   ],
   "draft_discard": "Ungespeicherten Text verwerfen?",
-  "issue_archived": "Dieses Repository ist archiviert. Seine Issues lassen sich nur lesen."
+  "issue_archived": "Dieses Repository ist archiviert. Seine Issues lassen sich nur lesen.",
+  "pull_state_merged": "Gemergt",
+  "pull_state_draft": "Entwurf",
+  "repo_tab_pulls": "Pull Requests",
+  "pull_merged": "gemergt",
+  "pulls_empty": "Keine Pull Requests",
+  "pulls_empty_text": "Zu diesen Filtern passt nichts.",
+  "pull_close": "Pull Request schließen",
+  "pull_reopen": "Pull Request wieder öffnen",
+  "pull_summary_merged": "hat {head} in {base} gemergt",
+  "pull_summary_wants": "möchte {head} in {base} mergen",
+  "pull_tab_conversation": "Unterhaltung",
+  "pull_tab_commits": "Commits",
+  "pull_tab_files": "Geänderte Dateien",
+  "pull_tabs_label": "Pull Request",
+  "thread_label": "Kommentare zu {path}, Zeile {line}",
+  "thread_line": "Zeile {line}",
+  "thread_resolved": "Erledigt von {login}",
+  "timeline_pushed": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "pushte {count} Commit",
+        "n=other": "pushte {count} Commits"
+      }
+    }
+  ],
+  "timeline_force_pushed": "pushte mit force",
+  "timeline_merged": "mergte diesen Pull Request",
+  "review_approved": "stimmte den Änderungen zu",
+  "review_changes_requested": "forderte Änderungen an",
+  "review_commented": "schrieb ein Review",
+  "review_requested": "bat um ein Review",
+  "review_stale": "vor den letzten Änderungen",
+  "review_dismissed": "verworfen",
+  "checks_success": "Alle Prüfungen bestanden",
+  "checks_failure": "Prüfungen fehlgeschlagen",
+  "checks_warning": "Prüfungen mit Warnungen",
+  "checks_pending": "Prüfungen laufen",
+  "checks_details": "Details",
+  "merge_style": "Merge-Variante",
+  "merge_style_merge": "Merge-Commit erstellen",
+  "merge_style_rebase": "Rebase und mergen",
+  "merge_style_rebase_merge": "Rebase, dann Merge-Commit",
+  "merge_style_squash": "Squash und mergen",
+  "merge_style_fast_forward": "Nur Fast-forward",
+  "merge_failed_conflict": "Forgejo kann diesen Pull Request gerade nicht mergen. Er hat vielleicht Konflikte oder wird noch geprüft.",
+  "merge_failed_draft": "Entwürfe lassen sich nicht mergen. Entferne zuerst das WIP-Präfix aus dem Titel.",
+  "merge_failed_not_allowed": "Du darfst in diesen Branch nicht mergen.",
+  "merge_failed_blocked": "Der Branch-Schutz des Ziels erlaubt diesen Merge noch nicht, etwa weil Zustimmungen oder Prüfungen fehlen.",
+  "merge_failed_outdated": "Inzwischen sind neue Commits dazugekommen. Sieh sie dir an und merge dann erneut.",
+  "merge_failed_already_merged": "Dieser Pull Request ist schon gemergt.",
+  "merge_failed_unknown": "Forgejo hat den Pull Request nicht gemergt. Versuche es erneut oder öffne ihn in Forgejo.",
+  "merge_panel_label": "Merge",
+  "merge_closed": "Dieser Pull Request ist geschlossen.",
+  "merge_draft": "Dieser Pull Request ist ein Entwurf",
+  "merge_draft_text": "Entferne das WIP-Präfix aus dem Titel, sobald er bereit zum Mergen ist.",
+  "merge_conflict": "Lässt sich gerade nicht mergen",
+  "merge_conflict_text": "Der Branch hat Konflikte mit dem Ziel, oder Forgejo prüft noch. Löse Konflikte lokal oder in Forgejo.",
+  "merge_ready": "Dieser Branch hat keine Konflikte mit dem Ziel",
+  "merge_submit": "Mergen",
+  "merge_delete_branch": "Branch {branch} danach löschen",
+  "reviewer_approved": "Zugestimmt",
+  "reviewer_changes_requested": "Änderungen angefordert",
+  "reviewer_commented": "Kommentiert",
+  "reviewer_requested": "Review erbeten",
+  "pull_sidebar_reviewers": "Reviews",
+  "pull_sidebar_no_reviews": "Noch keine Reviews",
+  "review_line_comment": "Kommentar zu dieser Zeile",
+  "review_add_comment": "Zum Review hinzufügen",
+  "review_pending": "Entwurf",
+  "review_edit_draft": "Entwurf bearbeiten",
+  "review_remove_draft": "Entwurf entfernen",
+  "review_reply": "Antworten",
+  "review_submit_open": "Review absenden",
+  "review_submit_title": "Review absenden",
+  "review_submit_drafts": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "Mit {count} Zeilenkommentar.",
+        "n=other": "Mit {count} Zeilenkommentaren."
+      }
+    }
+  ],
+  "review_body": "Zusammenfassung des Reviews",
+  "review_body_placeholder": "Was meinst du insgesamt?",
+  "review_event": "Art des Reviews",
+  "review_event_comment": "Kommentieren",
+  "review_event_comment_text": "Rückmeldung ohne ausdrückliche Zustimmung.",
+  "review_event_approve": "Zustimmen",
+  "review_event_approve_text": "Die Änderungen können gemergt werden.",
+  "review_event_request_changes": "Änderungen anfordern",
+  "review_event_request_changes_text": "Rückmeldung, die vor dem Merge erledigt sein muss. Braucht eine Zusammenfassung.",
+  "review_submit": "Review absenden",
+  "review_hint": "Für einen Zeilenkommentar auf die Zeile zeigen oder per Tab ihren Knopf + wählen.",
+  "review_earlier_threads": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} Kommentar passt nicht mehr zum Diff und steht in der Unterhaltung",
+        "n=other": "{count} Kommentare passen nicht mehr zum Diff und stehen in der Unterhaltung"
+      }
+    }
+  ],
+  "review_comment_line": "Diese Zeile kommentieren",
+  "pulls_search_placeholder": "Pull Requests durchsuchen…",
+  "merge_confirm": "Merge bestätigen",
+  "merge_reviews_changes": "Änderungen angefordert von {logins}",
+  "merge_reviews_approved": "Zugestimmt von {logins}",
+  "merge_reviews_none": "Noch keine Zustimmung",
+  "timeline_pull_closed": "schloss den Pull Request",
+  "timeline_pull_reopened": "öffnete den Pull Request wieder",
+  "timeline_pull_commit_ref": "erwähnte den Pull Request in Commit",
+  "timeline_pull_referenced": "erwähnte den Pull Request",
+  "timeline_pull_referenced_from": "erwähnte den Pull Request in",
+  "review_stray_drafts": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} Entwurf steht an einer Zeile, die nicht mehr im Diff ist, und wird nicht abgeschickt",
+        "n=*": "{count} Entwürfe stehen an Zeilen, die nicht mehr im Diff sind, und werden nicht abgeschickt"
+      }
+    }
+  ],
+  "review_discard_stray": "Verwerfen"
 }

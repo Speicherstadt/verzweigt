@@ -274,5 +274,134 @@
     }
   ],
   "draft_discard": "Discard your unsaved text?",
-  "issue_archived": "This repository is archived. Its issues are read-only."
+  "issue_archived": "This repository is archived. Its issues are read-only.",
+  "pull_state_merged": "Merged",
+  "pull_state_draft": "Draft",
+  "repo_tab_pulls": "Pull requests",
+  "pull_merged": "merged",
+  "pulls_empty": "No pull requests",
+  "pulls_empty_text": "Nothing matches these filters.",
+  "pull_close": "Close pull request",
+  "pull_reopen": "Reopen pull request",
+  "pull_summary_merged": "merged {head} into {base}",
+  "pull_summary_wants": "wants to merge {head} into {base}",
+  "pull_tab_conversation": "Conversation",
+  "pull_tab_commits": "Commits",
+  "pull_tab_files": "Files changed",
+  "pull_tabs_label": "Pull request",
+  "thread_label": "Comments on {path}, line {line}",
+  "thread_line": "line {line}",
+  "thread_resolved": "Resolved by {login}",
+  "timeline_pushed": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "pushed {count} commit",
+        "n=other": "pushed {count} commits"
+      }
+    }
+  ],
+  "timeline_force_pushed": "force-pushed",
+  "timeline_merged": "merged this pull request",
+  "review_approved": "approved these changes",
+  "review_changes_requested": "requested changes",
+  "review_commented": "reviewed",
+  "review_requested": "requested a review",
+  "review_stale": "before the latest changes",
+  "review_dismissed": "dismissed",
+  "checks_success": "All checks have passed",
+  "checks_failure": "Some checks failed",
+  "checks_warning": "Some checks have warnings",
+  "checks_pending": "Checks are running",
+  "checks_details": "Details",
+  "merge_style": "Merge style",
+  "merge_style_merge": "Create merge commit",
+  "merge_style_rebase": "Rebase and merge",
+  "merge_style_rebase_merge": "Rebase, then create merge commit",
+  "merge_style_squash": "Squash and merge",
+  "merge_style_fast_forward": "Fast-forward only",
+  "merge_failed_conflict": "Forgejo cannot merge this pull request right now. It may have conflicts or still be checking them.",
+  "merge_failed_draft": "Drafts cannot be merged. Remove the WIP prefix from the title first.",
+  "merge_failed_not_allowed": "You are not allowed to merge into this branch.",
+  "merge_failed_blocked": "The branch protection of the target branch does not allow this merge yet, for example missing approvals or checks.",
+  "merge_failed_outdated": "New commits arrived meanwhile. Review them, then merge again.",
+  "merge_failed_already_merged": "This pull request is already merged.",
+  "merge_failed_unknown": "Forgejo did not merge the pull request. Try again or open it in Forgejo.",
+  "merge_panel_label": "Merge",
+  "merge_closed": "This pull request is closed.",
+  "merge_draft": "This pull request is a draft",
+  "merge_draft_text": "Remove the WIP prefix from the title when it is ready to merge.",
+  "merge_conflict": "Cannot be merged right now",
+  "merge_conflict_text": "The branch has conflicts with the target, or Forgejo is still checking. Resolve conflicts locally or in Forgejo.",
+  "merge_ready": "This branch has no conflicts with the target",
+  "merge_submit": "Merge",
+  "merge_delete_branch": "Delete the branch {branch} afterwards",
+  "reviewer_approved": "Approved",
+  "reviewer_changes_requested": "Requested changes",
+  "reviewer_commented": "Commented",
+  "reviewer_requested": "Review requested",
+  "pull_sidebar_reviewers": "Reviewers",
+  "pull_sidebar_no_reviews": "No reviews yet",
+  "review_line_comment": "Comment on this line",
+  "review_add_comment": "Add to review",
+  "review_pending": "Pending",
+  "review_edit_draft": "Edit pending comment",
+  "review_remove_draft": "Remove pending comment",
+  "review_reply": "Reply",
+  "review_submit_open": "Submit review",
+  "review_submit_title": "Submit your review",
+  "review_submit_drafts": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "With {count} line comment.",
+        "n=other": "With {count} line comments."
+      }
+    }
+  ],
+  "review_body": "Review summary",
+  "review_body_placeholder": "What do you think overall?",
+  "review_event": "Kind of review",
+  "review_event_comment": "Comment",
+  "review_event_comment_text": "Feedback without explicit approval.",
+  "review_event_approve": "Approve",
+  "review_event_approve_text": "The changes can be merged.",
+  "review_event_request_changes": "Request changes",
+  "review_event_request_changes_text": "Feedback that must be addressed before merging. Needs a summary.",
+  "review_submit": "Submit review",
+  "review_hint": "Point at a line or tab to its + button to comment on it.",
+  "review_earlier_threads": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} comment no longer matches the diff; it is in the conversation",
+        "n=other": "{count} comments no longer match the diff; they are in the conversation"
+      }
+    }
+  ],
+  "review_comment_line": "Comment on this line",
+  "pulls_search_placeholder": "Search pull requests…",
+  "merge_confirm": "Confirm merge",
+  "merge_reviews_changes": "Changes requested by {logins}",
+  "merge_reviews_approved": "Approved by {logins}",
+  "merge_reviews_none": "No approving reviews yet",
+  "timeline_pull_closed": "closed this pull request",
+  "timeline_pull_reopened": "reopened this pull request",
+  "timeline_pull_commit_ref": "referenced this pull request in commit",
+  "timeline_pull_referenced": "referenced this pull request",
+  "timeline_pull_referenced_from": "referenced this pull request in",
+  "review_stray_drafts": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} pending comment is on a line that is no longer in the diff and will not be sent",
+        "n=*": "{count} pending comments are on lines that are no longer in the diff and will not be sent"
+      }
+    }
+  ],
+  "review_discard_stray": "Discard them"
 }

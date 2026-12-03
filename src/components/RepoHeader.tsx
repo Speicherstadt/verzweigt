@@ -97,7 +97,7 @@ function RepoBadges({ repo }: { repo: Repo }) {
 
 /**
  * „In Forgejo öffnen“ im Kopf zeigt auf die Unterseite, auf der man ist, wo Forgejo dieselbe hat; die Seiten der Issues
- * brauchen so keinen zweiten Link. Die übrigen Seiten haben ihren eigenen mit Ref und Pfad.
+ * und Pull Requests brauchen so keinen zweiten Link. Die übrigen Seiten haben ihren eigenen mit Ref und Pfad.
  */
 function useForgejoPage(params: { owner: string; repo: string }): Page {
   const matchRoute = useMatchRoute();
@@ -106,5 +106,15 @@ function useForgejoPage(params: { owner: string; repo: string }): Page {
   if (matchRoute({ to: "/$owner/$repo/issues/new" })) return { kind: "new-issue", ...params };
   if (matchRoute({ to: "/$owner/$repo/issues" })) return { kind: "issues", ...params };
   if (matchRoute({ to: "/$owner/$repo/milestones" })) return { kind: "milestones", ...params };
+  const pull = matchRoute({ to: "/$owner/$repo/pulls/$number", fuzzy: true });
+  if (pull && /^\d+$/.test(pull.number)) {
+    const number = Number(pull.number);
+    if (matchRoute({ to: "/$owner/$repo/pulls/$number/files" }))
+      return { kind: "pull", ...params, number, tab: "files" };
+    if (matchRoute({ to: "/$owner/$repo/pulls/$number/commits" }))
+      return { kind: "pull", ...params, number, tab: "commits" };
+    return { kind: "pull", ...params, number };
+  }
+  if (matchRoute({ to: "/$owner/$repo/pulls" })) return { kind: "pulls", ...params };
   return { kind: "repo", ...params };
 }

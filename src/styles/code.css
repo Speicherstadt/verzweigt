@@ -31,3 +31,39 @@
 .diff-tailwindcss-wrapper .diff-style-root .opacity-\[0\.5\] {
   opacity: 1;
 }
+/* In der geteilten Ansicht setzt sie die Deckkraft inline; nur !important kommt dagegen an */
+.diff-tailwindcss-wrapper .diff-style-root [data-line-num] {
+  /* biome-ignore lint/complexity/noImportantStyles: gegen den Inline-Stil der Bibliothek */
+  opacity: 1 !important;
+}
+
+/*
+ * Knopf für Zeilenkommentare: Die Bibliothek blendet ihn mit visibility aus, dann erreicht ihn die Tastatur nicht.
+ * Unsichtbar bleibt er nur per Deckkraft; sichtbar beim Zeigen auf die Zeile und mit Fokus (DiffViewer reicht Enter
+ * und Leertaste als Klick weiter).
+ */
+.diff-tailwindcss-wrapper .diff-style-root .diff-add-widget-wrapper {
+  --diff-add-widget--: var(--accent);
+  --diff-add-widget-color--: var(--accent-foreground);
+  visibility: visible;
+  opacity: 0;
+}
+/* Mindestens 24 px als Ziel (WCAG 2.5.8); die Bibliothek setzt Größe und Lage inline aus der Schriftgröße */
+.diff-tailwindcss-wrapper .diff-style-root .diff-add-widget-wrapper[data-add-widget] {
+  /* biome-ignore lint/complexity/noImportantStyles: gegen den Inline-Stil der Bibliothek */
+  width: 24px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: gegen den Inline-Stil der Bibliothek */
+  height: 24px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: gegen den Inline-Stil der Bibliothek */
+  top: -2px !important;
+}
+.diff-tailwindcss-wrapper .diff-style-root .diff-add-widget:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.diff-tailwindcss-wrapper .diff-style-root .diff-add-widget-wrapper:focus-within {
+  opacity: 1;
+}
+.diff-tailwindcss-wrapper .diff-style-root tr:hover .diff-add-widget-wrapper {
+  opacity: 1;
+}

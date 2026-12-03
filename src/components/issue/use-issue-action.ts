@@ -13,7 +13,7 @@ export function invalidateIssueLists(client: QueryClient, owner: string, repo: s
 }
 
 /**
- * Schreibvorgang an einem Issue; danach lädt die Seite das Issue und die Listen neu, statt den Stand im Browser
+ * Schreibvorgang an einem Issue oder Pull Request; danach lädt die Seite das Issue und die Listen neu, statt den Stand im Browser
  * nachzubauen.
  */
 export function useIssueAction<T>({ owner, repo, number }: IssueKey, action: (variables: T) => Promise<unknown>) {
@@ -23,6 +23,7 @@ export function useIssueAction<T>({ owner, repo, number }: IssueKey, action: (va
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: ["issue", owner, repo, number] }),
+        client.invalidateQueries({ queryKey: ["pull", owner, repo, number] }),
         invalidateIssueLists(client, owner, repo),
       ]),
   });

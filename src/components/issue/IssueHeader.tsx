@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { mutationErrorText } from "~/components/mutation-error.ts";
 import type { Issue } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -9,17 +9,20 @@ import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { useIssueAction } from "./use-issue-action.ts";
 
-/** Titel mit Nummer, Zustand und wer wann eröffnet hat; der Titel lässt sich bearbeiten */
+/** Titel mit Nummer, Zustand und wer wann eröffnet hat; der Titel lässt sich bearbeiten. Auch für Pull Requests */
 export function IssueHeader({
   owner,
   repo,
   issue,
   canEdit,
+  summary,
 }: {
   owner: string;
   repo: string;
   issue: Issue;
   canEdit: boolean;
+  /** Statt „eröffnet von … · Kommentare“, etwa die Branches eines Pull Requests */
+  summary?: ReactNode;
 }) {
   const key = { owner, repo, number: issue.number };
   const [draft, setDraft] = useState<string | null>(null);
@@ -72,13 +75,17 @@ export function IssueHeader({
         </form>
       )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
-        <IssueStateBadge state={issue.state} />
-        <span>
-          <span className="font-medium text-foreground">{issue.author.login}</span> {m.issue_opened()}{" "}
-          <RelativeTime iso={issue.createdAt} />
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>{m.issue_comment_count({ count: issue.comments })}</span>
+        <IssueStateBadge item={issue} />
+        {summary ?? (
+          <>
+            <span>
+              <span className="font-medium text-foreground">{issue.author.login}</span> {m.issue_opened()}{" "}
+              <RelativeTime iso={issue.createdAt} />
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{m.issue_comment_count({ count: issue.comments })}</span>
+          </>
+        )}
       </div>
     </header>
   );

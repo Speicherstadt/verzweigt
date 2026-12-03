@@ -1,4 +1,4 @@
-import { DiffModeEnum, DiffView } from "@git-diff-view/react";
+import { DiffModeEnum, DiffView, type DiffViewProps } from "@git-diff-view/react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight, FileWarning } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -11,6 +11,12 @@ import { useDark } from "./use-dark.ts";
 import { VirtualList } from "./VirtualList.tsx";
 
 export type DiffMode = "split" | "unified";
+
+/** Was eine Seite je Datei an den Diff hängt: Zeilen unter Zeilen (Kommentare) und ein Formular an einer Zeile */
+export type DiffAnnotations<T> = Pick<
+  DiffViewProps<T>,
+  "extendData" | "renderExtendLine" | "diffViewAddWidget" | "renderWidgetLine"
+>;
 
 const STATUS_STYLE: Record<DiffFile["status"], string> = {
   added: "bg-added text-added-foreground",
@@ -27,22 +33,24 @@ const STATUS_LABEL: Record<DiffFile["status"], () => string> = {
 };
 
 /**
- * Alle Dateien eines Commits. Die Liste der Dateien ist virtualisiert; große Dateien sind eingeklappt und werden erst
+ * Alle Dateien eines Commits oder Pull Requests. Die Liste der Dateien ist virtualisiert; große Dateien sind eingeklappt und werden erst
  * beim Aufklappen gezeichnet (collapsedByDefault). Ohne Syntax-Highlighting im Diff, damit kein Highlighter ins
  * Browser-Bundle kommt (CLAUDE.md, Abweichungen).
  */
-export function DiffViewer({
+export function DiffViewer<T>({
   owner,
   repo,
   sha,
   files,
   mode,
+  annotate,
 }: {
   owner: string;
   repo: string;
   sha: string;
   files: DiffFile[];
   mode: DiffMode;
+  annotate?: (file: DiffFile) => DiffAnnotations<T>;
 }) {
   return (
     <VirtualList
@@ -60,6 +68,7 @@ export function DiffViewer({
             file={file}
             mode={mode}
             initiallyOpen={!collapsedByDefault(file, index, files.length)}
+            annotations={annotate?.(file)}
           />
         </div>
       )}
@@ -67,13 +76,14 @@ export function DiffViewer({
   );
 }
 
-function FileDiff({
+function FileDiff<T>({
   owner,
   repo,
   sha,
   file,
   mode,
   initiallyOpen,
+  annotations,
 }: {
   owner: string;
   repo: string;
@@ -81,6 +91,7 @@ function FileDiff({
   file: DiffFile;
   mode: DiffMode;
   initiallyOpen: boolean;
+  annotations?: DiffAnnotations<T>;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
   const dark = useDark();
@@ -123,13 +134,23 @@ function FileDiff({
         </span>
       </div>
       <div id={id} hidden={!open}>
-        {open ? <FileDiffBody file={file} mode={mode} dark={dark} /> : null}
+        {open ? <FileDiffBody file={file} mode={mode} dark={dark} annotations={annotations} /> : null}
       </div>
     </section>
   );
 }
 
-function FileDiffBody({ file, mode, dark }: { file: DiffFile; mode: DiffMode; dark: boolean }) {
+function FileDiffBody<T>({
+  file,
+  mode,
+  dark,
+  annotations,
+}: {
+  file: DiffFile;
+  mode: DiffMode;
+  dark: boolean;
+  annotations?: DiffAnnotations<T>;
+}) {
   if (file.binary || !file.patch) {
     return (
       <p className="flex items-center gap-2 px-4 py-6 text-muted-foreground">
@@ -147,6 +168,7 @@ function FileDiffBody({ file, mode, dark }: { file: DiffFile; mode: DiffMode; da
         diffViewHighlight={false}
         diffViewWrap={false}
         diffViewFontSize={12.5}
+        {...annotations}
       />
     </ScrollableByKeyboard>
   );
@@ -154,7 +176,9 @@ function FileDiffBody({ file, mode, dark }: { file: DiffFile; mode: DiffMode; da
 
 /**
  * Die Bibliothek scrollt breite Diffs in eigenen Containern, die die Tastatur nicht erreicht (axe
- * scrollable-region-focusable, etwa auf dem Telefon); sie bekommen tabindex und einen Namen.
+ * scrollable-region-focusable, etwa auf dem Telefon); sie bekommen tabindex und einen Namen. Ihr Knopf für
+ * Zeilenkommentare reagiert nur auf mousedown und hat keinen Namen: Er bekommt einen, und ein Klick per Tastatur
+ * (Enter, Leertaste; detail 0) wird als mousedown weitergereicht.
  */
 function ScrollableByKeyboard({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -167,12 +191,24 @@ function ScrollableByKeyboard({ label, children }: { label: string; children: Re
         element.setAttribute("role", "region");
         element.setAttribute("aria-label", label);
       }
+      for (const button of root.querySelectorAll<HTMLButtonElement>(".diff-add-widget:not([aria-label])")) {
+        button.type = "button";
+        button.setAttribute("aria-label", m.review_comment_line());
+      }
+    };
+    const keyboardClick = (event: MouseEvent) => {
+      const button = (event.target as HTMLElement).closest(".diff-add-widget");
+      if (button && event.detail === 0) button.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     };
     mark();
     // Die Ansicht baut ihre Container bei Modus, Theme und Messung neu
     const observer = new MutationObserver(mark);
     observer.observe(root, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    root.addEventListener("click", keyboardClick);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("click", keyboardClick);
+    };
   }, [label]);
   return <div ref={ref}>{children}</div>;
 }

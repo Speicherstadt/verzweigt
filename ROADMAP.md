@@ -33,6 +33,9 @@ Umgesetzt; Zuständige, Sperren und Abhängigkeiten setzt Verzweigt noch nicht, 
 
 ## Phase 3: Pull Requests
 
+Umgesetzt; bis Forgejo v18 ist eine Antwort ein neuer Zeilenkommentar an derselben Stelle, Entwürfe von Reviews hält der
+Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
+
 - Liste der Pull Requests mit Filtern
 - Ansicht eines Pull Requests mit Diff, Commits und Prüfungen
 - Review-Kommentare an Zeilen

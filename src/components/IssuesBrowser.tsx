@@ -1,5 +1,5 @@
 import type { LinkProps } from "@tanstack/react-router";
-import { CircleCheck, CircleDot, Search, X } from "lucide-react";
+import { CircleCheck, CircleDot, GitPullRequest, Search, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { IssueSummary, Page } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -24,6 +24,7 @@ export function IssuesBrowser({
   linkPage,
   filters = [],
   showRepo = false,
+  pulls = false,
   toolbar,
 }: {
   data: Page<IssueSummary>;
@@ -33,6 +34,8 @@ export function IssuesBrowser({
   linkPage: (page: number) => LinkProps;
   filters?: ActiveFilter[];
   showRepo?: boolean;
+  /** Pull Requests statt Issues: Symbole und leere Liste */
+  pulls?: boolean;
   toolbar?: ReactNode;
 }) {
   const [q, setQ] = useState(search.q);
@@ -49,7 +52,11 @@ export function IssuesBrowser({
       className={segmentClass(search.state === state)}
     >
       {state === "open" ? (
-        <CircleDot aria-hidden="true" className="size-4" />
+        pulls ? (
+          <GitPullRequest aria-hidden="true" className="size-4" />
+        ) : (
+          <CircleDot aria-hidden="true" className="size-4" />
+        )
       ) : (
         <CircleCheck aria-hidden="true" className="size-4" />
       )}
@@ -71,8 +78,8 @@ export function IssuesBrowser({
                   type="search"
                   value={q}
                   onChange={(event) => setQ(event.target.value)}
-                  placeholder={m.issues_search_placeholder()}
-                  aria-label={m.issues_search_placeholder()}
+                  placeholder={pulls ? m.pulls_search_placeholder() : m.issues_search_placeholder()}
+                  aria-label={pulls ? m.pulls_search_placeholder() : m.issues_search_placeholder()}
                   className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
                 />
               </label>
@@ -98,7 +105,7 @@ export function IssuesBrowser({
             ))}
           </div>
         ) : null}
-        <IssueList issues={data.items} showRepo={showRepo} />
+        <IssueList issues={data.items} showRepo={showRepo} pulls={pulls} />
       </section>
       <Pagination page={data.page} total={data.total} limit={data.limit} link={linkPage} />
     </div>
