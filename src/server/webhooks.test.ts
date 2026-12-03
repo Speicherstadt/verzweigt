@@ -24,6 +24,28 @@ describe("toWebhook", () => {
       }),
     ).toMatchObject({ id: 3, contentType: "form", events: ["push", "pull_request_review"], branchFilter: "" });
   });
+
+  // Antwort von GET …/hooks für einen Hook, der im Forgejo-UI mit „Alle Ereignisse“ angelegt wurde (SendEverything,
+  // gegen Forgejo 17.0.2 abgefragt): EventsArray in models/webhook/webhook.go nennt dann jedes Ereignis
+  const everything = [
+    ...["create", "delete", "fork", "push", "issues", "issue_assign", "issue_label", "issue_milestone"],
+    ...["issue_comment", "pull_request", "pull_request_assign", "pull_request_label", "pull_request_milestone"],
+    ...["pull_request_comment", "pull_request_review_approved", "pull_request_review_rejected"],
+    ...["pull_request_review_comment", "pull_request_sync", "wiki", "repository", "release", "package"],
+    ...["pull_request_review_request", "action_run_failure", "action_run_success"],
+    ...["blocked", "cancelled", "failure", "running", "skipped", "success", "waiting"].flatMap((state) => [
+      `workflow_run_${state}`,
+      `workflow_job_${state}`,
+    ]),
+  ];
+
+  it("leaves a hook for all events to Forgejo, editHook would drop its package and workflow events", () => {
+    const hook = { id: 3, type: "forgejo", url: "https://x.example/h", content_type: "json", active: true };
+    expect(toWebhook({ ...hook, events: everything }).editable).toBe(false);
+    expect(toWebhook({ ...hook, events: ["push", "package", "workflow_run_failure"] }).editable).toBe(true);
+    expect(toWebhook({ ...hook, events: ["push"] }).editable).toBe(true);
+    expect(toWebhook({ ...hook, type: "slack", events: ["push"] }).editable).toBe(false);
+  });
 });
 
 describe("toCreateHookOption", () => {
