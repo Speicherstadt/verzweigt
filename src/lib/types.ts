@@ -328,6 +328,8 @@ export type Review = {
   state: ReviewState;
   stale: boolean;
   dismissed: boolean;
+  /** Zählt für den Branch-Schutz: Schreibrecht oder Freigabeliste (IsOfficialReviewer in models/issues/review.go) */
+  official: boolean;
   submittedAt: string;
 };
 
@@ -354,6 +356,25 @@ export type Pull = Issue & {
   deletions: number;
   changedFiles: number;
 };
+
+/** Stand der Reviews in einer Zeile der Liste: angeforderte Änderungen gehen vor Zustimmung */
+export type ReviewStatus = "approved" | "changes_requested" | "none";
+
+/**
+ * Eine Zeile der Liste der Pull Requests. Prüfungen, Reviews und „wartet auf mich“ gibt es nur für offene; bei
+ * geschlossenen sind sie leer.
+ */
+export type PullSummary = IssueSummary & {
+  mergeable: boolean;
+  checks: CheckState | "";
+  review: ReviewStatus;
+  waitingOnViewer: boolean;
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+};
+
+export type PullList = Page<PullSummary> & { counts: { open: number; closed: number } };
 
 export type PullPage = Omit<IssuePage, "issue"> & {
   issue: Pull;

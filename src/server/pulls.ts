@@ -65,6 +65,7 @@ export function toReview(review: S["PullReview"]): Review | null {
     state,
     stale: review.stale ?? false,
     dismissed: review.dismissed ?? false,
+    official: review.official ?? false,
     submittedAt: review.submitted_at ?? "",
   };
 }

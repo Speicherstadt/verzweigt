@@ -8,6 +8,7 @@ const review = (id: number, login: string, state: Review["state"], dismissed = f
   state,
   stale: false,
   dismissed,
+  official: true,
   submittedAt: "",
 });
 
