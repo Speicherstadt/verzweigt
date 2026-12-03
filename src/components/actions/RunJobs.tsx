@@ -8,6 +8,7 @@ import { rerunJob } from "~/server/fns/action-actions.ts";
 import { Button } from "../ui/button.tsx";
 import { RunStatusIcon, statusLabel } from "./ActionBits.tsx";
 import { JobLog } from "./JobLog.tsx";
+import { RunArtifacts } from "./RunArtifacts.tsx";
 import { useRunAction } from "./use-run-action.ts";
 
 /** Dauer eines Jobs oder Schritts, wenn er noch läuft bis jetzt (Server und Browser haben ein anderes „jetzt“) */
@@ -32,10 +33,7 @@ function JobNav({
   selected: number;
 }) {
   return (
-    <nav
-      aria-label={m.actions_jobs()}
-      className="overflow-hidden rounded-xl border border-border bg-surface lg:self-start"
-    >
+    <nav aria-label={m.actions_jobs()} className="overflow-hidden rounded-xl border border-border bg-surface">
       <h3 className="border-b border-border px-4 py-2.5 font-medium">{m.actions_jobs()}</h3>
       <ul className="flex flex-col p-1.5">
         {page.jobs.map((job, index) => (
@@ -135,7 +133,10 @@ function JobDetail({
   );
 }
 
-/** Jobs eines Laufs links, der gewählte mit Schritten und Log rechts; auf schmalen Bildschirmen untereinander */
+/**
+ * Jobs und Artefakte eines Laufs links, der gewählte Job mit Schritten und Log rechts; auf schmalen Bildschirmen
+ * untereinander
+ */
 export function RunJobs({
   owner,
   repo,
@@ -151,7 +152,10 @@ export function RunJobs({
   if (!job) return <p className="text-muted-foreground">{m.actions_jobs_empty()}</p>;
   return (
     <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <JobNav owner={owner} repo={repo} page={page} selected={selected} />
+      <div className="flex min-w-0 flex-col gap-5 lg:self-start">
+        <JobNav owner={owner} repo={repo} page={page} selected={selected} />
+        <RunArtifacts owner={owner} repo={repo} page={page} />
+      </div>
       <JobDetail key={job.id} owner={owner} repo={repo} page={page} job={job} index={selected} />
     </div>
   );
