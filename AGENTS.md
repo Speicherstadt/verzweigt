@@ -33,9 +33,9 @@ Aus diesem Projekt: `checks` (alle Prüfungen, auch E2E gegen Forgejo im Contain
 - Eine Abhängigkeit hinzufügen, ohne zuerst eigenen Code zu versuchen und den Grund je Paket unter
   „## Neue Abhängigkeiten“ im Pull Request zu nennen.
 - Prozesse der Nutzerin oder des Nutzers stoppen; `sudo` umgehen.
-- Projekt: Den Browser direkt mit Forgejo sprechen lassen (Daten nur über Server-Funktionen, Dateien und Avatare
-  über Verzweigt); HTML aus Forgejo oder einem Repo ungesäubert ausgeben; die CSP lockern oder Inline-Skripte ohne
-  Nonce einbauen; ein Token in den Browser geben; die Forgejo-API in Tests mocken.
+- Projekt: Den Browser direkt mit Forgejo sprechen lassen, außer zur Anmeldung auf dessen Seite (Daten nur über
+  Server-Funktionen, Dateien und Avatare über Verzweigt); HTML aus Forgejo oder einem Repo ungesäubert ausgeben; die
+  CSP lockern oder Inline-Skripte ohne Nonce einbauen; ein Token in den Browser geben; die Forgejo-API in Tests mocken.
 
 ## Bei jeder Änderung
 
