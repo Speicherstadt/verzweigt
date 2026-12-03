@@ -25,6 +25,7 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "commit-split", path: `/acme/showcase/commit/${big}?view=split` },
     { name: "commit-context", path: `/acme/showcase/commit/${context}` },
     { name: "releases", path: "/acme/showcase/releases" },
+    { name: "branches", path: "/acme/showcase/branches" },
     { name: "issues", path: "/acme/showcase/issues" },
     { name: "issues-closed", path: "/acme/showcase/issues?state=closed" },
     { name: "issue", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
@@ -56,6 +57,8 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "inbox-all-acme", path: "/pulls?group=all&owner=acme&filter=broken" },
     { name: "notifications", path: "/notifications?all=true" },
     { name: "repo-signed-in", path: "/acme/showcase" },
+    // Mit Schreibrecht: „Neuer Branch“ und „Löschen“; geändert wird nur in e2e/branches.spec.ts, in eigenen Repos
+    { name: "branches-signed-in", path: "/acme/showcase/branches" },
     { name: "private-repo", path: "/acme/secret" },
     { name: "issue-triage", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
     { name: "issue-new", path: "/acme/showcase/issues/new" },

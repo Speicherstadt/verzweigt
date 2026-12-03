@@ -4,7 +4,7 @@ import { encodePath, type RefKind } from "./paths.ts";
 /**
  * Abbildung zwischen den Seiten von Verzweigt und denen des Forgejo-UI, an einer Stelle (ARCHITECTURE.md,
  * Abgrenzung). Die Pfade folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/src/branch/…,
- * /commit/{sha}, /commits/branch/…, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
+ * /commit/{sha}, /commits/branch/…, /branches, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
  * /milestones, /pulls, /pulls/{index}/commits und /files, /actions und /actions/runs/{index}/jobs/{job},
  * /settings mit /settings/collaboration, /settings/branches, /settings/tags, /settings/hooks, /settings/keys und
  * /settings/actions; /org/{org}/settings/…, /org/{org}/members, /org/{org}/teams/{team} und /user/settings/…; für die Angemeldete / als Dashboard, /issues,
@@ -23,7 +23,7 @@ export type Page =
   | { kind: "tree" | "blob"; owner: string; repo: string; ref: string; refKind: RefKind; path: string }
   | { kind: "commits"; owner: string; repo: string; ref: string; refKind: RefKind; path: string }
   | { kind: "commit"; owner: string; repo: string; sha: string }
-  | { kind: "releases"; owner: string; repo: string }
+  | { kind: "releases" | "branches"; owner: string; repo: string }
   | { kind: "actions"; owner: string; repo: string; workflow?: string; status?: RunStatus }
   | { kind: "action-run"; owner: string; repo: string; number: number; job?: number }
   /** `section` ist der Pfad unter /settings, leer für die allgemeinen Einstellungen */
@@ -102,7 +102,8 @@ export function forgejoUrl(forgejo: string, page: Page): string {
     case "commit":
       return `${forgejo}${repoBase(page.owner, page.repo)}/commit/${encodeURIComponent(page.sha)}`;
     case "releases":
-      return `${forgejo}${repoBase(page.owner, page.repo)}/releases`;
+    case "branches":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/${page.kind}`;
     case "actions":
       return `${forgejo}${repoBase(page.owner, page.repo)}/actions${actionsQuery(page.workflow, page.status)}`;
     case "action-run":

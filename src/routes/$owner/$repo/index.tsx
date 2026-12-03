@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, PackageOpen } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { BookOpen, GitBranch, PackageOpen } from "lucide-react";
 import { CloneButton } from "~/components/CloneButton.tsx";
 import { CommitBar } from "~/components/CommitBar.tsx";
 import { EmptyState } from "~/components/EmptyState.tsx";
@@ -62,6 +62,14 @@ function Overview({ repo }: { repo: Repo }) {
       <div className="flex min-w-0 flex-col gap-5">
         <div className="flex items-center gap-3">
           <RefPicker owner={repo.owner} repo={repo.name} current={current} path="" target="tree" />
+          <Link
+            to="/$owner/$repo/branches"
+            params={{ owner: repo.owner, repo: repo.name }}
+            className="flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground"
+          >
+            <GitBranch aria-hidden="true" className="size-4" />
+            {m.ref_branches()}
+          </Link>
           <span className="flex-1" />
           <GoToFile />
         </div>

@@ -9,7 +9,7 @@ import { FILES } from "./seed-files.ts";
  * Jede Seite läuft durch axe (WCAG 2.1 A und AA), hell und dunkel. checks pages (checks.json) prüft, dass jede Route
  * hier vorkommt; die Pfade stehen in e2e/pages.ts und zur Sicherheit noch einmal hier:
  * "/" "/acme" "/acme/showcase" "/acme/showcase/tree/main/src" "/acme/showcase/blob/main/src/main.ts"
- * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases"
+ * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases" "/acme/showcase/branches"
  * "/acme/showcase/tree/${splat}" "/acme/showcase/blob/${splat}" (Ref und Pfad im Splat)
  * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/pulls"
  * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"

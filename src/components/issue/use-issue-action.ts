@@ -17,7 +17,10 @@ export function invalidateIssueLists(client: QueryClient, owner: string, repo: s
  * Schreibvorgang an einem Issue oder Pull Request; danach lädt die Seite das Issue und die Listen neu, statt den Stand im Browser
  * nachzubauen.
  */
-export function useIssueAction<T>({ owner, repo, number }: IssueKey, action: (variables: T) => Promise<unknown>) {
+export function useIssueAction<T, R = unknown>(
+  { owner, repo, number }: IssueKey,
+  action: (variables: T) => Promise<R>,
+) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: action,

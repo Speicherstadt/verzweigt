@@ -29,6 +29,7 @@ describe("forgejoUrl", () => {
       `${F}/acme/app/commit/abc1234`,
     );
     expect(forgejoUrl(F, { kind: "releases", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/releases`);
+    expect(forgejoUrl(F, { kind: "branches", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/branches`);
   });
 
   it("maps the actions list with its filters and a run with its job", () => {
