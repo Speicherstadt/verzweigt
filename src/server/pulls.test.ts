@@ -246,4 +246,16 @@ describe("toPullSummary", () => {
       waitingOnViewer: true,
     });
   });
+
+  it("wartet nicht auf die Autorin, auch wenn ihr Team angefragt ist", () => {
+    // Forgejo lässt eigene Pull Requests aus „Review angefragt“ heraus (`issue.poster_id <> ?` in
+    // applyReviewRequestedCondition, models/issues/issue_search.go); zustimmen darf sie ohnehin nicht
+    const summary = toPullSummary(
+      path,
+      pull,
+      { checks: "", reviews: [], requiredApprovals: 0 },
+      { login: "alice", teams: [7] },
+    );
+    expect(summary.waitingOnViewer).toBe(false);
+  });
 });
