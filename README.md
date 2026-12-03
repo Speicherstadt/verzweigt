@@ -74,6 +74,9 @@ else.
     <td width="50%"><a href="docs/screenshots/blob-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/blob-dark.png"><img src="docs/screenshots/blob-light.png" alt="Source file with syntax highlighting and line numbers"></picture></a><br><sub><b>Code</b>: highlighted on the server, every line linkable</sub></td>
     <td width="50%"><a href="docs/screenshots/commits-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/commits-dark.png"><img src="docs/screenshots/commits-light.png" alt="Commit history grouped by day"></picture></a><br><sub><b>History</b>: commits grouped by day, for a folder or a file too</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/pulls-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/pulls-dark.png"><img src="docs/screenshots/pulls-light.png" alt="Pull request list with checks, conflicts, review state and the quick filters Ready, Broken and Waiting for me"></picture></a><br><sub><b>Pull requests</b>: checks, conflicts and reviews per row, with quick filters</sub></td>
+  </tr>
 </table>
 
 ## Verzweigt and the alternatives
