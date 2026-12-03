@@ -147,7 +147,8 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   die sich geändert haben (`changedOptions` in `src/lib/repo-settings.ts`): `has_issues: true` ohne `external_tracker`
   schaltete sonst einen externen Tracker auf den eingebauten um (`updateRepoUnits` in `routers/api/v1/repo/repo.go`).
   Angeboten wird nur, was das Repository in der API auch zurückgibt; `allow_manual_merge` und
-  `autodetect_manual_merge` fehlen dort und deshalb in Verzweigt. Nach dem Speichern lädt die Seite neu.
+  `autodetect_manual_merge` fehlen dort und deshalb in Verzweigt. Nach jedem Speichern in den Einstellungen holt die
+  Seite Einstellungen und Repo neu von Forgejo, statt den Stand im Browser nachzubauen (`useSettingsAction`).
 - **Übertragen** darf nur, wer das Repo besitzt (`reqOwner`): die Person selbst, Owner der Organisation
   (`GET /users/{username}/orgs/{org}/permissions`) oder Administratoren der Instanz. Forgejo überträgt sofort oder
   lässt das Ziel zustimmen (`StartRepositoryTransfer`). Annehmen und Ablehnen zeigt der Repo-Kopf, wenn das Ziel das Repo
