@@ -39,8 +39,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   notifications, stars and watching.
 - **Work on issues**: lists with filters, your issues across repositories, opening, commenting with preview, editing,
   closing, labels and milestones.
-- **Review pull requests**: a list that shows checks, conflicts, drafts, the review state and the size of every pull
-  request, with quick filters for what is ready to merge, what is broken (failed checks or a conflict) and, signed
+- **Review pull requests**: a list that shows checks, conflicts, drafts and the review state of every open pull
+  request and the size of all, with quick filters for what is ready to merge, what is broken (failed checks or a conflict) and, signed
   in, what waits for your review; conversation with reviews and checks, commits, files with comments on lines and replies;
   submit a review that comments, approves or requests changes, or approve with one click from the header; merge in
   the styles the repository allows.
