@@ -68,9 +68,15 @@ jobs:
 
   # Gegen ein echtes Forgejo im Container (e2e/server.ts). Direkt auf dem Runner statt im Playwright-Image, weil
   # e2e/forgejo.ts Docker braucht (docker run, docker exec) (CLAUDE.md, Abweichungen)
+  # In drei Teilen auf drei Runnern: Jeder startet sein eigenes Forgejo mit allen Testdaten (rund vier Minuten), die
+  # Tests teilt Playwright mit --shard auf
   e2e:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -92,11 +98,11 @@ jobs:
       # Download hängt
       - run: docker pull "codeberg.org/forgejo/forgejo:$(sed -n 's/.*FORGEJO_VERSION = "\(.*\)".*/\1/p' e2e/forgejo-version.ts)"
       - run: docker pull "$(sed -n 's/.*RUNNER_IMAGE = "\(.*\)".*/\1/p' e2e/runner.ts)"
-      - run: bun run e2e
+      - run: bun run e2e --shard=${{ matrix.shard }}/3
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-bericht
+          name: e2e-bericht-${{ matrix.shard }}
           path: |
             test-results
             playwright-report
