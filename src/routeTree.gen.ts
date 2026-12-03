@@ -14,6 +14,7 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as IssuesRouteImport } from './routes/issues'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PullsRouteImport } from './routes/pulls'
 import { Route as OwnerIndexRouteImport } from './routes/$owner/index'
 import { Route as OwnerRepoRouteRouteImport } from './routes/$owner/$repo/route'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
@@ -77,6 +78,11 @@ const IssuesRoute = IssuesRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PullsRoute = PullsRouteImport.update({
+  id: '/pulls',
+  path: '/pulls',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerIndexRoute = OwnerIndexRouteImport.update({
@@ -289,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/healthz': typeof HealthzRoute
   '/issues': typeof IssuesRoute
   '/notifications': typeof NotificationsRoute
+  '/pulls': typeof PullsRoute
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/user/settings': typeof UserSettingsRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
@@ -335,6 +342,7 @@ export interface FileRoutesByTo {
   '/healthz': typeof HealthzRoute
   '/issues': typeof IssuesRoute
   '/notifications': typeof NotificationsRoute
+  '/pulls': typeof PullsRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
@@ -377,6 +385,7 @@ export interface FileRoutesById {
   '/healthz': typeof HealthzRoute
   '/issues': typeof IssuesRoute
   '/notifications': typeof NotificationsRoute
+  '/pulls': typeof PullsRoute
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/user/settings': typeof UserSettingsRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
@@ -425,6 +434,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/issues'
     | '/notifications'
+    | '/pulls'
     | '/$owner/$repo'
     | '/user/settings'
     | '/api/avatar'
@@ -471,6 +481,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/issues'
     | '/notifications'
+    | '/pulls'
     | '/api/avatar'
     | '/auth/callback'
     | '/auth/login'
@@ -512,6 +523,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/issues'
     | '/notifications'
+    | '/pulls'
     | '/$owner/$repo'
     | '/user/settings'
     | '/api/avatar'
@@ -559,6 +571,7 @@ export interface RootRouteChildren {
   HealthzRoute: typeof HealthzRoute
   IssuesRoute: typeof IssuesRoute
   NotificationsRoute: typeof NotificationsRoute
+  PullsRoute: typeof PullsRoute
   OwnerRepoRouteRoute: typeof OwnerRepoRouteRouteWithChildren
   UserSettingsRouteRoute: typeof UserSettingsRouteRouteWithChildren
   ApiAvatarRoute: typeof ApiAvatarRoute
@@ -604,6 +617,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pulls': {
+      id: '/pulls'
+      path: '/pulls'
+      fullPath: '/pulls'
+      preLoaderRoute: typeof PullsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$owner/': {
@@ -1002,6 +1022,7 @@ const rootRouteChildren: RootRouteChildren = {
   HealthzRoute: HealthzRoute,
   IssuesRoute: IssuesRoute,
   NotificationsRoute: NotificationsRoute,
+  PullsRoute: PullsRoute,
   OwnerRepoRouteRoute: OwnerRepoRouteRouteWithChildren,
   UserSettingsRouteRoute: UserSettingsRouteRouteWithChildren,
   ApiAvatarRoute: ApiAvatarRoute,

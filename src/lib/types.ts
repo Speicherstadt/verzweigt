@@ -372,6 +372,9 @@ export type PullSummary = IssueSummary & {
 
 export type PullList = Page<PullSummary> & { counts: { open: number; closed: number } };
 
+/** Die Inbox über alle Repos (/pulls), mit den Organisationen der Person für die Auswahl des Besitzers */
+export type Inbox = Page<PullSummary> & { orgs: string[] };
+
 /** Die Unterhaltung eines Pull Requests; was das Merge-Panel braucht, steht in MergeState */
 export type PullPage = Omit<IssuePage, "issue"> &
   MergeState & {

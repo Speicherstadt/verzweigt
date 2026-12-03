@@ -11,7 +11,7 @@ import { RelativeTime } from "./RelativeTime.tsx";
 function IssueRow({ issue, showRepo, status }: { issue: IssueSummary; showRepo: boolean; status: ReactNode }) {
   const params = { owner: issue.owner, repo: issue.repo, number: String(issue.number) };
   return (
-    <li className="flex gap-3 border-b border-border-subtle px-4 py-3 last:border-0">
+    <li className="flex gap-3 border-b border-border-subtle px-4 py-3 last:border-0 has-[[data-row-link]:focus-visible]:bg-muted">
       <IssueStateIcon item={issue} className="mt-0.5" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -27,6 +27,8 @@ function IssueRow({ issue, showRepo, status }: { issue: IssueSummary; showRepo: 
           <Link
             to={issue.isPull ? "/$owner/$repo/pulls/$number" : "/$owner/$repo/issues/$number"}
             params={params}
+            // Ziel von j/k in Listen mit Tastatur (useListKeys); die Zeile zeigt den Fokus als Fläche
+            data-row-link
             className="font-medium hover:underline"
           >
             {issue.title}

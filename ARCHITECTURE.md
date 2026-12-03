@@ -125,6 +125,16 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   ([Grenzen der API](ROADMAP.md#grenzen-der-api)). Die Schnellfilter „bereit“, „kaputt“ und „wartet auf mich“
   (Suchparameter `filter`) wirken im Browser auf die geladene Seite; die Entscheidung steht in
   `src/lib/pull-filters.ts`.
+- **Inbox** (`/pulls`, `listInbox` in `src/server/fns/inbox.ts`, Laden in `src/server/inbox.ts`): offene Pull
+  Requests aller Repos aus `GET /repos/issues/search` mit `type=pulls`, je Gruppe `review_requested`, `created` oder
+  ohne Schalter, optional `owner` (`SearchIssues` in `routers/api/v1/repo/issue.go`; einen unbekannten Besitzer
+  beantwortet Forgejo mit 400, deshalb klärt nach einem Fehler `GET /users/{username}`, ob es ihn gibt). Die Suche
+  liefert Issues ohne `mergeable` und Kopf-Commit, je Treffer kommt deshalb `GET …/pulls/{index}`, dann wie in der
+  Liste Status und Reviews (drei Abfragen je Zeile bei 25 Zeilen), je Repo und Ziel-Branch die Pflicht-Zustimmungen
+  und einmal `GET /user/orgs` für die Auswahl des Besitzers. Zustände und Schnellfilter sind dieselben reinen
+  Funktionen (`src/lib/pull-filters.ts`); die Tastatur (`j`/`k`/`Enter`/`o`/`?`) steckt in
+  `src/components/use-list-keys.ts` und `src/lib/inbox.ts`. Gemergtes und Geschlossenes fällt heraus, denn Verzweigt
+  speichert nichts.
 - Die Ansicht holt den Pull Request, seine Reviews mit den Zeilenkommentaren und den kombinierten Status des
   Head-Commits (`src/server/fns/pulls.ts`); die Timeline teilt sie mit den Issues (`src/server/issue-page.ts`).
 - **Zeilenkommentare:** `position` der API ist die Zeile in dem Commit, den Forgejo per Blame findet

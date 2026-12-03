@@ -34,7 +34,7 @@ export const toMilestone = (milestone: S["Milestone"]): Milestone => ({
 });
 
 /** Owner und Name aus der Adresse eines Issues, falls `repository` fehlt (Suche über alle Repos) */
-function repoOf(issue: S["Issue"]): { owner: string; repo: string } {
+export function repoOf(issue: S["Issue"]): { owner: string; repo: string } {
   if (issue.repository?.owner && issue.repository.name)
     return { owner: issue.repository.owner, repo: issue.repository.name };
   const match = /\/repos\/([^/]+)\/([^/]+)\/issues\//.exec(issue.url ?? "");

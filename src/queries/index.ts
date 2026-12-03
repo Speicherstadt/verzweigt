@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
 import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
+import type { InboxGroup } from "~/lib/inbox.ts";
 import { pullRefresh, type Unmergeable } from "~/lib/pull-refresh.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
 import { canManageOrg, getActionsSettings } from "~/server/fns/actions-settings.ts";
@@ -9,6 +10,7 @@ import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts
 import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getFilePatch } from "~/server/fns/diff.ts";
 import { getBlob, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
+import { listInbox } from "~/server/fns/inbox.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
@@ -188,6 +190,9 @@ type MyIssueFilters = {
 
 export const myIssuesQuery = (filters: MyIssueFilters) =>
   queryOptions({ queryKey: ["my-issues", filters], queryFn: () => listMyIssues({ data: filters }) });
+
+export const inboxQuery = (filters: { group: InboxGroup; owner: string; page: number }) =>
+  queryOptions({ queryKey: ["inbox", filters], queryFn: () => listInbox({ data: filters }) });
 
 export const notificationsQuery = (filters: { all: boolean; page: number }) =>
   queryOptions({ queryKey: ["notifications", filters], queryFn: () => listNotifications({ data: filters }) });

@@ -7,13 +7,13 @@ import { encodePath, type RefKind } from "./paths.ts";
  * /commit/{sha}, /commits/branch/…, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
  * /milestones, /pulls, /pulls/{index}/commits und /files, /actions und /actions/runs/{index}/jobs/{job},
  * /settings mit /settings/collaboration, /settings/branches, /settings/tags, /settings/hooks, /settings/keys und
- * /settings/actions; /org/{org}/settings/… und /user/settings/…; für die Angemeldete / als Dashboard, /issues und
- * /notifications).
+ * /settings/actions; /org/{org}/settings/… und /user/settings/…; für die Angemeldete / als Dashboard, /issues,
+ * /pulls und /notifications).
  */
 
 export type Page =
   | { kind: "explore" }
-  | { kind: "dashboard" | "my-issues" | "notifications" }
+  | { kind: "dashboard" | "my-issues" | "my-pulls" | "notifications" }
   | { kind: "issues" | "new-issue" | "milestones"; owner: string; repo: string }
   | { kind: "issue"; owner: string; repo: string; number: number }
   | { kind: "pulls"; owner: string; repo: string }
@@ -68,6 +68,8 @@ export function forgejoUrl(forgejo: string, page: Page): string {
       return `${forgejo}/`;
     case "my-issues":
       return `${forgejo}/issues`;
+    case "my-pulls":
+      return `${forgejo}/pulls`;
     case "notifications":
       return `${forgejo}/notifications`;
     case "issues":

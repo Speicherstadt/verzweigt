@@ -51,6 +51,9 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "dashboard", path: "/" },
     { name: "explore-signed-in", path: "/explore" },
     { name: "my-issues", path: "/issues" },
+    // Inbox über alle Repos: Review von alice angefordert in acme/review-queue (e2e/seed-queue.ts)
+    { name: "inbox", path: "/pulls" },
+    { name: "inbox-all-acme", path: "/pulls?group=all&owner=acme&filter=broken" },
     { name: "notifications", path: "/notifications?all=true" },
     { name: "repo-signed-in", path: "/acme/showcase" },
     { name: "private-repo", path: "/acme/secret" },
