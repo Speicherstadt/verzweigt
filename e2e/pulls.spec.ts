@@ -326,6 +326,18 @@ test.describe("als alice", () => {
     await expect(page.getByText("One small thing.")).toBeVisible();
   });
 
+  test("Zustimmen mit Entwürfen in der geteilten Ansicht behält die Ansicht", async ({ page }) => {
+    const number = await newPull(`Approve in split view ${Date.now()}`);
+    await page.goto(`${REPO}/pulls/${number}/files?view=split`);
+    await page.getByRole("button", { name: "Comment on this line" }).first().click();
+    await page.getByRole("textbox", { name: "Comment on this line" }).fill("Split view note.");
+    await page.getByRole("button", { name: "Add to review" }).click();
+
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("radio", { name: /Approve/ })).toBeChecked();
+    await expect(page).toHaveURL(new RegExp(`/pulls/${number}/files\\?view=split$`));
+  });
+
   test("eigener Pull Request: nur kommentieren, nicht zustimmen", async ({ page }) => {
     await page.goto(`${REPO}/pulls/${PULLS.greeting.number}/files`);
     await expect(page.getByRole("heading", { name: PULLS.greeting.title })).toBeVisible();
