@@ -51,7 +51,8 @@ export function ApproveButton({
       void navigate({
         to: "/$owner/$repo/pulls/$number/files",
         params: { owner, repo, number: String(number) },
-        search: { review: "approve" },
+        // Steht der Klick schon auf den Dateien, bleibt die gewählte Ansicht (einspaltig oder nebeneinander)
+        search: (previous) => ({ ...previous, review: "approve" as const }),
       });
     else approve.mutate();
   };
