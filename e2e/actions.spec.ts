@@ -48,7 +48,9 @@ test.describe("ohne Anmeldung", () => {
 
       await page.getByLabel("Workflow", { exact: true }).selectOption(ACTIONS.waiting);
       await expect(page).toHaveURL(/workflow=waiting\.yml/);
-      const row = runs.getByRole("listitem").filter({ hasText: `#${waiting}` });
+      // Erst wenn die Liste gefiltert ist: Vorher steht dort auch „#N“ als Ref eines Laufs zu Pull Request N
+      await expect(runs.getByRole("listitem").filter({ hasNotText: ACTIONS.waiting })).toHaveCount(0);
+      const row = runs.getByRole("listitem").filter({ hasText: new RegExp(`#${waiting}(?!\\d)`) });
       await expect(row).toContainText(ACTIONS.waiting);
       await expect(row).toContainText("workflow_dispatch");
       await expect(row.getByText("Waiting", { exact: true })).toBeAttached();

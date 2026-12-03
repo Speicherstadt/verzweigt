@@ -10,8 +10,10 @@ const REPO = `/${SEED.org}/${SEED.repo}`;
 const admin = api();
 
 /**
- * Neuer Pull Request des Administrators mit einer neuen Datei; wartet, bis Forgejo ihn geprüft hat. Ziel ist ein
+ * Neuer Pull Request des Administrators mit einer neuen Datei; wartet, bis Forgejo ihn mergeable meldet. Ziel ist ein
  * eigener Branch von main, damit ein Merge die Commit-Liste von main nicht verschiebt (andere Tests zählen sie).
+ * Danach prüft Forgejo ihn meist noch einmal, wenn es die Pushs der beiden neuen Branches aus seiner Warteschlange
+ * abarbeitet; bis dahin ist `mergeable` kurz false. Die Seite lädt dann nach (pullIsSettling), Tests warten darauf.
  */
 async function newPull(title: string): Promise<number> {
   return (await newPullWithBranch(title)).number;
@@ -352,7 +354,8 @@ test.describe("als alice", () => {
     const title = `Merge me ${Date.now()}`;
     const number = await newPull(title);
     await page.goto(`${REPO}/pulls/${number}`);
-    await expect(page.getByText("This branch has no conflicts with the target")).toBeVisible();
+    // Fällt der Aufruf in die zweite Prüfung, steht erst „Cannot be merged right now“; die Seite lädt alle 5 s nach
+    await expect(page.getByText("This branch has no conflicts with the target")).toBeVisible({ timeout: 15_000 });
     await page.getByLabel("Merge style").selectOption("squash");
     await page.getByRole("button", { name: "Merge", exact: true }).click();
     await page.getByRole("button", { name: "Confirm merge" }).click();
