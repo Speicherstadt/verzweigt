@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { DropdownMenu as M } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "~/lib/cn.ts";
@@ -37,6 +38,25 @@ export function DropdownMenuRadioItem({ className, children, ...props }: Compone
       />
       {children}
     </M.RadioItem>
+  );
+}
+
+export function DropdownMenuCheckboxItem({ className, children, ...props }: ComponentProps<typeof M.CheckboxItem>) {
+  return (
+    <M.CheckboxItem
+      className={cn(
+        "flex cursor-default select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-muted",
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden="true" className="flex size-4 items-center justify-center rounded border border-border">
+        <M.ItemIndicator>
+          <Check className="size-3" />
+        </M.ItemIndicator>
+      </span>
+      {children}
+    </M.CheckboxItem>
   );
 }
 

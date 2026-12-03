@@ -1,6 +1,6 @@
 /**
  * Inbox der Pull Requests über alle Repos (/pulls): welche Suche eine Gruppe ist, welche Besitzer zur Auswahl stehen
- * und welche Taste was tut. Die Suche ist GET /repos/issues/search mit `type=pulls` (SearchIssues in
+ * und wohin `j`/`k` die Auswahl bewegen. Die Suche ist GET /repos/issues/search mit `type=pulls` (SearchIssues in
  * routers/api/v1/repo/issue.go): `review_requested` und `created` wirken nur angemeldet, `owner` begrenzt auf die
  * Repos einer Person oder Organisation.
  */
@@ -20,35 +20,6 @@ export function groupFlags(group: InboxGroup): { review_requested?: true; create
 export function ownerChoices(viewer: string, orgs: string[], rows: string[], current: string): string[] {
   const others = [...new Set([...orgs, ...rows, current])].filter((owner) => owner && owner !== viewer);
   return [viewer, ...others.sort((a, b) => a.localeCompare(b))];
-}
-
-export type ListKey = "next" | "previous" | "external" | "help";
-
-/**
- * Taste → Aktion der Liste. Nichts, solange ein Feld oder Dialog den Fokus hat (`ignored`) oder Strg, Alt oder ⌘
- * gedrückt sind; so bleiben Eingaben und die Kürzel von Browser und Befehlspalette unberührt. `Enter` öffnet den
- * fokussierten Link selbst.
- */
-export function listKey(event: {
-  key: string;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  altKey: boolean;
-  ignored: boolean;
-}): ListKey | null {
-  if (event.ignored || event.ctrlKey || event.metaKey || event.altKey) return null;
-  switch (event.key) {
-    case "j":
-      return "next";
-    case "k":
-      return "previous";
-    case "o":
-      return "external";
-    case "?":
-      return "help";
-    default:
-      return null;
-  }
 }
 
 /** Nächste Zeile; ohne Auswahl (-1) beginnt `j` oben und `k` unten, an den Enden bleibt die Auswahl stehen */

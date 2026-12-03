@@ -1,11 +1,13 @@
 import { Languages, Monitor, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { applyMode, type Mode } from "~/lib/preferences.ts";
+import { setShortcutsEnabled, shortcutsEnabled } from "~/lib/shortcuts.ts";
 import { m } from "~/paraglide/messages.js";
 import { getLocale, type Locale, locales, setLocale } from "~/paraglide/runtime.js";
 import { Button } from "./ui/button.tsx";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -18,12 +20,17 @@ const LANGUAGE_NAMES: Record<Locale, string> = { en: "English", de: "Deutsch" };
 
 const modeLabel = (mode: Mode) => ({ system: m.mode_system(), light: m.mode_light(), dark: m.mode_dark() })[mode];
 
-/** Hell/dunkel und Sprache in einem Menü; die Sprache lädt die Seite neu (Paraglide, Cookie) */
+/**
+ * Hell/dunkel, Sprache und die Kürzel mit einer Taste in einem Menü; die Sprache lädt die Seite neu (Paraglide,
+ * Cookie). Den Schalter der Kürzel verlangt WCAG 2.1.4 (src/lib/shortcuts.ts); er steht nur im Browser und wird beim
+ * Öffnen des Menüs gelesen.
+ */
 export function Preferences({ initialMode }: { initialMode: Mode }) {
   const [mode, setMode] = useState<Mode>(initialMode);
+  const [shortcuts, setShortcuts] = useState(true);
   const Icon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => open && setShortcuts(shortcutsEnabled())}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon-sm" aria-label={m.preferences_label()}>
           <Icon aria-hidden="true" />
@@ -56,6 +63,16 @@ export function Preferences({ initialMode }: { initialMode: Mode }) {
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem
+          checked={shortcuts}
+          onCheckedChange={(checked) => {
+            setShortcutsEnabled(checked);
+            setShortcuts(checked);
+          }}
+        >
+          {m.preferences_shortcuts()}
+        </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
