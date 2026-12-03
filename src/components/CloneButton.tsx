@@ -16,8 +16,11 @@ export function useCopy(): [boolean, (text: string) => void] {
   return [copied, copy];
 }
 
-/** Kopier-Knopf mit Haken und einer Ansage für Screenreader; `text` darf den Text erst beim Klick holen */
-export function CopyButton({ text }: { text: () => string | Promise<string> }) {
+/**
+ * Kopier-Knopf mit Haken und einer Ansage für Screenreader; `text` darf den Text erst beim Klick holen. `label`
+ * unterscheidet mehrere Knöpfe auf einer Seite.
+ */
+export function CopyButton({ text, label = m.copy() }: { text: () => string | Promise<string>; label?: string }) {
   const [copied, copy] = useCopy();
   return (
     <>
@@ -25,7 +28,7 @@ export function CopyButton({ text }: { text: () => string | Promise<string> }) {
         variant="outline"
         size="icon-sm"
         onClick={() => void Promise.resolve(text()).then(copy)}
-        aria-label={m.copy()}
+        aria-label={label}
       >
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       </Button>

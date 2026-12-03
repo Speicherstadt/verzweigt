@@ -1,4 +1,5 @@
 import {
+  Bot,
   FolderSync,
   GitBranch,
   KeyRound,
@@ -58,7 +59,8 @@ export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /**
  * Einstellungen einer Organisation und der angemeldeten Person, wie in Forgejo unter /org/{org}/settings und
- * /user/settings. Bisher nur Actions; Profil, Teams und Schlüssel kommen hier dazu (ROADMAP.md, Phase 6).
+ * /user/settings. Bisher Actions und, für die Person, „Agenten verbinden“ (dessen Gegenstück in Forgejo sind die
+ * Tokens unter /user/settings/applications); Profil, Teams und Schlüssel kommen hier dazu (ROADMAP.md, Phase 6).
  */
 export const ORG_SETTINGS_SECTIONS = [
   { key: "actions", to: "/org/$org/settings/actions", forgejo: "actions", label: m.settings_actions, icon: Workflow },
@@ -66,6 +68,7 @@ export const ORG_SETTINGS_SECTIONS = [
 
 export const USER_SETTINGS_SECTIONS = [
   { key: "actions", to: "/user/settings/actions", forgejo: "actions", label: m.settings_actions, icon: Workflow },
+  { key: "agents", to: "/user/settings/agents", forgejo: "applications", label: m.settings_agents, icon: Bot },
 ] as const satisfies readonly Section[];
 
 export type NavSection = Section;

@@ -78,5 +78,6 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "settings-actions", path: "/alice/dotfiles/settings/actions" },
     { name: "org-settings-actions", path: "/org/workshop/settings/actions" },
     { name: "user-settings-actions", path: "/user/settings/actions" },
+    { name: "user-settings-agents", path: "/user/settings/agents" },
   ];
 }
