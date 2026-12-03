@@ -1,3 +1,5 @@
+import type { LoadedDiff } from "./diff-types.ts";
+
 import type { MergeState } from "./merge-types.ts";
 import type { RefKind } from "./paths.ts";
 
@@ -96,24 +98,12 @@ export type Blob =
   | { kind: "binary"; size: number }
   | { kind: "large"; size: number };
 
-export type DiffFile = {
-  oldName: string;
-  newName: string;
-  status: "added" | "deleted" | "modified" | "renamed";
-  additions: number;
-  deletions: number;
-  binary: boolean;
-  /** Unified Diff dieser Datei ab der Zeile „diff --git“; leer, wenn zu groß */
-  patch: string;
-};
+export type { DiffFile, DiffStats, LoadedDiff } from "./diff-types.ts";
 
 export type CommitDetail = CommitSummary & {
   parents: string[];
   committerName: string;
-  stats: { additions: number; deletions: number; files: number };
-  files: DiffFile[];
-  truncated: boolean;
-};
+} & LoadedDiff;
 
 export type ReleaseAsset = { name: string; size: number; downloads: number; url: string };
 
@@ -391,4 +381,4 @@ export type PullPage = Omit<IssuePage, "issue"> &
     checks: { state: CheckState | ""; items: Check[] };
   };
 
-export type PullFiles = { headSha: string; files: DiffFile[]; truncated: boolean };
+export type PullFiles = LoadedDiff & { headSha: string };

@@ -1,12 +1,12 @@
-import type { DiffFile } from "./types.ts";
+import type { DiffFile, DiffStats } from "./types.ts";
 
 /**
  * Zerlegt einen Unified Diff aus git (GET /repos/{owner}/{repo}/git/commits/{sha}.diff) in Dateien. Die Darstellung
  * übernimmt @git-diff-view/react; hier entstehen nur die Abschnitte je Datei und die Zählung für die Übersicht.
  */
 
-/** Ab so vielen Zeilen bekommt eine Datei keinen Patch, sondern den Link zu Forgejo */
-export const MAX_PATCH_LINES = 20_000;
+/** Ab so vielen geänderten Zeilen ist eine Datei anfangs eingeklappt und ihr Patch wird nachgeladen */
+export const LARGE_FILE_LINES = 400;
 
 const HEADER = /^diff --git a\/(.*) b\/(.*)$/;
 
@@ -14,7 +14,8 @@ function unquote(name: string): string {
   return name.startsWith('"') && name.endsWith('"') ? name.slice(1, -1) : name;
 }
 
-function parseFile(lines: string[]): DiffFile {
+/** Eine Datei ab der Zeile „diff --git“; genügt auch der Kopf allein (ohne Abschnitte) für die Namen */
+export function parseFile(lines: string[]): DiffFile {
   const header = HEADER.exec(lines[0] ?? "");
   let oldName = unquote(header?.[1] ?? "");
   let newName = unquote(header?.[2] ?? "");
@@ -38,8 +39,17 @@ function parseFile(lines: string[]): DiffFile {
     } else if (line.startsWith("rename to ")) newName = line.slice("rename to ".length);
     else if (line.startsWith("Binary files ") || line === "GIT binary patch") binary = true;
   }
-  const patch = lines.length > MAX_PATCH_LINES ? "" : lines.join("\n");
-  return { oldName, newName, status, additions, deletions, binary, patch };
+  return {
+    oldName,
+    newName,
+    status,
+    additions,
+    deletions,
+    binary,
+    generated: false,
+    deferred: false,
+    patch: lines.join("\n"),
+  };
 }
 
 /** Teilt den Diff an jeder Zeile „diff --git“ */
@@ -63,21 +73,30 @@ function trimTrailingEmpty(lines: string[]): string[] {
 }
 
 /** Summe der Zeilen und Dateien für den Kopf der Commit-Ansicht */
-export function diffStats(files: DiffFile[]): { additions: number; deletions: number; files: number } {
+export function diffStats(files: DiffFile[]): DiffStats {
   return files.reduce(
     (sum, file) => ({
-      additions: sum.additions + file.additions,
-      deletions: sum.deletions + file.deletions,
+      additions: sum.additions + (file.additions ?? 0),
+      deletions: sum.deletions + (file.deletions ?? 0),
       files: sum.files + 1,
     }),
     { additions: 0, deletions: 0, files: 0 },
   );
 }
 
-/** Ob eine Datei anfangs eingeklappt ist: große Dateien und alles nach den ersten Dateien eines großen Commits */
+/** Erzeugte Dateien und solche mit mehr als LARGE_FILE_LINES geänderten Zeilen: eingeklappt, Patch kommt später */
+export function isHeavy(file: DiffFile): boolean {
+  return file.generated || (file.additions ?? 0) + (file.deletions ?? 0) > LARGE_FILE_LINES;
+}
+
+/** Schwere Dateien ohne Patch, damit er nicht in der ersten Antwort an den Browser steckt; Binärdateien bleiben */
+export function deferHeavy(files: DiffFile[]): DiffFile[] {
+  return files.map((file) => (isHeavy(file) && !file.binary ? { ...file, patch: "", deferred: true } : file));
+}
+
+/** Ob eine Datei anfangs eingeklappt ist: schwere Dateien und alles nach den ersten Dateien eines großen Commits */
 export function collapsedByDefault(file: DiffFile, index: number, total: number): boolean {
-  const changed = file.additions + file.deletions;
-  return file.patch === "" || changed > 400 || (total > 20 && index >= 10);
+  return file.patch === "" || isHeavy(file) || (total > 20 && index >= 10);
 }
 
 const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/;

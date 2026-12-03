@@ -45,16 +45,21 @@ export const draftKey = (owner: string, repo: string, number: number) => `verzwe
 /**
  * Legt Entwürfe an ihre Zeile im aktuellen Diff. Nach einem Push kann sich die Nummer verschoben haben: Steht an ihr
  * nicht mehr derselbe Inhalt, wandert der Entwurf zu der einzigen Zeile mit diesem Inhalt; gibt es keine oder mehrere,
- * bleibt er übrig (`stray`) und geht nicht mit dem Review hinaus, damit er nicht an fremdem Code landet.
+ * bleibt er übrig (`stray`) und geht nicht mit dem Review hinaus, damit er nicht an fremdem Code landet. Ist der
+ * Patch einer Datei noch nicht geladen (`null`), bleibt ihr Entwurf unverändert.
  */
 export function placeDrafts(
-  files: { paths: { old: string; new: string }; patch: string }[],
+  files: { paths: { old: string; new: string }; patch: string | null }[],
   drafts: Draft[],
 ): { placed: Draft[]; stray: Draft[] } {
   const placed: Draft[] = [];
   const stray: Draft[] = [];
   for (const draft of drafts) {
     const file = files.find((candidate) => candidate.paths[draft.side] === draft.path);
+    if (file?.patch === null) {
+      placed.push(draft);
+      continue;
+    }
     const line = file ? lineOf(file.patch, draft) : null;
     if (line === null) stray.push(draft);
     else placed.push(line === draft.line ? draft : { ...draft, line });

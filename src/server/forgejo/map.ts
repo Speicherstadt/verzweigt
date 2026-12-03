@@ -1,4 +1,4 @@
-import type { CommitSummary, Entry, Owner, Repo, RepoSummary, Viewer } from "../../lib/types.ts";
+import type { CommitSummary, DiffFile, Entry, Owner, Repo, RepoSummary, Viewer } from "../../lib/types.ts";
 import type { components } from "./schema.gen.ts";
 
 /** Übersetzt Antworten von Forgejo in die kleinen Typen der Oberfläche (src/lib/types.ts) */
@@ -108,4 +108,36 @@ export function toCommitSummary(commit: S["Commit"]): CommitSummary {
     authorAvatar: commit.author?.avatar_url ?? "",
     date: commit.commit?.author?.date ?? commit.created ?? "",
   };
+}
+
+const LISTED: Pick<DiffFile, "binary" | "generated" | "deferred" | "patch"> = {
+  binary: false,
+  generated: false,
+  deferred: true,
+  patch: "",
+};
+
+/**
+ * Datei aus GET /repos/{owner}/{repo}/pulls/{index}/files, ohne Patch (ToChangedFile in services/convert/convert.go:
+ * changed, unchanged und copied zeigt Verzweigt als geändert; den alten Namen nennt Forgejo nur beim Umbenennen)
+ */
+export function toListedPullFile(file: S["ChangedFile"]): DiffFile {
+  const name = file.filename ?? "";
+  const status =
+    file.status === "added" || file.status === "deleted" || file.status === "renamed" ? file.status : "modified";
+  return {
+    ...LISTED,
+    oldName: file.previous_filename || name,
+    newName: name,
+    status,
+    additions: file.additions ?? 0,
+    deletions: file.deletions ?? 0,
+  };
+}
+
+/** Datei aus GET /repos/{owner}/{repo}/git/commits/{sha}?files=true, ohne Zeilen (CommitAffectedFiles) */
+export function toListedCommitFile(file: S["CommitAffectedFiles"]): DiffFile {
+  const name = file.filename ?? "";
+  const status = file.status === "added" ? "added" : file.status === "removed" ? "deleted" : "modified";
+  return { ...LISTED, oldName: name, newName: name, status, additions: null, deletions: null };
 }

@@ -42,9 +42,24 @@
     }
   ],
   "diff_too_large": "Der Diff ist zu groß für die Anzeige.",
-  "diff_truncated": "Der Diff ist zu groß, nicht alle Dateien werden gezeigt. Den Rest zeigt Forgejo.",
+  "diff_truncated": "Der Diff ist größer als 8 MB: Geladen ist nur die Liste der Dateien, die Änderungen einer Datei kommen beim Aufklappen.",
   "diff_unified": "Einspaltig",
   "diff_view": "Darstellung des Diffs",
+  "diff_generated": "erzeugt",
+  "diff_lines_shown": "{shown} von {total} Zeilen angezeigt",
+  "diff_load_failed": "Die Änderungen dieser Datei ließen sich nicht laden.",
+  "diff_loading": "Änderungen werden geladen …",
+  "diff_omitted": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} weitere Datei fehlt in der Liste; Forgejo zeigt alle.",
+        "n=other": "{count} weitere Dateien fehlen in der Liste; Forgejo zeigt alle."
+      }
+    }
+  ],
+  "diff_show_more": "Weitere Zeilen anzeigen",
   "download": "Herunterladen",
   "error_back_home": "Zurück zu Erkunden",
   "error_forbidden_text": "Das Repo ist privat oder du hast keinen Zugriff.",

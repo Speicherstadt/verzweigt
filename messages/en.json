@@ -42,9 +42,24 @@
     }
   ],
   "diff_too_large": "This diff is too large to show.",
-  "diff_truncated": "The diff is too large; not all files are shown. Open it in Forgejo for the rest.",
+  "diff_truncated": "The diff is larger than 8 MB: only the list of files is loaded, and the changes to a file load when you expand it.",
   "diff_unified": "Unified",
   "diff_view": "Diff layout",
+  "diff_generated": "generated",
+  "diff_lines_shown": "{shown} of {total} lines shown",
+  "diff_load_failed": "The changes to this file could not be loaded.",
+  "diff_loading": "Loading the changes…",
+  "diff_omitted": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} more file is not listed; Forgejo shows all files.",
+        "n=other": "{count} more files are not listed; Forgejo shows all files."
+      }
+    }
+  ],
+  "diff_show_more": "Show more lines",
   "download": "Download",
   "error_back_home": "Back to explore",
   "error_forbidden_text": "This repository is private or you don't have access.",

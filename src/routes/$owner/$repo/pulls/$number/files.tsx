@@ -1,21 +1,21 @@
 import { SplitSide } from "@git-diff-view/react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
-import { Columns2, MessageSquare, Rows3, TriangleAlert } from "lucide-react";
+import { MessageSquare, TriangleAlert } from "lucide-react";
 import { z } from "zod";
+import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { type DiffAnnotations, DiffViewer } from "~/components/DiffViewer.tsx";
 import { commentEditor, issuePermissions } from "~/components/issue/permissions.ts";
 import { DraftForm, LineNotesView } from "~/components/pull/LineNotes.tsx";
 import { ReviewDialog } from "~/components/pull/ReviewDialog.tsx";
 import { useReviewDrafts } from "~/components/pull/use-review-drafts.ts";
-import { Button, buttonVariants } from "~/components/ui/button.tsx";
-import { cn } from "~/lib/cn.ts";
-import { diffStats, lineInPatch } from "~/lib/diff.ts";
+import { Button } from "~/components/ui/button.tsx";
+import { lineInPatch } from "~/lib/diff.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
 import { type LineNotes, notesForFile, placeDrafts, threadFits } from "~/lib/review-drafts.ts";
-import type { DiffFile } from "~/lib/types.ts";
+import type { DiffFile, ReviewThread } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
+import { type DiffOrigin, filePatchQuery, pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
 
 const searchSchema = z.object({
   view: z.enum(["split", "unified"]).default("unified").catch("unified"),
@@ -48,25 +48,13 @@ function PullFiles() {
   const mayEdit = commentEditor(page, viewer);
   // Reviews nimmt Forgejo von jeder angemeldeten Person mit Leserecht, nicht im archivierten Repo
   const canReview = viewer !== null && !page.archived && !page.issue.merged && page.issue.state === "open";
-  // Die alte Seite einer umbenannten Datei hat in Forgejo den alten Pfad
-  const pathsOf = (file: DiffFile) => ({ old: file.oldName || file.newName, new: file.newName || file.oldName });
-  const patches = new Map(
-    diff.files.flatMap((file) => {
-      const paths = pathsOf(file);
-      return [
-        [`old\u0000${paths.old}`, file.patch],
-        [`new\u0000${paths.new}`, file.patch],
-      ] as const;
-    }),
-  );
-  const elsewhere = page.threads.filter(
-    (thread) => !threadFits(thread, patches.get(`${thread.side}\u0000${thread.path}`) ?? ""),
-  ).length;
+  const origin = { owner: params.owner, repo: params.repo, sha: diff.headSha, pull: number };
+  const patchOf = useKnownPatches(origin, diff.files);
+  const elsewhere = countElsewhere(page.threads, diff.files, patchOf);
   const { placed, stray } = placeDrafts(
-    diff.files.map((file) => ({ paths: pathsOf(file), patch: file.patch })),
+    diff.files.map((file) => ({ paths: pathsOf(file), patch: patchOf(file) })),
     drafts.drafts,
   );
-  const stats = diffStats(diff.files);
   const annotate = (file: DiffFile): DiffAnnotations<LineNotes> => {
     const paths = pathsOf(file);
     const draft = (side: SplitSide, line: number, body: string) => {
@@ -107,12 +95,8 @@ function PullFiles() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <p className="text-muted-foreground">
-          {m.diff_summary({ files: stats.files })}{" "}
-          <span className="font-mono text-added-foreground">+{stats.additions}</span>{" "}
-          <span className="font-mono text-deleted-foreground">−{stats.deletions}</span>
-        </p>
-        <ViewSwitch view={view} />
+        <DiffSummary stats={diff.stats} />
+        <DiffViewSwitch view={view} />
         {canReview ? (
           <ReviewDialog
             owner={params.owner}
@@ -141,48 +125,40 @@ function PullFiles() {
           </Link>
         </p>
       ) : null}
-      {diff.truncated ? (
-        <p className="flex items-center gap-2 rounded-lg bg-warning px-4 py-3 text-warning-foreground">
-          <TriangleAlert aria-hidden="true" className="size-4" />
-          {m.diff_truncated()}
-        </p>
-      ) : null}
-      <DiffViewer
-        owner={params.owner}
-        repo={params.repo}
-        sha={diff.headSha}
-        files={diff.files}
-        mode={view}
-        annotate={annotate}
-      />
+      <DiffTruncated truncated={diff.truncated} omitted={diff.omitted} />
+      <DiffViewer origin={origin} files={diff.files} mode={view} annotate={annotate} />
     </div>
   );
 }
 
-/** Diff einspaltig oder nebeneinander; die Wahl steht in der Adresse */
-function ViewSwitch({ view }: { view: "split" | "unified" }) {
-  return (
-    <fieldset className="ml-auto flex rounded-md border border-border p-0.5">
-      <legend className="sr-only">{m.diff_view()}</legend>
-      {(["unified", "split"] as const).map((mode) => (
-        <Link
-          key={mode}
-          to="."
-          search={{ view: mode }}
-          replace
-          aria-current={view === mode ? "true" : undefined}
-          className={cn(
-            buttonVariants({ variant: "ghost", size: "sm" }),
-            "h-7",
-            view === mode ? "bg-muted text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {mode === "split" ? <Columns2 aria-hidden="true" /> : <Rows3 aria-hidden="true" />}
-          {mode === "split" ? m.diff_split() : m.diff_unified()}
-        </Link>
-      ))}
-    </fieldset>
+// Die alte Seite einer umbenannten Datei hat in Forgejo den alten Pfad
+const pathsOf = (file: DiffFile) => ({ old: file.oldName || file.newName, new: file.newName || file.oldName });
+
+/** Patch je Datei, nachgeladene aus dem Cache, ohne selbst zu laden; null heißt: noch nicht geladen */
+function useKnownPatches(origin: DiffOrigin, files: DiffFile[]): (file: DiffFile) => string | null {
+  const deferred = files.filter((file) => file.deferred);
+  const loaded = useQueries({
+    queries: deferred.map((file) => ({ ...filePatchQuery(origin, file.newName), enabled: false })),
+  });
+  const patches = new Map(deferred.map((file, index) => [file.newName, loaded[index]?.data?.file?.patch ?? null]));
+  return (file) => (file.deferred ? (patches.get(file.newName) ?? null) : file.patch);
+}
+
+/** Fäden, die nicht in den Diff passen; an Dateien, deren Patch noch nicht geladen ist, zählen sie nicht */
+function countElsewhere(threads: ReviewThread[], files: DiffFile[], patchOf: (file: DiffFile) => string | null) {
+  const patches = new Map(
+    files.flatMap((file) => {
+      const paths = pathsOf(file);
+      return [
+        [`old\u0000${paths.old}`, patchOf(file)],
+        [`new\u0000${paths.new}`, patchOf(file)],
+      ] as const;
+    }),
   );
+  return threads.filter((thread) => {
+    const patch = patches.get(`${thread.side}\u0000${thread.path}`);
+    return patch !== null && !threadFits(thread, patch ?? "");
+  }).length;
 }
 
 /** Entwürfe, deren Zeile es nach einem Push nicht mehr gibt; sie gehen nicht mit dem Review hinaus */
