@@ -26,8 +26,8 @@ all settings [Configuration](configuration.md).
 
 ## What it does today
 
-Verzweigt covers code, issues and pull requests (phases 1 to 3 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md))
-Forgejo Actions and repository settings:
+Verzweigt covers code, issues and pull requests (phases 1 to 3 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)),
+Forgejo Actions and repository settings (the first part of phase 4):
 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
 - **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
@@ -48,8 +48,8 @@ Forgejo Actions and repository settings:
   read, write or admin access and, in organisations, teams; deploy keys; rules for protected branches (who may push,
   required approvals, status checks, signed commits, protected files) and protected tags.
 
-Secrets, variables, runners, webhooks and push mirrors follow in the next phase. Until then every page links to the same page in
-Forgejo.
+Secrets, variables, runners, webhooks and push mirrors follow later in phase 4. Until then every page links to the same
+page in Forgejo.
 
 ## How it works
 
