@@ -159,8 +159,37 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   `repo_admin_change_team_access` erlaubt), Deploy Keys, Branch-Schutz (`/branch_protections`, der Regelname lässt sich
   nicht ändern) und Tag-Schutz. In den Listen der Regeln bearbeitet Verzweigt Benutzernamen; Teams und die Listen für
   Merge und Zustimmung lässt es beim Speichern unverändert.
-- **Ablehnungen** von Forgejo (403, 404, 409, 422, 423) werden über die Meldung auf eigene Gründe abgebildet
+- **Webhooks** (`/settings/hooks`): Forgejo und Gitea legt Verzweigt an und bearbeitet sie; andere Arten brauchen
+  eigene Felder und öffnen Forgejo. Die API kennt kein „alle Ereignisse“ (`ChooseEvents` ist immer gesetzt,
+  `routers/api/v1/utils/hook.go`); „alle“ schickt jedes Ereignis einzeln (`eventsToApi` in `src/lib/webhooks.ts`).
+  Secret und Art setzt nur das Anlegen; beim Bearbeiten schickt der Server den gespeicherten Authorization-Header mit,
+  weil `editHook` ihn sonst löscht. Die Testzustellung (`POST …/hooks/{id}/tests`) meldet nur die Annahme; den Verlauf
+  der Zustellungen liefert die API nicht.
+- **Mirrors** (`/settings/mirrors`, im Forgejo-UI auf der allgemeinen Seite): Push-Mirrors anlegen, löschen und alle
+  abgleichen (`push_mirrors-sync` wartet, bis alle durch sind); bearbeiten kann die API sie nicht. Bei einem Pull-Mirror
+  der Abstand (`mirror_interval` über `PATCH /repos/{owner}/{repo}`) und „Jetzt abgleichen“ (`mirror-sync`, im
+  Hintergrund).
+- **Ablehnungen** von Forgejo (400, 401, 403, 404, 409, 422, 423) werden über die Meldung auf eigene Gründe abgebildet
   (`settingsFailure` in `src/server/settings.ts`); die rohe Meldung erscheint nie.
+
+### Actions-Einstellungen für Repo, Organisation und Person
+
+- **Drei Ebenen, eine API.** Secrets, Variablen und Runner liegen unter `/repos/{owner}/{repo}/actions`,
+  `/orgs/{org}/actions` und `/user/actions` mit denselben Antworten (`addActionsRoutes` in `routers/api/v1/api.go`).
+  Verzweigt beschreibt die Ebene als `ActionsScope` (`src/lib/actions-settings.ts`); die Aufrufe
+  (`src/server/actions-settings-calls.ts`) setzen den Anfang des Pfads davor und dieselben Komponenten zeigen alle drei.
+- **Rechte:** Am Repo verlangt die API den Owner (`reqOwner(unit.TypeActions)`), nicht nur Admin-Rechte; Admins
+  bekommen auf `/$owner/$repo/settings/actions` einen Hinweis mit dem Weg ins Forgejo-UI (`isOwner` in den
+  Einstellungen). Organisationen nur für Owner (`reqOrgOwnership`): das Layout `/org/$org/settings` prüft
+  `GET /users/{username}/orgs/{org}/permissions` und antwortet sonst mit 404; ihr Profil zeigt Ownern „Einstellungen“.
+  `/user/settings` zeigt nur die eigenen, erreichbar über das Konto-Menü.
+- **Rahmen für Phase 5:** `/org/$org/settings` und `/user/settings` folgen den Pfaden von Forgejo und haben eine
+  Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`; bisher nur
+  mit Actions, ohne Unterseite leiten sie dorthin weiter. Profil, Teams und Schlüssel kommen als weitere Einträge dazu.
+- **Secrets** zeigen nur Namen; derselbe Name ersetzt den Wert. **Runner** registriert `POST …/runners`
+  (`RegisterRunner`, seit Forgejo 15 statt des Registrierungstokens): UUID und Token zeigt die Seite einmal als
+  Ausschnitt der Konfiguration von forgejo-runner. Die Liste fragt mit `visible=true` und zeigt auch Runner der
+  Organisation und Instanz; löschen lassen sich nur eigene. Name, Beschreibung und Labels ändert nur das Forgejo-UI.
 
 ### Theming
 
@@ -221,7 +250,7 @@ deploy/             compose.yml und Podman-Quadlet
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
 - **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
-  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, Workflows für Actions mit einem Forgejo-Runner, ein Repo mit Einstellungen und Regeln), keine Mocks;
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, Workflows für Actions mit einem Forgejo-Runner, ein Repo mit Einstellungen, Regeln, Webhook und Push-Mirror, Secrets und Variablen auf allen drei Ebenen), keine Mocks;
   angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in

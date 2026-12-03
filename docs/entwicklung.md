@@ -66,7 +66,10 @@ Runner. Läuft der Runner nicht oder hängt er an einem alten Forgejo-Container,
 neuen.
 Die Einstellungen prüft axe in `acme/governance` (`e2e/seed-settings.ts`), in dem alice Admin ist, mit einer Regel für
 `main`, einem geschützten Tag und einem Deploy Key; Tests, die Einstellungen ändern, legen eigene Repos von alice an,
-damit diese Daten gleich bleiben.
+damit diese Daten gleich bleiben. Dazu kommen dort ein Webhook und ein Push-Mirror, ein Secret und eine Variable an
+`alice/dotfiles`, bei alice selbst und in der Organisation `workshop`, deren Owner alice ist (`e2e/seed-operations.ts`).
+Tests für Webhooks, Mirrors und Actions-Einstellungen legen eigene private Repos und Organisationen an und löschen sie
+am Ende wieder.
 Die Container bleiben stehen und werden beim nächsten Lauf wiederverwendet; die Daten früherer Läufe bleiben darin.
 Schlagen Listen-Tests nach vielen Läufen fehl, `docker rm -f verzweigt-e2e-forgejo verzweigt-e2e-runner` und neu
 starten.

@@ -26,8 +26,8 @@ all settings [Configuration](configuration.md).
 
 ## What it does today
 
-Verzweigt covers code, issues and pull requests (phases 1 to 3 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)),
-Forgejo Actions and repository settings (the first part of phase 4):
+Verzweigt covers code, issues, pull requests and running repositories (phases 1 to 4 of the
+[roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)):
 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
 - **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
@@ -47,9 +47,14 @@ Forgejo Actions and repository settings (the first part of phase 4):
   styles and other pull request defaults; the default branch; rename, transfer and archive. Add collaborators with
   read, write or admin access and, in organisations, teams; deploy keys; rules for protected branches (who may push,
   required approvals, status checks, signed commits, protected files) and protected tags.
+- **Connect a repository**: webhooks of type Forgejo or Gitea for push, all or chosen events, with a branch filter and
+  a test delivery; push mirrors to other servers, synced at an interval, on every push or on demand; the interval of a
+  pull mirror and syncing it now.
+- **Configure Forgejo Actions** for a repository (as its owner), an organization (as its owner) or yourself: secrets,
+  whose values Forgejo never shows again; variables; runners with their status, registered with a configuration
+  snippet for forgejo-runner and deleted when no longer needed. Your own settings are in the account menu.
 
-Secrets, variables, runners, webhooks and push mirrors follow later in phase 4. Until then every page links to the same
-page in Forgejo.
+Accounts and organizations follow in phase 6. Until then every page links to the same page in Forgejo.
 
 ## How it works
 
