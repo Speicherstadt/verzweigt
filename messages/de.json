@@ -1078,5 +1078,52 @@
   "reviewer_failed_closed": "An geschlossenen oder gemergten Pull Requests lassen sich keine Reviews anfordern.",
   "reviewer_failed_forbidden": "Du darfst Review-Anfragen nicht ändern.",
   "reviewer_failed_not_found": "Eine Person mit diesem Namen gibt es nicht.",
-  "reviewer_failed_unknown": "Forgejo konnte die Review-Anfrage nicht ändern. Versuche es später noch einmal."
+  "reviewer_failed_unknown": "Forgejo konnte die Review-Anfrage nicht ändern. Versuche es später noch einmal.",
+  "pull_new": "Neuer Pull Request",
+  "branch_compare": "Vergleichen",
+  "branch_compare_named": "{name} vergleichen",
+  "compare_title": "Änderungen vergleichen",
+  "compare_text": "Wähle zwei Branches, um zu sehen, was sich geändert hat, und einen Pull Request zu eröffnen.",
+  "compare_base": "Basis",
+  "compare_head": "Vergleich",
+  "compare_commits": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} Commit",
+        "n=other": "{count} Commits"
+      }
+    }
+  ],
+  "compare_commits_more": "Die neuesten {shown} Commits.",
+  "compare_files": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} Datei geändert",
+        "n=other": "{count} Dateien geändert"
+      }
+    }
+  ],
+  "compare_files_hint": "Den Diff Zeile für Zeile zeigt der Pull Request, sobald er angelegt ist.",
+  "compare_create_heading": "Pull Request eröffnen",
+  "compare_create": "Pull Request erstellen",
+  "compare_sign_in": "zum Erstellen eines Pull Requests.",
+  "compare_exists": "Für diese Branches ist schon ein Pull Request offen.",
+  "compare_exists_link": "Zu #{number}",
+  "compare_failed_no_changes": "Zwischen diesen Branches gibt es keine Änderungen.",
+  "compare_failed_not_found": "Einen der Branches gibt es nicht mehr.",
+  "compare_failed_forbidden": "Du darfst in diesem Repository keine Pull Requests erstellen.",
+  "compare_failed_invalid": "Forgejo hat den Pull Request abgelehnt.",
+  "compare_failed_unknown": "Der Pull Request ließ sich nicht erstellen. Versuch es noch einmal.",
+  "compare_same_title": "Wähle zwei verschiedene Branches",
+  "compare_same_text": "Rechts kommt der Branch mit deinen Änderungen.",
+  "compare_missing_title": "Branch nicht gefunden",
+  "compare_missing_text": "Einen der Branches gibt es in diesem Repository nicht.",
+  "compare_nothing_title": "Nichts zu vergleichen",
+  "compare_nothing_text": "{head} hat keine Commits, die {base} fehlen.",
+  "compare_fork_title": "Forks gehen hier nicht",
+  "compare_fork_text": "Verzweigt vergleicht Branches dieses Repositorys. Pull Requests aus einem Fork eröffnest du in Forgejo."
 }

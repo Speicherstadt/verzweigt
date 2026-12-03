@@ -49,7 +49,7 @@ function BranchesPage() {
         {adding ? (
           <NewBranchForm repoKey={params} defaultBranch={repo.defaultBranch} onClose={() => setAdding(false)} />
         ) : null}
-        <BranchList repoKey={params} rows={data.items} canWrite={canWrite} />
+        <BranchList repoKey={params} rows={data.items} canWrite={canWrite} defaultBranch={repo.defaultBranch} />
       </section>
       <Pagination
         page={data.page}

@@ -1078,5 +1078,52 @@
   "reviewer_failed_closed": "Reviews can't be requested on a closed or merged pull request.",
   "reviewer_failed_forbidden": "You don't have permission to change review requests.",
   "reviewer_failed_not_found": "There is no user with that name.",
-  "reviewer_failed_unknown": "Forgejo couldn't change the review request. Try again later."
+  "reviewer_failed_unknown": "Forgejo couldn't change the review request. Try again later.",
+  "pull_new": "New pull request",
+  "branch_compare": "Compare",
+  "branch_compare_named": "Compare {name}",
+  "compare_title": "Compare changes",
+  "compare_text": "Choose two branches to see what changed and to open a pull request.",
+  "compare_base": "Base",
+  "compare_head": "Compare",
+  "compare_commits": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} commit",
+        "n=other": "{count} commits"
+      }
+    }
+  ],
+  "compare_commits_more": "Showing the newest {shown} commits.",
+  "compare_files": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} file changed",
+        "n=other": "{count} files changed"
+      }
+    }
+  ],
+  "compare_files_hint": "The line-by-line diff appears on the pull request once it is created.",
+  "compare_create_heading": "Open a pull request",
+  "compare_create": "Create pull request",
+  "compare_sign_in": "to create a pull request.",
+  "compare_exists": "A pull request for these branches is already open.",
+  "compare_exists_link": "Go to #{number}",
+  "compare_failed_no_changes": "There are no changes between these branches.",
+  "compare_failed_not_found": "One of the branches no longer exists.",
+  "compare_failed_forbidden": "You may not create pull requests in this repository.",
+  "compare_failed_invalid": "Forgejo rejected the pull request.",
+  "compare_failed_unknown": "The pull request could not be created. Try again.",
+  "compare_same_title": "Choose two different branches",
+  "compare_same_text": "Pick the branch with your changes on the right.",
+  "compare_missing_title": "Branch not found",
+  "compare_missing_text": "One of the branches doesn't exist in this repository.",
+  "compare_nothing_title": "Nothing to compare",
+  "compare_nothing_text": "{head} has no commits that {base} doesn't have.",
+  "compare_fork_title": "Forks aren't supported here",
+  "compare_fork_text": "Verzweigt compares branches of this repository. Open pull requests from a fork in Forgejo."
 }
