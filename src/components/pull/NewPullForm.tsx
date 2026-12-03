@@ -77,7 +77,7 @@ export function NewPullForm({
         value={body}
         onChange={setBody}
         label={m.issue_body_label()}
-        placeholder={m.issue_body_placeholder()}
+        placeholder={m.pull_body_placeholder()}
         onSubmitShortcut={submit}
       />
       {failure ? <FailureText repoKey={repoKey} failure={failure} /> : null}

@@ -218,6 +218,7 @@
   "editor_preview": "Vorschau",
   "editor_write": "Schreiben",
   "issue_body_label": "Beschreibung",
+  "pull_body_placeholder": "Beschreib den Pull Request (Markdown)",
   "issue_body_placeholder": "Beschreib das Issue (Markdown)",
   "issue_close": "Issue schließen",
   "issue_close_with_comment": "Mit Kommentar schließen",

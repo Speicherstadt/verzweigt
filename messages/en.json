@@ -218,6 +218,7 @@
   "editor_preview": "Preview",
   "editor_write": "Write",
   "issue_body_label": "Description",
+  "pull_body_placeholder": "Describe the pull request (Markdown)",
   "issue_body_placeholder": "Describe the issue (Markdown)",
   "issue_close": "Close issue",
   "issue_close_with_comment": "Close with comment",
