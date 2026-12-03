@@ -1,5 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { CircleCheck, CircleDot, GitCommitHorizontal, Link2, Milestone, Pencil, Tag, UserRound } from "lucide-react";
+import {
+  CircleCheck,
+  CircleDot,
+  GitCommitHorizontal,
+  GitMerge,
+  Link2,
+  Milestone,
+  Pencil,
+  Tag,
+  UserRound,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import type { TimelineItem } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -71,6 +81,27 @@ function describeEvent(item: TimelineItem, owner: string, repo: string): { icon:
           </>
         ),
       };
+    case "push":
+      return {
+        icon: <GitCommitHorizontal aria-hidden="true" />,
+        text: (
+          <>
+            {item.forcePush ? m.timeline_force_pushed() : m.timeline_pushed({ count: item.commits.length })}
+            {item.commits.slice(0, 3).map((sha) => (
+              <Link
+                key={sha}
+                to="/$owner/$repo/commit/$sha"
+                params={{ owner, repo, sha }}
+                className="font-mono text-xs text-foreground hover:underline"
+              >
+                {sha.slice(0, 10)}
+              </Link>
+            ))}
+          </>
+        ),
+      };
+    case "merge":
+      return { icon: <GitMerge aria-hidden="true" />, text: m.timeline_merged() };
     default:
       return { icon: <Link2 aria-hidden="true" />, text: refText(item) };
   }
@@ -85,12 +116,11 @@ function milestoneText(item: TimelineItem): string {
 function refText(item: TimelineItem): ReactNode {
   const ref = item.ref;
   if (!ref) return m.timeline_referenced();
-  // Ein Pull Request öffnet bis Phase 3 als Issue: Die API liefert ihn auch unter /issues/{index}
   return (
     <>
       {m.timeline_referenced_from()}
       <Link
-        to="/$owner/$repo/issues/$number"
+        to={ref.isPull ? "/$owner/$repo/pulls/$number" : "/$owner/$repo/issues/$number"}
         params={{ owner: ref.owner, repo: ref.repo, number: String(ref.number) }}
         className="min-w-0 truncate text-foreground hover:underline"
       >

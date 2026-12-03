@@ -1,6 +1,8 @@
-import type { IssuePage, Viewer } from "~/lib/types.ts";
+import { Fragment, type ReactNode } from "react";
+import type { IssuePage, TimelineItem, Viewer } from "~/lib/types.ts";
 import { editComment, editIssue } from "~/server/fns/issue-actions.ts";
 import { CommentCard } from "./CommentCard.tsx";
+import { commentEditor } from "./permissions.ts";
 import { TimelineEvent } from "./TimelineEvent.tsx";
 import { useIssueAction } from "./use-issue-action.ts";
 
@@ -11,6 +13,7 @@ export function IssueTimeline({
   page,
   viewer,
   canEditIssue,
+  renderReview,
 }: {
   owner: string;
   repo: string;
@@ -18,15 +21,16 @@ export function IssueTimeline({
   viewer: Viewer | null;
   /** Titel und Text des Issues: im gesperrten Issue nur mit Schreibrecht (req_edit_issue.go) */
   canEditIssue: boolean;
+  /** Reviews eines Pull Requests mit Zustand und Fäden; ohne fehlen sie */
+  renderReview?: (item: TimelineItem) => ReactNode;
 }) {
-  const { issue, timeline, canTriage, archived } = page;
+  const { issue, timeline } = page;
   const key = { owner, repo, number: issue.number };
   const saveBody = useIssueAction(key, (body: string) => editIssue({ data: { ...key, body } }));
   const saveComment = useIssueAction(key, ({ id, body }: { id: number; body: string }) =>
     editComment({ data: { owner, repo, id, body } }),
   );
-  // Wie Forgejo: Kommentare bearbeitet, wer sie geschrieben hat oder Schreibrecht hat, auch im gesperrten Issue
-  const mayEdit = (login: string) => viewer !== null && !archived && (viewer.login === login || canTriage);
+  const mayEdit = commentEditor(page, viewer);
   return (
     <div className="flex flex-col gap-3">
       <CommentCard
@@ -41,7 +45,9 @@ export function IssueTimeline({
         onSave={(body) => saveBody.mutateAsync(body)}
       />
       {timeline.map((item) =>
-        item.kind === "comment" ? (
+        item.kind === "review" ? (
+          <Fragment key={item.id}>{renderReview?.(item)}</Fragment>
+        ) : item.kind === "comment" ? (
           <CommentCard
             key={item.id}
             owner={owner}
