@@ -60,6 +60,8 @@ Abarbeiten sofort Zeit spart.
 
 - Liste der Pull Requests mit Prüfungen, Konflikten und Filtern „bereit“ und „kaputt“ ([#11](https://github.com/Speicherstadt/verzweigt/issues/11))
 - Auto-Merge nach grüner CI (`merge_when_checks_succeed`) und Branch aktualisieren ([#13](https://github.com/Speicherstadt/verzweigt/issues/13))
+- Zustimmen mit einem Klick ([#18](https://github.com/Speicherstadt/verzweigt/issues/18))
+- Große Diffs flüssig: Patches nachladen, in Stücken zeichnen, erzeugte Dateien einklappen ([#19](https://github.com/Speicherstadt/verzweigt/issues/19))
 - Inbox für Pull Requests über alle Repos, mit Tastatur ([#12](https://github.com/Speicherstadt/verzweigt/issues/12))
 
 Erst wenn es im Alltag fehlt:
