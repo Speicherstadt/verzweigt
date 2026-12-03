@@ -2,7 +2,9 @@ import { MessageSquarePlus, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { Draft, LineNotes as Notes } from "~/lib/review-drafts.ts";
 import { m } from "~/paraglide/messages.js";
+import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { MarkdownEditor } from "../MarkdownEditor.tsx";
+import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { ReviewThread } from "./ReviewThread.tsx";
 
@@ -21,6 +23,7 @@ export function DraftForm({
   onCancel: () => void;
 }) {
   const [body, setBody] = useState(initial);
+  useDraftGuard(body.trim() !== "" && body !== initial);
   const save = () => {
     if (body.trim()) onSave(body);
   };
@@ -84,12 +87,19 @@ function DraftCard({
     );
   return (
     <article className="flex items-start gap-2 rounded-lg border border-dashed border-border px-3 py-2">
-      <span className="rounded-full bg-warning px-2 py-px text-xs text-warning-foreground">{m.review_pending()}</span>
+      <Badge variant="warning">{m.review_pending()}</Badge>
       <p className="min-w-0 flex-1 text-sm break-words whitespace-pre-wrap">{draft.body}</p>
       <Button variant="ghost" size="icon-sm" aria-label={m.review_edit_draft()} onClick={() => setEditing(true)}>
         <Pencil aria-hidden="true" />
       </Button>
-      <Button variant="ghost" size="icon-sm" aria-label={m.review_remove_draft()} onClick={onRemove}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={m.review_remove_draft()}
+        onClick={() => {
+          if (window.confirm(m.draft_discard())) onRemove();
+        }}
+      >
         <Trash2 aria-hidden="true" />
       </Button>
     </article>

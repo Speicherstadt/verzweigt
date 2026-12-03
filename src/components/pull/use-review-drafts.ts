@@ -22,8 +22,8 @@ function write(key: string, drafts: Draft[]) {
  * Zeilenkommentare des Reviews, das noch nicht abgeschickt ist. Sie bleiben im Browser (sessionStorage) bis zum
  * Absenden; Forgejo bekommt sie alle in einem Aufruf (submitReview).
  */
-export function useReviewDrafts(owner: string, repo: string, number: number, headSha: string) {
-  const key = draftKey(owner, repo, number, headSha);
+export function useReviewDrafts(owner: string, repo: string, number: number) {
+  const key = draftKey(owner, repo, number);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   // Erst nach dem Rendern auf dem Client lesen, sonst unterschiede sich das HTML vom Server
   useEffect(() => setDrafts(read(key)), [key]);
@@ -42,7 +42,7 @@ export function useReviewDrafts(owner: string, repo: string, number: number, hea
     edit: (id: string, body: string) =>
       update((current) => current.map((draft) => (draft.id === id ? { ...draft, body } : draft))),
     remove: (id: string) => update((current) => current.filter((draft) => draft.id !== id)),
-    clear: () => update(() => []),
+    removeAll: (ids: string[]) => update((current) => current.filter((draft) => !ids.includes(draft.id))),
   };
 }
 

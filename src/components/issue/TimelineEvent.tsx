@@ -18,8 +18,18 @@ import { LabelBadge } from "../IssueBits.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
 
 /** Ereignis in der Timeline (alles außer Kommentaren): Symbol, Person, Satz, Zeit */
-export function TimelineEvent({ item, owner, repo }: { item: TimelineItem; owner: string; repo: string }) {
-  const { icon, text } = describeEvent(item, owner, repo);
+export function TimelineEvent({
+  item,
+  owner,
+  repo,
+  isPull,
+}: {
+  item: TimelineItem;
+  owner: string;
+  repo: string;
+  isPull: boolean;
+}) {
+  const { icon, text } = describeEvent(item, owner, repo, isPull);
   return (
     <div className="flex items-center gap-3 py-1.5 pl-1 text-muted-foreground sm:pl-11">
       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted [&_svg]:size-3.5">
@@ -35,12 +45,23 @@ export function TimelineEvent({ item, owner, repo }: { item: TimelineItem; owner
   );
 }
 
-function describeEvent(item: TimelineItem, owner: string, repo: string): { icon: ReactNode; text: ReactNode } {
+function describeEvent(
+  item: TimelineItem,
+  owner: string,
+  repo: string,
+  isPull: boolean,
+): { icon: ReactNode; text: ReactNode } {
   switch (item.kind) {
     case "close":
-      return { icon: <CircleCheck aria-hidden="true" />, text: m.timeline_closed() };
+      return {
+        icon: <CircleCheck aria-hidden="true" />,
+        text: isPull ? m.timeline_pull_closed() : m.timeline_closed(),
+      };
     case "reopen":
-      return { icon: <CircleDot aria-hidden="true" />, text: m.timeline_reopened() };
+      return {
+        icon: <CircleDot aria-hidden="true" />,
+        text: isPull ? m.timeline_pull_reopened() : m.timeline_reopened(),
+      };
     case "label":
       return {
         icon: <Tag aria-hidden="true" />,
@@ -70,7 +91,7 @@ function describeEvent(item: TimelineItem, owner: string, repo: string): { icon:
         icon: <GitCommitHorizontal aria-hidden="true" />,
         text: (
           <>
-            {m.timeline_commit_ref()}
+            {isPull ? m.timeline_pull_commit_ref() : m.timeline_commit_ref()}
             <Link
               to="/$owner/$repo/commit/$sha"
               params={{ owner, repo, sha: item.commitSha }}
@@ -103,7 +124,7 @@ function describeEvent(item: TimelineItem, owner: string, repo: string): { icon:
     case "merge":
       return { icon: <GitMerge aria-hidden="true" />, text: m.timeline_merged() };
     default:
-      return { icon: <Link2 aria-hidden="true" />, text: refText(item) };
+      return { icon: <Link2 aria-hidden="true" />, text: refText(item, isPull) };
   }
 }
 
@@ -113,12 +134,12 @@ function milestoneText(item: TimelineItem): string {
   return m.timeline_milestone_changed({ old: item.oldMilestone, new: item.milestone });
 }
 
-function refText(item: TimelineItem): ReactNode {
+function refText(item: TimelineItem, isPull: boolean): ReactNode {
   const ref = item.ref;
-  if (!ref) return m.timeline_referenced();
+  if (!ref) return isPull ? m.timeline_pull_referenced() : m.timeline_referenced();
   return (
     <>
-      {m.timeline_referenced_from()}
+      {isPull ? m.timeline_pull_referenced_from() : m.timeline_referenced_from()}
       <Link
         to={ref.isPull ? "/$owner/$repo/pulls/$number" : "/$owner/$repo/issues/$number"}
         params={{ owner: ref.owner, repo: ref.repo, number: String(ref.number) }}

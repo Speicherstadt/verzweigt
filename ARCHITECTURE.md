@@ -102,12 +102,16 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 
 - Die Ansicht holt den Pull Request, seine Reviews mit den Zeilenkommentaren und den kombinierten Status des
   Head-Commits (`src/server/fns/pulls.ts`); die Timeline teilt sie mit den Issues (`src/server/issue-page.ts`).
-- **Zeilenkommentare** gehören in Forgejo zu dem Commit, der die Zeile zuletzt geändert hat, nicht zum Head
-  (`services/pull/review.go`). Ein Thread erscheint deshalb im Diff, wenn die letzte Zeile seines `diff_hunk` dort an
-  derselben Stelle steht (`threadFits` in `src/lib/review-drafts.ts`); sonst zählt der Tab ihn als „passt nicht mehr“,
-  in der Unterhaltung bleibt er mit seinem Ausschnitt.
-- **Reviews** sammelt der Browser als Entwürfe in `sessionStorage` (je Pull Request und Head-Commit) und schickt sie
-  mit einem `POST /pulls/{index}/reviews` ab. Die ausstehenden Reviews von Forgejo (`PENDING`) nutzt Verzweigt nicht.
+- **Zeilenkommentare:** `position` der API ist die Zeile in dem Commit, den Forgejo per Blame findet
+  (`services/pull/review.go`), nicht am Kopf. Die Zeile kommt deshalb aus der letzten Zeile des `diff_hunk`
+  (`hunkEndLine` in `src/lib/diff.ts`). Ein Faden erscheint im Diff, wenn dort an dieser Zeile derselbe Inhalt steht
+  (`threadFits` in `src/lib/review-drafts.ts`); sonst zählt der Tab ihn als „passt nicht mehr“, in der Unterhaltung
+  bleibt er mit seinem Ausschnitt.
+- **Reviews** sammelt der Browser als Entwürfe in `sessionStorage` (je Pull Request, sie überstehen einen Push) und
+  schickt sie mit einem `POST /pulls/{index}/reviews` ab; Entwürfe an Zeilen, die es nicht mehr gibt, bleiben zurück
+  und lassen sich verwerfen. Scheitert das Absenden, entfernt Verzweigt die Kommentare, die Forgejo bis dahin im
+  ausstehenden Review angelegt hat (`src/server/pending-review.ts`); sonst gingen sie beim nächsten Review doppelt
+  hinaus. Die ausstehenden Reviews von Forgejo (`PENDING`) nutzt Verzweigt sonst nicht.
 - **Merge** mit den Varianten, die das Repo erlaubt, und `head_commit_id`, damit ein neuer Push nicht unbemerkt
   mitgemergt wird; die Fehlermeldungen von Forgejo werden auf eigene Texte abgebildet (`mergeFailure` in
   `src/server/pulls.ts`).

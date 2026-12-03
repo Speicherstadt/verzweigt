@@ -1,4 +1,5 @@
 import { CircleCheck, CircleX, Eye, MessageSquare } from "lucide-react";
+import { latestReviews } from "~/lib/reviews.ts";
 import type { Review, ReviewState } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "../Avatar.tsx";
@@ -11,13 +12,6 @@ const ICON: Record<ReviewState, { icon: typeof CircleCheck; label: () => string;
   request_review: { icon: Eye, label: m.reviewer_requested, className: "text-muted-foreground" },
   pending: { icon: Eye, label: m.reviewer_requested, className: "text-muted-foreground" },
 };
-
-/** Je Person ihr letztes Review, ohne verworfene; so zeigt Forgejo die Reviewer */
-export function latestReviews(reviews: Review[]): Review[] {
-  const latest = new Map<string, Review>();
-  for (const review of reviews) if (!review.dismissed) latest.set(review.author.login, review);
-  return [...latest.values()];
-}
 
 export function ReviewersSection({ reviews }: { reviews: Review[] }) {
   const latest = latestReviews(reviews);

@@ -382,5 +382,26 @@
       }
     }
   ],
-  "review_comment_line": "Comment on this line"
+  "review_comment_line": "Comment on this line",
+  "pulls_search_placeholder": "Search pull requests…",
+  "merge_confirm": "Confirm merge",
+  "merge_reviews_changes": "Changes requested by {logins}",
+  "merge_reviews_approved": "Approved by {logins}",
+  "merge_reviews_none": "No approving reviews yet",
+  "timeline_pull_closed": "closed this pull request",
+  "timeline_pull_reopened": "reopened this pull request",
+  "timeline_pull_commit_ref": "referenced this pull request in commit",
+  "timeline_pull_referenced": "referenced this pull request",
+  "timeline_pull_referenced_from": "referenced this pull request in",
+  "review_stray_drafts": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} pending comment is on a line that is no longer in the diff and will not be sent",
+        "n=*": "{count} pending comments are on lines that are no longer in the diff and will not be sent"
+      }
+    }
+  ],
+  "review_discard_stray": "Discard them"
 }

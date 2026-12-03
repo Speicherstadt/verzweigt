@@ -78,8 +78,8 @@ export function IssuesBrowser({
                   type="search"
                   value={q}
                   onChange={(event) => setQ(event.target.value)}
-                  placeholder={m.issues_search_placeholder()}
-                  aria-label={m.issues_search_placeholder()}
+                  placeholder={pulls ? m.pulls_search_placeholder() : m.issues_search_placeholder()}
+                  aria-label={pulls ? m.pulls_search_placeholder() : m.issues_search_placeholder()}
                   className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
                 />
               </label>

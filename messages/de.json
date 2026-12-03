@@ -382,5 +382,26 @@
       }
     }
   ],
-  "review_comment_line": "Diese Zeile kommentieren"
+  "review_comment_line": "Diese Zeile kommentieren",
+  "pulls_search_placeholder": "Pull Requests durchsuchen…",
+  "merge_confirm": "Merge bestätigen",
+  "merge_reviews_changes": "Änderungen angefordert von {logins}",
+  "merge_reviews_approved": "Zugestimmt von {logins}",
+  "merge_reviews_none": "Noch keine Zustimmung",
+  "timeline_pull_closed": "schloss den Pull Request",
+  "timeline_pull_reopened": "öffnete den Pull Request wieder",
+  "timeline_pull_commit_ref": "erwähnte den Pull Request in Commit",
+  "timeline_pull_referenced": "erwähnte den Pull Request",
+  "timeline_pull_referenced_from": "erwähnte den Pull Request in",
+  "review_stray_drafts": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{count} Entwurf steht an einer Zeile, die nicht mehr im Diff ist, und wird nicht abgeschickt",
+        "n=*": "{count} Entwürfe stehen an Zeilen, die nicht mehr im Diff sind, und werden nicht abgeschickt"
+      }
+    }
+  ],
+  "review_discard_stray": "Verwerfen"
 }

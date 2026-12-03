@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import type { Draft } from "~/lib/review-drafts.ts";
 import { m } from "~/paraglide/messages.js";
 import { REVIEW_EVENTS, submitReview } from "~/server/fns/pull-actions.ts";
+import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { invalidateIssueLists } from "../issue/use-issue-action.ts";
 import { MarkdownEditor } from "../MarkdownEditor.tsx";
 import { mutationErrorText } from "../mutation-error.ts";
@@ -43,6 +44,7 @@ export function ReviewDialog({
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const [event, setEvent] = useState<ReviewEvent>("COMMENT");
+  useDraftGuard(body.trim() !== "");
   const groupName = useId();
   const events = isAuthor ? (["COMMENT"] as const) : REVIEW_EVENTS;
   const submit = useMutation({
@@ -111,7 +113,7 @@ export function ReviewDialog({
                   value={option}
                   checked={event === option}
                   onChange={() => setEvent(option)}
-                  className="mt-1"
+                  className="mt-1 accent-accent"
                 />
                 <span className="flex flex-col">
                   <span className="font-medium">{EVENT_LABEL[option].title()}</span>

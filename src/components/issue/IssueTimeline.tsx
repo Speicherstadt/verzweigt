@@ -61,7 +61,7 @@ export function IssueTimeline({
             onSave={(body) => saveComment.mutateAsync({ id: item.id, body })}
           />
         ) : (
-          <TimelineEvent key={item.id} item={item} owner={owner} repo={repo} />
+          <TimelineEvent key={item.id} item={item} owner={owner} repo={repo} isPull={issue.isPull} />
         ),
       )}
     </div>

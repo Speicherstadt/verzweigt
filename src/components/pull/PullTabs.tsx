@@ -34,7 +34,7 @@ export function PullTabs({ owner, repo, pull }: { owner: string; repo: string; p
     },
   ] as const;
   return (
-    <nav aria-label={m.pull_tabs_label()} className="-mb-px flex gap-6 overflow-x-auto border-b border-border">
+    <nav aria-label={m.pull_tabs_label()} className="-mb-px flex gap-4 overflow-x-auto border-b border-border sm:gap-6">
       {tabs.map((tab) => {
         const active = Boolean(matchRoute({ to: tab.to, params }));
         return (
@@ -50,7 +50,7 @@ export function PullTabs({ owner, repo, pull }: { owner: string; repo: string; p
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            <tab.icon aria-hidden="true" className="size-4" />
+            <tab.icon aria-hidden="true" className="hidden size-4 sm:block" />
             {tab.label}
             {tab.count > 0 ? (
               <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground">{tab.count}</span>

@@ -14,7 +14,7 @@ import { unwrap, unwrapPage } from "./shared.ts";
 const name = z.string().min(1).max(100);
 const pullSchema = z.object({ owner: name, repo: name, number: z.number().int().min(1) });
 
-/** Höchstens so viele Reviews mit Zeilenkommentaren; je Review ein Aufruf */
+/** Zeilenkommentare der letzten so vielen Reviews; je Review ein Aufruf an Forgejo */
 const REVIEW_LIMIT = 50;
 
 type Path = { owner: string; repo: string; index: number };
@@ -32,12 +32,13 @@ async function renderAll<T extends { body: string; bodyHtml: string }>(items: T[
 async function loadReviews(path: Path): Promise<{ reviews: Review[]; threads: ReviewThread[] }> {
   const list = unwrap(
     await call(() =>
-      forgejo().GET("/repos/{owner}/{repo}/pulls/{index}/reviews", {
-        params: { path, query: { limit: REVIEW_LIMIT } },
-      }),
+      // Ohne `page` liefert Forgejo alle Reviews, `limit` allein wirkt nicht (FindReviews in models/issues/review_list.go)
+      forgejo().GET("/repos/{owner}/{repo}/pulls/{index}/reviews", { params: { path } }),
     ),
   );
-  const withComments = list.filter((review) => (review.comments_count ?? 0) > 0 && review.state !== "PENDING");
+  const withComments = list
+    .filter((review) => (review.comments_count ?? 0) > 0 && review.state !== "PENDING")
+    .slice(-REVIEW_LIMIT);
   const comments = await Promise.all(
     withComments.map(async (review) => {
       const result = await call(() =>

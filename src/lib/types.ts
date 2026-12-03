@@ -333,7 +333,8 @@ export const MERGE_STYLES = ["merge", "rebase", "rebase-merge", "squash", "fast-
 
 export type MergeStyle = (typeof MERGE_STYLES)[number];
 
-export type Branch = { owner: string; repo: string; ref: string; sha: string };
+/** Head oder Base eines Pull Requests; `exists` ist false, wenn Branch oder Fork gelöscht sind */
+export type Branch = { owner: string; repo: string; ref: string; sha: string; exists: boolean };
 
 export type Pull = Issue & {
   head: Branch;

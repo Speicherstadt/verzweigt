@@ -1,3 +1,4 @@
+import { hunkEndLine } from "../lib/diff.ts";
 import {
   type Branch,
   type Check,
@@ -17,12 +18,21 @@ import { toPerson } from "./issues.ts";
 
 type S = components["schemas"];
 
-const toBranch = (branch: S["PRBranchInfo"] | undefined): Branch => ({
-  owner: branch?.repo?.owner?.login ?? "",
-  repo: branch?.repo?.name ?? "",
-  ref: branch?.ref ?? "",
-  sha: branch?.sha ?? "",
-});
+/**
+ * Ist der Branch gelöscht, setzt Forgejo `ref` auf refs/pull/N/head; der Name steht dann nur noch in `label`
+ * (services/convert/pull.go). Ohne Repo ist der Fork gelöscht.
+ */
+export function toBranch(branch: S["PRBranchInfo"] | undefined): Branch {
+  const ref = branch?.ref ?? "";
+  const deleted = ref.startsWith("refs/pull/");
+  return {
+    owner: branch?.repo?.owner?.login ?? "",
+    repo: branch?.repo?.name ?? "",
+    ref: deleted ? (branch?.label ?? ref) : ref,
+    sha: branch?.sha ?? "",
+    exists: !deleted && Boolean(branch?.repo),
+  };
+}
 
 /** Die Teile eines Pull Requests, die ein Issue nicht hat */
 export const toPullParts = (pull: S["PullRequest"]): Omit<Pull, keyof import("../lib/types.ts").Issue> => ({
@@ -71,13 +81,16 @@ export const toReviewComment = (comment: S["PullReviewComment"]): ReviewComment 
 /**
  * Gruppiert die Zeilenkommentare wie Forgejo (insertComment in models/issues/comment_code.go): je Review, Datei und
  * angezeigter Zeile ein Faden. Die API liefert die Zeile in `position` (neue Seite) oder `original_position` (alte
- * Seite, ToPullReviewComment in services/convert/pull_review.go); angezeigt wird die letzte Zeile eines Bereichs.
+ * Seite, ToPullReviewComment in services/convert/pull_review.go), aber im per Blame gefundenen Commit; maßgeblich ist
+ * deshalb die letzte Zeile des Ausschnitts (`hunkEndLine`), die Position nur, wenn der Ausschnitt fehlt.
  */
 export function toThreads(comments: S["PullReviewComment"][]): ReviewThread[] {
   const threads = new Map<string, ReviewThread>();
   for (const comment of comments) {
     const side = comment.original_position ? "old" : "new";
-    const line = (comment.original_position || comment.position || 0) + (comment.extra_lines_count ?? 0);
+    const line =
+      hunkEndLine(comment.diff_hunk ?? "", side) ??
+      (comment.original_position || comment.position || 0) + (comment.extra_lines_count ?? 0);
     const key = `${comment.pull_request_review_id}\u0000${comment.path}\u0000${side}\u0000${line}`;
     const existing = threads.get(key);
     if (existing) {
@@ -139,20 +152,40 @@ export function mergeStyles(repo: S["Repository"]): { styles: MergeStyle[]; pref
 
 export type MergeFailure = "conflict" | "draft" | "not_allowed" | "blocked" | "outdated" | "already_merged" | "unknown";
 
+/** Text einer Fehlerantwort: Forgejo schickt nur das dritte Argument von ctx.Error als `message` (services/context/api.go) */
+function messageOf(body: string): string {
+  try {
+    const value: unknown = JSON.parse(body);
+    if (value && typeof value === "object" && "message" in value && typeof value.message === "string")
+      return value.message;
+  } catch {
+    // kein JSON: der Text selbst
+  }
+  return body;
+}
+
 /**
- * Grund eines abgelehnten Merges. Forgejo antwortet mit 405 oder 409 und einem Text je Grund (MergePullRequest in
- * routers/api/v1/repo/pull.go); bei Konflikten heißt er nur „Please try again later“.
+ * Grund eines abgelehnten Merges nach Status und Text (MergePullRequest in routers/api/v1/repo/pull.go). Bei
+ * Konflikten heißt er nur „Please try again later“, „bereits gemergt“ kommt ohne Text, Schutzregeln als
+ * „not allowed to merge [reason: …]“ (ErrDisallowedToMerge in models/error.go). `branch_kept`: gemergt, nur der
+ * Branch ließ sich danach nicht löschen (403, geschützt oder Standard-Branch).
  */
-export function mergeFailure(status: number, message: string): MergeFailure {
-  const text = message.toLowerCase();
+export function mergeFailure(status: number, body: string): MergeFailure | "branch_kept" {
+  const text = messageOf(body).toLowerCase();
   if (status === 405) {
-    if (text.includes("not allowed to merge")) return "not_allowed";
-    if (text.includes("already merged")) return "already_merged";
+    if (text === "") return "already_merged";
+    if (text.includes("user not allowed to merge")) return "not_allowed";
     if (text.includes("work in progress")) return "draft";
-    if (text.includes("try again later") || text.includes("not in mergeable state")) return "conflict";
-    if (text.includes("not ready") || text.includes("protected branch") || text.includes("merge style"))
+    if (text.includes("try again later")) return "conflict";
+    if (
+      text.includes("not allowed to merge [reason") ||
+      text.includes("won't sign") ||
+      text.includes("would not be signed") ||
+      text.includes("merge style")
+    )
       return "blocked";
   }
+  if (status === 403 && text.includes("head branch")) return "branch_kept";
   if (status === 409 && text.includes("out of date")) return "outdated";
   if (status === 401 || status === 403) return "not_allowed";
   return "unknown";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lastHunkLine, lineInPatch } from "./diff.ts";
-import { notesForFile, parseDrafts } from "./review-drafts.ts";
+import { notesForFile, parseDrafts, placeDrafts } from "./review-drafts.ts";
 import type { ReviewThread } from "./types.ts";
 
 const PATCH = [
@@ -41,10 +41,38 @@ describe("lineInPatch", () => {
   });
 });
 
+describe("placeDrafts", () => {
+  it("behält Entwürfe an Zeilen des Diffs und trennt die übrigen ab", () => {
+    const files = [{ paths: { old: "a.ts", new: "a.ts" }, patch: PATCH }];
+    const { placed, stray } = placeDrafts(files, [
+      { id: "in", path: "a.ts", side: "new", line: 4, body: "x" },
+      { id: "gone", path: "a.ts", side: "new", line: 400, body: "y" },
+      { id: "other", path: "b.ts", side: "new", line: 4, body: "z" },
+    ]);
+    expect(placed.map((draft) => draft.id)).toEqual(["in"]);
+    expect(stray.map((draft) => draft.id)).toEqual(["gone", "other"]);
+  });
+});
+
 describe("notesForFile", () => {
+  it("sucht die alte Seite einer umbenannten Datei unter dem alten Pfad", () => {
+    const notes = notesForFile(
+      { old: "old.ts", new: "new.ts" },
+      PATCH,
+      [],
+      [
+        { id: "o", path: "old.ts", side: "old", line: 3, body: "x" },
+        { id: "n", path: "new.ts", side: "new", line: 4, body: "y" },
+        { id: "w", path: "new.ts", side: "old", line: 3, body: "z" },
+      ],
+    );
+    expect(notes.oldFile["3"]?.data.drafts.map((draft) => draft.id)).toEqual(["o"]);
+    expect(notes.newFile["4"]?.data.drafts.map((draft) => draft.id)).toEqual(["n"]);
+  });
+
   it("ordnet passende Fäden und Entwürfe der Datei nach Seite und Zeile", () => {
     const notes = notesForFile(
-      "a.ts",
+      { old: "a.ts", new: "a.ts" },
       PATCH,
       [
         thread(1, "a.ts", "new", 4, "@@ -1 +1 @@\n+added"),

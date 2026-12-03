@@ -118,3 +118,36 @@ export function lastHunkLine(hunk: string): string | null {
   const last = lines.at(-1);
   return last === undefined ? null : last.slice(1);
 }
+
+/**
+ * Zeile, an der ein Zeilenkommentar steht, aus seinem `diff_hunk`: die letzte Zeile des Ausschnitts auf der Seite des
+ * Kommentars. `position` der API ist die Zeile im Commit, den Forgejo per Blame findet (services/pull/review.go),
+ * und verschiebt sich, sobald darüber Zeilen eingefügt wurden; der Ausschnitt dagegen ist am Kopf geschnitten
+ * (CutDiffAroundLine in modules/git/diff.go).
+ */
+export function hunkEndLine(hunk: string, side: "old" | "new"): number | null {
+  let oldLine = 0;
+  let newLine = 0;
+  let last: number | null = null;
+  for (const text of hunk.split("\n")) {
+    const header = HUNK.exec(text);
+    if (header) {
+      oldLine = Number(header[1]);
+      newLine = Number(header[2]);
+      continue;
+    }
+    if (!text || text.startsWith("\\")) continue;
+    const marker = text[0];
+    if (marker === "-" || marker === " ") {
+      if (side === "old") last = oldLine;
+      oldLine++;
+    }
+    if (marker === "+" || marker === " ") {
+      if (side === "new") last = newLine;
+      newLine++;
+    }
+    // Die kommentierte Zeile ist die letzte; eine Zeile der anderen Seite danach macht sie ungültig
+    if ((side === "old" && marker === "+") || (side === "new" && marker === "-")) last = null;
+  }
+  return oldLine === 0 && newLine === 0 ? null : last;
+}

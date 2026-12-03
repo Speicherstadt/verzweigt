@@ -2,9 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, CircleCheck, CircleDot, CircleX, ExternalLink, GitMerge } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { cn } from "~/lib/cn.ts";
-import type { Check, CheckState, MergeStyle, PullPage } from "~/lib/types.ts";
+import { reviewVerdict } from "~/lib/reviews.ts";
+import type { Check, CheckState, MergeStyle, PullPage, Review } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { type MergeResult, mergePull } from "~/server/fns/pull-actions.ts";
+import { mergePull } from "~/server/fns/pull-actions.ts";
 import type { MergeFailure } from "~/server/pulls.ts";
 import { invalidateIssueLists } from "../issue/use-issue-action.ts";
 import { mutationErrorText } from "../mutation-error.ts";
@@ -84,6 +85,30 @@ function Checks({ state, items }: { state: CheckState; items: Check[] }) {
   );
 }
 
+/** Stand der Reviews: angeforderte Änderungen zuerst, sie blockieren in Forgejo je nach Schutzregel den Merge */
+function Reviews({ reviews }: { reviews: Review[] }) {
+  const { changesRequested, approved } = reviewVerdict(reviews);
+  return (
+    <>
+      {changesRequested.length > 0 ? (
+        <Row icon={<CircleX aria-hidden="true" />} className="text-deleted-foreground">
+          <p className="font-medium">{m.merge_reviews_changes({ logins: changesRequested.join(", ") })}</p>
+        </Row>
+      ) : null}
+      {approved.length > 0 ? (
+        <Row icon={<CircleCheck aria-hidden="true" />} className="text-added-foreground">
+          <p className="font-medium">{m.merge_reviews_approved({ logins: approved.join(", ") })}</p>
+        </Row>
+      ) : null}
+      {changesRequested.length === 0 && approved.length === 0 ? (
+        <Row icon={<CircleDot aria-hidden="true" />} className="text-muted-foreground">
+          <p>{m.merge_reviews_none()}</p>
+        </Row>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * Unter der Unterhaltung: Prüfungen am Kopf-Commit, ob sich mergen lässt, und mit Recht dazu die Varianten des Repos.
  * Forgejo meldet Konflikte nur als `mergeable: false`, ohne Dateien; gelöst werden sie in Forgejo oder lokal.
@@ -97,6 +122,7 @@ export function MergePanel({ owner, repo, page }: { owner: string; repo: string;
       className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border bg-surface"
     >
       {checks.state ? <Checks state={checks.state} items={checks.items} /> : null}
+      {pull.state === "open" ? <Reviews reviews={page.reviews} /> : null}
       {pull.state === "closed" ? (
         <Row icon={<CircleX aria-hidden="true" />} className="text-muted-foreground">
           <p>{m.merge_closed()}</p>
@@ -129,21 +155,22 @@ function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: P
   const client = useQueryClient();
   const styleId = useId();
   const [style, setStyle] = useState<MergeStyle>(page.defaultMergeStyle);
-  const sameRepo = pull.head.owner === pull.base.owner && pull.head.repo === pull.base.repo;
+  const sameRepo = pull.head.exists && pull.head.owner === pull.base.owner && pull.head.repo === pull.base.repo;
   const [deleteBranch, setDeleteBranch] = useState(sameRepo && page.deleteBranchAfterMerge);
+  // Ein Merge lässt sich kaum zurücknehmen: der erste Klick fragt nach, der zweite mergt
+  const [confirming, setConfirming] = useState(false);
   const merge = useMutation({
     mutationFn: () =>
       mergePull({
         data: { owner, repo, number: pull.number, style, headCommitId: pull.head.sha, deleteBranch },
       }),
-    onSettled: (result: MergeResult | undefined) =>
-      result?.ok === false && result.reason !== "outdated"
-        ? undefined
-        : Promise.all([
-            client.invalidateQueries({ queryKey: ["pull", owner, repo, pull.number] }),
-            client.invalidateQueries({ queryKey: ["pull-files", owner, repo, pull.number] }),
-            invalidateIssueLists(client, owner, repo),
-          ]),
+    // Auch nach einem Fehler neu laden: „bereits gemergt“ oder ein neuer Kopf ändern, was die Seite zeigen muss
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ["pull", owner, repo, pull.number] }),
+        client.invalidateQueries({ queryKey: ["pull-files", owner, repo, pull.number] }),
+        invalidateIssueLists(client, owner, repo),
+      ]),
   });
   const failure = merge.data?.ok === false ? FAILURE_TEXT[merge.data.reason]() : null;
   return (
@@ -151,7 +178,8 @@ function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: P
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!merge.isPending) merge.mutate();
+        if (!confirming) setConfirming(true);
+        else if (!merge.isPending) merge.mutate(undefined, { onSettled: () => setConfirming(false) });
       }}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -172,12 +200,22 @@ function MergeForm({ owner, repo, page }: { owner: string; repo: string; page: P
         </select>
         <Button type="submit" size="sm" disabled={merge.isPending}>
           <GitMerge aria-hidden="true" />
-          {m.merge_submit()}
+          {confirming ? m.merge_confirm() : m.merge_submit()}
         </Button>
+        {confirming ? (
+          <Button type="button" variant="outline" size="sm" onClick={() => setConfirming(false)}>
+            {m.action_cancel()}
+          </Button>
+        ) : null}
       </div>
       {sameRepo ? (
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <input type="checkbox" checked={deleteBranch} onChange={(event) => setDeleteBranch(event.target.checked)} />
+          <input
+            type="checkbox"
+            className="accent-accent"
+            checked={deleteBranch}
+            onChange={(event) => setDeleteBranch(event.target.checked)}
+          />
           {m.merge_delete_branch({ branch: pull.head.ref })}
         </label>
       ) : null}

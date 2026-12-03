@@ -9,7 +9,7 @@ function BranchLink({ branch, base }: { branch: Branch; base: Branch }) {
   const fromFork = branch.owner !== base.owner || branch.repo !== base.repo;
   const label = fromFork ? `${branch.owner}:${branch.ref}` : branch.ref;
   const className = "rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground";
-  if (!branch.owner || !branch.repo) return <span className={className}>{label}</span>;
+  if (!branch.exists) return <span className={className}>{label}</span>;
   return (
     <Link
       to="/$owner/$repo/tree/$"

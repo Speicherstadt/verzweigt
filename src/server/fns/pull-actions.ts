@@ -3,6 +3,7 @@ import { z } from "zod";
 import { MERGE_STYLES } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
+import { discardAddedComments, ownPendingReview } from "../pending-review.ts";
 import { type MergeFailure, mergeFailure } from "../pulls.ts";
 import { unwrap } from "./shared.ts";
 
@@ -17,7 +18,9 @@ const sha = z.string().regex(/^[0-9a-f]{40,64}$/i);
 const body = z.string().max(65_535);
 
 async function requireSession() {
-  if (!(await currentSession())) unwrap({ ok: false, error: "forbidden" });
+  const session = await currentSession();
+  if (!session) return unwrap<never>({ ok: false, error: "forbidden" });
+  return session;
 }
 
 export const REVIEW_EVENTS = ["COMMENT", "APPROVED", "REQUEST_CHANGES"] as const;
@@ -46,24 +49,26 @@ export const submitReview = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }): Promise<void> => {
-    await requireSession();
-    unwrap(
-      await call(() =>
-        forgejo().POST("/repos/{owner}/{repo}/pulls/{index}/reviews", {
-          params: { path: { owner: data.owner, repo: data.repo, index: data.number } },
-          body: {
-            event: data.event,
-            body: data.body,
-            commit_id: data.commitId,
-            comments: data.comments.map((comment) => ({
-              path: comment.path,
-              body: comment.body,
-              ...(comment.side === "old" ? { old_position: comment.line } : { new_position: comment.line }),
-            })),
-          },
-        }),
-      ),
+    const { viewer } = await requireSession();
+    const path = { owner: data.owner, repo: data.repo, index: data.number };
+    const before = data.comments.length > 0 ? await ownPendingReview(path, viewer.login) : null;
+    const result = await call(() =>
+      forgejo().POST("/repos/{owner}/{repo}/pulls/{index}/reviews", {
+        params: { path },
+        body: {
+          event: data.event,
+          body: data.body,
+          commit_id: data.commitId,
+          comments: data.comments.map((comment) => ({
+            path: comment.path,
+            body: comment.body,
+            ...(comment.side === "old" ? { old_position: comment.line } : { new_position: comment.line }),
+          })),
+        },
+      }),
     );
+    if (!result.ok && data.comments.length > 0) await discardAddedComments(path, viewer.login, before);
+    unwrap(result);
   });
 
 export type MergeResult = { ok: true } | { ok: false; reason: MergeFailure };
@@ -97,9 +102,12 @@ export const mergePull = createServerFn({ method: "POST" })
         parseAs: "text",
       });
       if (response.ok) return { ok: true };
-      const text = typeof error === "string" ? error : "";
+      // openapi-fetch liest Fehler trotz parseAs "text" als JSON, wenn sie so aussehen
+      const text = typeof error === "string" ? error : JSON.stringify(error ?? "");
       if (response.status >= 500) console.error(`Forgejo ${response.status} beim Merge`);
-      return { ok: false, reason: mergeFailure(response.status, text) };
+      const reason = mergeFailure(response.status, text);
+      // Gemergt ist; der Branch bleibt stehen und ist in der Liste der Branches zu sehen
+      return reason === "branch_kept" ? { ok: true } : { ok: false, reason };
     } catch (error) {
       console.error("Forgejo unreachable:", error instanceof Error ? error.message : error);
       unwrap({ ok: false, error: "unavailable" });

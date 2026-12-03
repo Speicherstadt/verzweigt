@@ -18,7 +18,7 @@ export function threadFits(thread: ReviewThread, patch: string): boolean {
 
 /** Für die Diff-Ansicht: je Seite und Zeile einer Datei die Fäden, die zum Diff passen, und die Entwürfe */
 export function notesForFile(
-  path: string,
+  paths: { old: string; new: string },
   patch: string,
   threads: ReviewThread[],
   drafts: Draft[],
@@ -33,14 +33,29 @@ export function notesForFile(
     return target[line].data;
   };
   for (const thread of threads)
-    if (thread.path === path && threadFits(thread, patch)) slot(thread.side, thread.line).threads.push(thread);
-  for (const draft of drafts) if (draft.path === path) slot(draft.side, draft.line).drafts.push(draft);
+    if (thread.path === paths[thread.side] && threadFits(thread, patch))
+      slot(thread.side, thread.line).threads.push(thread);
+  for (const draft of drafts) if (draft.path === paths[draft.side]) slot(draft.side, draft.line).drafts.push(draft);
   return result;
 }
 
-/** Schlüssel im sessionStorage: je Pull Request und Kopf-Commit, damit Entwürfe nicht an einem anderen Diff hängen */
-export const draftKey = (owner: string, repo: string, number: number, headSha: string) =>
-  `verzweigt:review:${owner}/${repo}#${number}@${headSha}`;
+/** Schlüssel im sessionStorage: je Pull Request, damit Entwürfe einen neuen Push überstehen wie in Forgejo */
+export const draftKey = (owner: string, repo: string, number: number) => `verzweigt:review:${owner}/${repo}#${number}`;
+
+/**
+ * Trennt Entwürfe, deren Zeile es im aktuellen Diff gibt, von den übrigen (nach einem Push verschwunden). Nur die
+ * ersten gehen mit dem Review hinaus; die übrigen zeigt die Seite zum Verwerfen an.
+ */
+export function placeDrafts(
+  files: { paths: { old: string; new: string }; patch: string }[],
+  drafts: Draft[],
+): { placed: Draft[]; stray: Draft[] } {
+  const fits = (draft: Draft) =>
+    files.some(
+      (file) => file.paths[draft.side] === draft.path && lineInPatch(file.patch, draft.side, draft.line) !== null,
+    );
+  return { placed: drafts.filter(fits), stray: drafts.filter((draft) => !fits(draft)) };
+}
 
 /** Gelesene Entwürfe; was nicht passt (alt, verändert), fällt weg */
 export function parseDrafts(text: string | null): Draft[] {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pushContent, toTimelineItem } from "./issues.ts";
-import { mergeFailure, mergeStyles, toChecks, toReview, toThreads } from "./pulls.ts";
+import { mergeFailure, mergeStyles, toBranch, toChecks, toReview, toThreads } from "./pulls.ts";
 
 const user = { login: "alice", login_name: "", avatar_url: "" };
 
@@ -66,7 +66,11 @@ describe("mergeFailure", () => {
     expect(mergeFailure(405, '{"message":"Please try again later"}')).toBe("conflict");
     expect(mergeFailure(405, "Work in progress PRs cannot be merged")).toBe("draft");
     expect(mergeFailure(405, "User not allowed to merge PR")).toBe("not_allowed");
-    expect(mergeFailure(405, "PR is not ready to be merged")).toBe("blocked");
+    expect(mergeFailure(405, '{"message":"not allowed to merge [reason: Does not have enough approvals]"}')).toBe(
+      "blocked",
+    );
+    expect(mergeFailure(405, '{"message":"","url":"http://localhost/api/swagger"}')).toBe("already_merged");
+    expect(mergeFailure(403, '{"message":"the head branch is protected"}')).toBe("branch_kept");
     expect(mergeFailure(409, "head out of date")).toBe("outdated");
     expect(mergeFailure(500, "")).toBe("unknown");
   });
@@ -89,5 +93,44 @@ describe("Timeline eines Pull Requests", () => {
     });
     expect(toTimelineItem({ id: 2, type: "merge_pull", user })).toMatchObject({ kind: "merge" });
     expect(toTimelineItem({ id: 3, type: "code", user })).toBeNull();
+  });
+});
+
+describe("toThreads: Zeile aus dem Ausschnitt", () => {
+  it("nimmt die letzte Zeile des diff_hunk statt der Position im per Blame gefundenen Commit", () => {
+    // Echte Antwort von Forgejo 17.0.2: Kontextzeile 6 am Kopf, Blame findet sie als Zeile 5 im Basis-Commit
+    const [thread] = toThreads([
+      {
+        id: 1,
+        pull_request_review_id: 1,
+        path: "src/main.ts",
+        position: 5,
+        diff_hunk:
+          "@@ -4,2 +4,3 @@\n export function main() {\n+  const name = process.argv[2];\n   const result = add(20, 22);",
+      },
+    ]);
+    expect(thread).toMatchObject({ side: "new", line: 6 });
+  });
+
+  it("die alte Seite zählt ohne die eingefügten Zeilen", () => {
+    const [thread] = toThreads([
+      { id: 1, pull_request_review_id: 1, path: "a", original_position: 9, diff_hunk: "@@ -3,3 +3,2 @@\n a\n-b\n c" },
+    ]);
+    expect(thread).toMatchObject({ side: "old", line: 5 });
+  });
+});
+
+describe("toBranch", () => {
+  it("nimmt bei gelöschtem Branch den Namen aus label und verlinkt nicht", () => {
+    const repo = { name: "showcase", owner: user };
+    expect(toBranch({ label: "p2", ref: "refs/pull/2/head", sha: "abc", repo })).toEqual({
+      owner: "alice",
+      repo: "showcase",
+      ref: "p2",
+      sha: "abc",
+      exists: false,
+    });
+    expect(toBranch({ label: "main", ref: "main", sha: "abc", repo }).exists).toBe(true);
+    expect(toBranch({ label: "x", ref: "x", sha: "abc" }).exists).toBe(false);
   });
 });

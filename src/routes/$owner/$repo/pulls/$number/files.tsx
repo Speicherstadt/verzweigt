@@ -8,11 +8,11 @@ import { commentEditor, issuePermissions } from "~/components/issue/permissions.
 import { DraftForm, LineNotesView } from "~/components/pull/LineNotes.tsx";
 import { ReviewDialog } from "~/components/pull/ReviewDialog.tsx";
 import { useReviewDrafts } from "~/components/pull/use-review-drafts.ts";
-import { buttonVariants } from "~/components/ui/button.tsx";
+import { Button, buttonVariants } from "~/components/ui/button.tsx";
 import { cn } from "~/lib/cn.ts";
 import { diffStats } from "~/lib/diff.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
-import { type LineNotes, notesForFile, threadFits } from "~/lib/review-drafts.ts";
+import { type LineNotes, notesForFile, placeDrafts, threadFits } from "~/lib/review-drafts.ts";
 import type { DiffFile } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
@@ -38,18 +38,38 @@ function PullFiles() {
   const { data: page } = useSuspenseQuery(pullQuery({ ...params, number }));
   const { data: diff } = useSuspenseQuery(pullFilesQuery({ ...params, number }));
   const { data: viewer } = useSuspenseQuery(viewerQuery());
-  const drafts = useReviewDrafts(params.owner, params.repo, number, diff.headSha);
+  const drafts = useReviewDrafts(params.owner, params.repo, number);
   const { isAuthor } = issuePermissions(page, viewer);
   const mayEdit = commentEditor(page, viewer);
   // Reviews nimmt Forgejo von jeder angemeldeten Person mit Leserecht, nicht im archivierten Repo
   const canReview = viewer !== null && !page.archived && !page.issue.merged && page.issue.state === "open";
-  const patches = new Map(diff.files.map((file) => [file.newName || file.oldName, file.patch]));
-  const elsewhere = page.threads.filter((thread) => !threadFits(thread, patches.get(thread.path) ?? "")).length;
+  // Die alte Seite einer umbenannten Datei hat in Forgejo den alten Pfad
+  const pathsOf = (file: DiffFile) => ({ old: file.oldName || file.newName, new: file.newName || file.oldName });
+  const patches = new Map(
+    diff.files.flatMap((file) => {
+      const paths = pathsOf(file);
+      return [
+        [`old\u0000${paths.old}`, file.patch],
+        [`new\u0000${paths.new}`, file.patch],
+      ] as const;
+    }),
+  );
+  const elsewhere = page.threads.filter(
+    (thread) => !threadFits(thread, patches.get(`${thread.side}\u0000${thread.path}`) ?? ""),
+  ).length;
+  const { placed, stray } = placeDrafts(
+    diff.files.map((file) => ({ paths: pathsOf(file), patch: file.patch })),
+    drafts.drafts,
+  );
   const stats = diffStats(diff.files);
   const annotate = (file: DiffFile): DiffAnnotations<LineNotes> => {
-    const path = file.newName || file.oldName;
+    const paths = pathsOf(file);
+    const draft = (side: SplitSide, line: number, body: string) => {
+      const which = side === SplitSide.old ? "old" : "new";
+      drafts.add({ path: paths[which], side: which, line, body });
+    };
     return {
-      extendData: notesForFile(path, file.patch, page.threads, drafts.drafts),
+      extendData: notesForFile(paths, file.patch, page.threads, drafts.drafts),
       diffViewAddWidget: canReview,
       renderWidgetLine: ({ side, lineNumber, onClose }) => (
         <div className="border-y border-border bg-background font-sans whitespace-normal">
@@ -57,7 +77,7 @@ function PullFiles() {
             owner={params.owner}
             repo={params.repo}
             onSave={(body) => {
-              drafts.add({ path, side: side === SplitSide.old ? "old" : "new", line: lineNumber, body });
+              draft(side, lineNumber, body);
               onClose();
             }}
             onCancel={onClose}
@@ -72,7 +92,7 @@ function PullFiles() {
           notes={data}
           canReview={canReview}
           mayEdit={mayEdit}
-          onAdd={(body) => drafts.add({ path, side: side === SplitSide.old ? "old" : "new", line: lineNumber, body })}
+          onAdd={(body) => draft(side, lineNumber, body)}
           onEdit={drafts.edit}
           onRemove={drafts.remove}
         />
@@ -114,12 +134,21 @@ function PullFiles() {
             number={number}
             headSha={diff.headSha}
             isAuthor={isAuthor}
-            drafts={drafts.drafts}
-            onSubmitted={drafts.clear}
+            drafts={placed}
+            onSubmitted={() => drafts.removeAll(placed.map((draft) => draft.id))}
           />
         ) : null}
       </div>
       {canReview ? <p className="text-xs text-muted-foreground">{m.review_hint()}</p> : null}
+      {stray.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-warning px-4 py-3 text-warning-foreground">
+          <TriangleAlert aria-hidden="true" className="size-4" />
+          <p className="min-w-0 flex-1">{m.review_stray_drafts({ count: stray.length })}</p>
+          <Button variant="outline" size="sm" onClick={() => drafts.removeAll(stray.map((draft) => draft.id))}>
+            {m.review_discard_stray()}
+          </Button>
+        </div>
+      ) : null}
       {elsewhere > 0 ? (
         <p className="flex items-center gap-2 text-muted-foreground">
           <MessageSquare aria-hidden="true" className="size-4" />

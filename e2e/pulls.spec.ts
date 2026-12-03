@@ -11,6 +11,10 @@ const admin = api();
 
 /** Neuer Pull Request des Administrators nach main mit einer neuen Datei; wartet, bis Forgejo ihn geprüft hat */
 async function newPull(title: string): Promise<number> {
+  return (await newPullWithBranch(title)).number;
+}
+
+async function newPullWithBranch(title: string): Promise<{ number: number; branch: string }> {
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   const branch = `e2e/${stamp}`;
   await writeFile(admin, {
@@ -29,7 +33,7 @@ async function newPull(title: string): Promise<number> {
     const current = await admin<{ mergeable: boolean }>("GET", `/repos/${SEED.org}/${SEED.repo}/pulls/${pull.number}`);
     expect(current.mergeable).toBe(true);
   }).toPass({ timeout: 30_000 });
-  return pull.number;
+  return { number: pull.number, branch };
 }
 
 test.describe("ohne Anmeldung", () => {
@@ -37,8 +41,12 @@ test.describe("ohne Anmeldung", () => {
     await page.goto(REPO);
     await page.getByRole("link", { name: /Pull requests/ }).click();
     await expect(page).toHaveURL(new RegExp(`${REPO}/pulls$`));
+    // Andere Tests legen Pull Requests an; gesucht wird, damit die Testdaten nicht von der ersten Seite rutschen
+    await page.goto(`${REPO}/pulls?q=${encodeURIComponent(PULLS.greeting.title)}`);
     await expect(page.getByRole("link", { name: PULLS.greeting.title })).toBeVisible();
+    await page.goto(`${REPO}/pulls?q=${encodeURIComponent(PULLS.conflict.title)}`);
     await expect(page.getByRole("link", { name: PULLS.conflict.title })).toBeVisible();
+    await page.goto(`${REPO}/pulls?q=${encodeURIComponent(PULLS.merged.title)}`);
     await page.getByRole("button", { name: /Closed/ }).click();
     const merged = page.getByRole("listitem").filter({ hasText: PULLS.merged.title });
     await expect(merged.getByRole("img", { name: "Merged" })).toBeVisible();
@@ -76,6 +84,43 @@ test.describe("ohne Anmeldung", () => {
     await expect(page.getByText("merged this pull request")).toBeVisible();
   });
 
+  test("ein Kommentar unter einer eingefügten Zeile steht an seiner Zeile", async ({ page }) => {
+    // position der API ist die Zeile im Commit, den Blame findet; über der Zeile ist seitdem eine eingefügt
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const path = `notes/shift-${stamp}.txt`;
+    await writeFile(admin, {
+      branch: `e2e/base-${stamp}`,
+      from: "main",
+      path,
+      content: "a\nb\nc\nd\n",
+      message: "Base",
+    });
+    await writeFile(admin, {
+      branch: `e2e/head-${stamp}`,
+      from: `e2e/base-${stamp}`,
+      path,
+      content: "a\ninserted\nb\nc\nd\n",
+      message: "Insert a line",
+    });
+    const pull = await admin<{ number: number; head: { sha: string } }>(
+      "POST",
+      `/repos/${SEED.org}/${SEED.repo}/pulls`,
+      {
+        title: `Shifted ${stamp}`,
+        head: `e2e/head-${stamp}`,
+        base: `e2e/base-${stamp}`,
+      },
+    );
+    await admin("POST", `/repos/${SEED.org}/${SEED.repo}/pulls/${pull.number}/reviews`, {
+      event: "COMMENT",
+      commit_id: pull.head.sha,
+      comments: [{ path, new_position: 4, body: "About line c." }],
+    });
+    await page.goto(`${REPO}/pulls/${pull.number}/files`);
+    await expect(page.getByRole("region", { name: `Comments on ${path}, line 4` })).toContainText("About line c.");
+    await expect(page.getByText(/no longer matches/)).toHaveCount(0);
+  });
+
   test("ein Pull Request unter /issues führt zur Seite des Pull Requests", async ({ page }) => {
     await page.goto(`${REPO}/issues/${PULLS.greeting.number}`);
     await expect(page).toHaveURL(new RegExp(`${REPO}/pulls/${PULLS.greeting.number}$`));
@@ -108,6 +153,93 @@ test.describe("als alice", () => {
     await expect(page.getByText("Please add a second paragraph.")).toBeVisible();
   });
 
+  test("ein gescheitertes Review lässt keine Kommentare zurück", async ({ page }) => {
+    // Umbenannte Datei: die alte Seite unter dem neuen Pfad lässt Forgejo scheitern (ReverseLineBlame, 500)
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const base = `e2e/rename-base-${stamp}`;
+    const oldPath = `notes/old-${stamp}.txt`;
+    const newPath = `notes/new-${stamp}.txt`;
+    await writeFile(admin, {
+      branch: base,
+      from: "main",
+      path: oldPath,
+      content: "one\ntwo\nthree\nfour\n",
+      message: "Base",
+    });
+    const current = await admin<{ sha: string }>(
+      "GET",
+      `/repos/${SEED.org}/${SEED.repo}/contents/${oldPath}?ref=${base}`,
+    );
+    await admin("POST", `/repos/${SEED.org}/${SEED.repo}/contents`, {
+      message: "Rename",
+      branch: base,
+      new_branch: `e2e/rename-head-${stamp}`,
+      files: [
+        {
+          operation: "update",
+          from_path: oldPath,
+          path: newPath,
+          sha: current.sha,
+          content: Buffer.from("one\ntwo\nthree\nFOUR\n").toString("base64"),
+        },
+      ],
+    });
+    const pull = await admin<{ number: number; head: { sha: string } }>(
+      "POST",
+      `/repos/${SEED.org}/${SEED.repo}/pulls`,
+      {
+        title: `Retry ${stamp}`,
+        head: `e2e/rename-head-${stamp}`,
+        base,
+      },
+    );
+    const number = pull.number;
+    await page.goto(`${REPO}/pulls/${number}/files`);
+    await page.evaluate(
+      ({ key, path }) =>
+        sessionStorage.setItem(key, JSON.stringify([{ id: "ok", path, side: "new", line: 1, body: "Keep this one." }])),
+      { key: `verzweigt:review:${SEED.org}/${SEED.repo}#${number}`, path: newPath },
+    );
+    await page.reload();
+    // Der erste Versuch trägt einen zweiten Kommentar, an dem Forgejo scheitert: die alte Seite unter dem neuen Pfad.
+    // Die Seite selbst schickt so etwas nicht; so entsteht der Fehler nach dem ersten angelegten Kommentar.
+    const broken = `,{"t":10,"i":99,"p":{"k":["path","side","line","body"],"v":[{"t":1,"s":"${newPath}"},{"t":1,"s":"old"},{"t":0,"s":4},{"t":1,"s":"Broken line."}]},"o":0}`;
+    await page.route("**/_serverFn/**", (route) => {
+      const body = route.request().postData() ?? "";
+      const anchor = '"Keep this one."}]},"o":0}';
+      if (!body.includes(anchor)) return route.continue();
+      return route.continue({ postData: body.replace(anchor, anchor + broken) });
+    });
+    await page.getByRole("button", { name: /Submit review/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Submit review" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await page.unrouteAll();
+
+    await dialog.getByRole("button", { name: "Submit review" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    const reviews = await admin<{ user: { login: string }; comments_count: number }[]>(
+      "GET",
+      `/repos/${SEED.org}/${SEED.repo}/pulls/${number}/reviews`,
+    );
+    expect(reviews.filter((review) => review.user.login === "alice").map((review) => review.comments_count)).toEqual([
+      1,
+    ]);
+  });
+
+  test("Entwürfe überstehen einen neuen Push", async ({ page }) => {
+    const { number, branch } = await newPullWithBranch(`Pushed ${Date.now()}`);
+    await page.goto(`${REPO}/pulls/${number}/files`);
+    await page.getByRole("button", { name: "Comment on this line" }).first().click();
+    await page.getByRole("textbox", { name: "Comment on this line" }).fill("Still here after the push.");
+    await page.getByRole("button", { name: "Add to review" }).click();
+    await writeFile(admin, { branch, path: `notes/extra-${Date.now()}.md`, content: "More\n", message: "Push more" });
+    await page.reload();
+    await expect(page.getByText("Still here after the push.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Submit review/ })).toContainText("1");
+  });
+
   test("eigener Pull Request: nur kommentieren, nicht zustimmen", async ({ page }) => {
     await page.goto(`${REPO}/pulls/${PULLS.greeting.number}/files`);
     await page.getByRole("button", { name: /Submit review/ }).click();
@@ -123,8 +255,29 @@ test.describe("als alice", () => {
     await expect(page.getByText("This branch has no conflicts with the target")).toBeVisible();
     await page.getByLabel("Merge style").selectOption("squash");
     await page.getByRole("button", { name: "Merge", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm merge" }).click();
     await expect(page.getByText("Merged", { exact: true }).first()).toBeVisible();
     const merged = await admin<{ merged: boolean }>("GET", `/repos/${SEED.org}/${SEED.repo}/pulls/${number}`);
     expect(merged.merged).toBe(true);
+  });
+
+  test("geschützter Head-Branch: gemergt, der Branch bleibt; danach gelöscht ohne Link", async ({ page }) => {
+    const { number, branch } = await newPullWithBranch(`Protected ${Date.now()}`);
+    const repoApi = `/repos/${SEED.org}/${SEED.repo}`;
+    await admin("POST", `${repoApi}/branch_protections`, { rule_name: branch });
+    await page.goto(`${REPO}/pulls/${number}`);
+    await page.getByRole("checkbox", { name: /Delete the branch/ }).check();
+    await page.getByRole("button", { name: "Merge", exact: true }).click();
+    await page.getByRole("button", { name: "Confirm merge" }).click();
+    await expect(page.getByText("Merged", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+
+    // Gelöschter Branch: Forgejo meldet refs/pull/N/head, Verzweigt zeigt den Namen ohne Link
+    await admin("DELETE", `${repoApi}/branch_protections/${encodeURIComponent(branch)}`);
+    await admin("DELETE", `${repoApi}/branches/${encodeURIComponent(branch)}`);
+    await page.reload();
+    await expect(page.getByText(branch, { exact: true }).first()).toBeVisible();
+    await expect(page.locator('a[href*="refs/pull"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: branch, exact: true })).toHaveCount(0);
   });
 });
