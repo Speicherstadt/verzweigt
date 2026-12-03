@@ -85,12 +85,13 @@ Erst wenn es im Alltag fehlt:
 ## Phase 6: Konten und Organisationen
 
 - Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren, umgesetzt unter
-  `/user/settings`: Profil, Privatsphäre und Avatar; Schlüssel hinzufügen und löschen, GPG auch mit Signatur; Adressen
+  `/user/settings`: Profil, Privatsphäre und Avatar; Schlüssel hinzufügen und löschen, GPG auch mit Signatur, nachträglich bestätigen; Adressen
   hinzufügen und löschen; OAuth2-Anwendungen anlegen (Secret einmal) und löschen; blockieren und freigeben
 - Organisationen: Teams, Mitglieder, Avatar, Webhooks; umgesetzt unter `/org/{org}/settings`: Profil mit
   Sichtbarkeit und Avatar; Mitglieder (sich selbst sichtbar schalten, entfernen); Teams anlegen, bearbeiten (Admin oder
   Rechte je Bereich, alle Repos) und löschen, ihre Mitglieder und Repos. Mitglieder sehen Mitglieder und Teams lesend.
-  Offen (Phase 7 Punkt 4): Webhooks der Organisation (`/orgs/{org}/hooks`), Umbenennen und Löschen der Organisation
+  Webhooks der Organisation (ohne Test-Zustellung, die API hat keine), Umbenennen und Löschen der Organisation
+  (Phase 7, Punkt 4)
 - Projekte für Repos, Organisationen und Nutzer mit ihren Issues (ab Forgejo v18), als Kanban erst mit Spalten in der API
 - Administration: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota; zurückgestellt, Phase 7 Punkt 11
 
@@ -102,7 +103,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 1. Branches anlegen und löschen, auch nach dem Merge; Reviewer anfordern und entfernen (umgesetzt, siehe Phase 1 und 3)
 2. Pull Request anlegen mit Vergleichsansicht (`compare/{basehead}`), Titel und Beschreibung bearbeiten (umgesetzt, siehe Phase 3 und Grenzen der API)
 3. Reaktionen an Issues und Kommentaren, Kommentare löschen (umgesetzt, siehe Phase 2)
-4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen
+4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen (umgesetzt, siehe Phase 6)
 5. Actions: Artefakte, Workflow von Hand starten
 6. Releases anlegen, bearbeiten und löschen, mit Anhängen
 7. Labels und Meilensteine verwalten, im Repo und in der Organisation
