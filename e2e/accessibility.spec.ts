@@ -15,8 +15,8 @@ import { allPages, signedInPages } from "./pages.ts";
  * "/acme/showcase/issues/new" "/acme/governance/settings" "/acme/governance/settings/collaboration"
  * "/acme/governance/settings/branches" "/acme/governance/settings/tags" "/acme/governance/settings/keys"
  * "/acme/governance/settings/hooks" "/acme/governance/settings/mirrors" "/acme/governance/settings/actions"
- * "/org/workshop/settings/actions" "/user/settings/actions"; "/org/workshop/settings" und "/user/settings" leiten
- * dorthin weiter
+ * "/org/workshop/settings/actions" "/user/settings/actions" "/user/settings/agents"; "/org/workshop/settings" und
+ * "/user/settings" leiten auf Actions weiter
  */
 
 type AxePage = { name: string; path: string };

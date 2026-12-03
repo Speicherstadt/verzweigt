@@ -61,6 +61,11 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Configure Forgejo Actions** for a repository (as its owner), an organization (as its owner) or yourself: secrets,
   whose values Forgejo never shows again; variables; runners with their status, registered with a configuration
   snippet for forgejo-runner and deleted when no longer needed. Your own settings are in the account menu.
+- **Connect coding agents** under Settings → Agents: a link to Forgejo's token form with the recommended permissions
+  selected (repository and issues read and write, your user read, no administration), a skill (`SKILL.md`) with the
+  API of your instance and the calls for pull requests, reviews, merge, auto-merge, Actions and issues for agents with
+  a shell, and a configuration for the MCP server forgejo-mcp for clients without one. You create the token in
+  Forgejo and give it to the agent; Verzweigt never creates, stores or shows it.
 
 The quick filters look only at the pull requests on the current page: Forgejo's API cannot filter by checks, conflicts
 or reviews. “Ready” means open, not a draft, no conflict, checks passed or none, no changes requested and as many approvals

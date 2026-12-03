@@ -14,8 +14,11 @@ const PAGES = [
   { name: "pulls", path: "/acme/review-queue/pulls" },
 ];
 
-/** Seiten nur mit Anmeldung, als alice: die Inbox mit allen offenen Pull Requests in acme */
-const SIGNED_IN = [{ name: "inbox", path: "/pulls?group=all&owner=acme" }];
+/** Seiten nur mit Anmeldung, als alice: die Inbox mit allen offenen Pull Requests in acme, „Agenten verbinden“ */
+const SIGNED_IN = [
+  { name: "inbox", path: "/pulls?group=all&owner=acme" },
+  { name: "agents", path: "/user/settings/agents" },
+];
 
 test.skip(!process.env.SCREENSHOTS, "nur mit SCREENSHOTS=1");
 test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });

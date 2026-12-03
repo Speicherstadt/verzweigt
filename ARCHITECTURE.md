@@ -242,12 +242,27 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   zeigt Ownern „Einstellungen“.
   `/user/settings` zeigt nur die eigenen, erreichbar über das Konto-Menü.
 - **Rahmen für Phase 6:** `/org/$org/settings` und `/user/settings` folgen den Pfaden von Forgejo und haben eine
-  Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`; bisher nur
-  mit Actions, ohne Unterseite leiten sie dorthin weiter. Profil, Teams und Schlüssel kommen als weitere Einträge dazu.
+  Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`; bisher mit
+  Actions (und für die Person „Agenten verbinden“), ohne Unterseite leiten sie auf Actions weiter. Profil, Teams und
+  Schlüssel kommen als weitere Einträge dazu.
 - **Secrets** zeigen nur Namen; derselbe Name ersetzt den Wert. **Runner** registriert `POST …/runners`
   (`RegisterRunner`, seit Forgejo 15 statt des Registrierungstokens): UUID und Token zeigt die Seite einmal als
   Ausschnitt der Konfiguration von forgejo-runner. Die Liste fragt mit `visible=true` und zeigt auch Runner der
   Organisation und Instanz; löschen lassen sich nur eigene. Name, Beschreibung und Labels ändert nur das Forgejo-UI.
+
+### Agenten verbinden
+
+- **Nur Text, kein Token.** `/user/settings/agents` erzeugt aus `FORGEJO_URL` (`src/lib/agent-setup.ts`) einen Skill
+  (`SKILL.md` zum Kopieren oder Herunterladen als `data:`-Link) und die Konfiguration für den MCP-Server
+  [forgejo-mcp](https://git.b4mad.industries/agentic-forges/forgejo-mcp) mit einem Platzhalter für das Token. Die
+  Seite ruft Forgejo nicht auf, Verzweigt hat keinen eigenen MCP-Server und keine Token-Verwaltung.
+- **Token in Forgejo.** Anlegen geht über die API nur mit Basic Auth (`reqBasicOrRevProxyAuth` an
+  `POST /users/{username}/tokens`, `routers/api/v1/api.go`), also nicht mit der Anmeldung von Verzweigt. Die Seite
+  verlinkt das Formular `/user/settings/applications/tokens/new`, das per Query `name`, `resource` und `scope`
+  vorausfüllt (`NewAccessTokenGetForm`); Forgejo zeigt das Token dort einmal.
+- **Scopes:** `write:repository` (Pull Requests, Reviews, Merge, Status, Actions), `write:issue` (Issues und alle
+  Kommentare, auch an Pull Requests) und `read:user` (`GET /user`), nach `tokenRequiresScopes` in
+  `routers/api/v1/api.go`; kein Admin.
 
 ### Theming
 

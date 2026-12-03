@@ -29,6 +29,7 @@ import { Route as OwnerRepoSettingsRouteRouteImport } from './routes/$owner/$rep
 import { Route as OrgOrgSettingsRouteRouteImport } from './routes/org/$org/settings/route'
 import { Route as UserSettingsIndexRouteImport } from './routes/user/settings/index'
 import { Route as UserSettingsActionsRouteImport } from './routes/user/settings/actions'
+import { Route as UserSettingsAgentsRouteImport } from './routes/user/settings/agents'
 import { Route as OwnerRepoActionsIndexRouteImport } from './routes/$owner/$repo/actions/index'
 import { Route as OwnerRepoBlobSplatRouteImport } from './routes/$owner/$repo/blob.$'
 import { Route as OwnerRepoCommitShaRouteImport } from './routes/$owner/$repo/commit.$sha'
@@ -153,6 +154,11 @@ const UserSettingsIndexRoute = UserSettingsIndexRouteImport.update({
 const UserSettingsActionsRoute = UserSettingsActionsRouteImport.update({
   id: '/actions',
   path: '/actions',
+  getParentRoute: () => UserSettingsRouteRoute,
+} as any)
+const UserSettingsAgentsRoute = UserSettingsAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
   getParentRoute: () => UserSettingsRouteRoute,
 } as any)
 const OwnerRepoActionsIndexRoute = OwnerRepoActionsIndexRouteImport.update({
@@ -308,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
+  '/user/settings/agents': typeof UserSettingsAgentsRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
   '/user/settings/': typeof UserSettingsIndexRoute
   '/$owner/$repo/pulls/$number': typeof OwnerRepoPullsNumberRouteRouteWithChildren
@@ -351,6 +358,7 @@ export interface FileRoutesByTo {
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
+  '/user/settings/agents': typeof UserSettingsAgentsRoute
   '/$owner/$repo': typeof OwnerRepoIndexRoute
   '/user/settings': typeof UserSettingsIndexRoute
   '/$owner/$repo/blob/$': typeof OwnerRepoBlobSplatRoute
@@ -398,6 +406,7 @@ export interface FileRoutesById {
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/$owner/$repo/releases': typeof OwnerRepoReleasesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
+  '/user/settings/agents': typeof UserSettingsAgentsRoute
   '/$owner/$repo/': typeof OwnerRepoIndexRoute
   '/user/settings/': typeof UserSettingsIndexRoute
   '/$owner/$repo/pulls/$number': typeof OwnerRepoPullsNumberRouteRouteWithChildren
@@ -447,6 +456,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/user/settings/actions'
+    | '/user/settings/agents'
     | '/$owner/$repo/'
     | '/user/settings/'
     | '/$owner/$repo/pulls/$number'
@@ -490,6 +500,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/user/settings/actions'
+    | '/user/settings/agents'
     | '/$owner/$repo'
     | '/user/settings'
     | '/$owner/$repo/blob/$'
@@ -536,6 +547,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/milestones'
     | '/$owner/$repo/releases'
     | '/user/settings/actions'
+    | '/user/settings/agents'
     | '/$owner/$repo/'
     | '/user/settings/'
     | '/$owner/$repo/pulls/$number'
@@ -722,6 +734,13 @@ declare module '@tanstack/react-router' {
       path: '/actions'
       fullPath: '/user/settings/actions'
       preLoaderRoute: typeof UserSettingsActionsRouteImport
+      parentRoute: typeof UserSettingsRouteRoute
+    }
+    '/user/settings/agents': {
+      id: '/user/settings/agents'
+      path: '/agents'
+      fullPath: '/user/settings/agents'
+      preLoaderRoute: typeof UserSettingsAgentsRouteImport
       parentRoute: typeof UserSettingsRouteRoute
     }
     '/$owner/$repo/actions/': {
@@ -992,11 +1011,13 @@ const OwnerRepoRouteRouteWithChildren = OwnerRepoRouteRoute._addFileChildren(
 
 interface UserSettingsRouteRouteChildren {
   UserSettingsActionsRoute: typeof UserSettingsActionsRoute
+  UserSettingsAgentsRoute: typeof UserSettingsAgentsRoute
   UserSettingsIndexRoute: typeof UserSettingsIndexRoute
 }
 
 const UserSettingsRouteRouteChildren: UserSettingsRouteRouteChildren = {
   UserSettingsActionsRoute: UserSettingsActionsRoute,
+  UserSettingsAgentsRoute: UserSettingsAgentsRoute,
   UserSettingsIndexRoute: UserSettingsIndexRoute,
 }
 
