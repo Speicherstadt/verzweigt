@@ -115,8 +115,10 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 - **Zustimmen mit einem Klick** im Kopf des Pull Requests schickt ein Review `APPROVED` ohne Text über dieselbe
   Server-Funktion. Liegen Entwürfe in `sessionStorage`, führt der Klick zu den Dateien und öffnet den Review-Dialog mit
   vorgewählter Zustimmung (`?review=approve`), damit sie mitgehen. Forgejo lehnt nur die Zustimmung zum eigenen Pull
-  Request ab; den Knopf gibt es trotzdem nur mit Schreibrecht am offenen Pull Request, wo die Zustimmung offiziell
-  zählt, und nach der eigenen, nicht veralteten Zustimmung steht dort ihr Stand (`quickApproval` in `src/lib/reviews.ts`).
+  Request ab; den Knopf gibt es trotzdem nur mit Schreibrecht am offenen Pull Request, denn ohne Freigabeliste im
+  Branch-Schutz zählt die Zustimmung nur mit Schreibrecht offiziell (`IsOfficialReviewer` in
+  `models/issues/review.go` von Forgejo). Nach der eigenen, nicht veralteten Zustimmung steht dort ihr Stand
+  (`quickApproval` in `src/lib/reviews.ts`).
 - **Merge** mit den Varianten, die das Repo erlaubt, und `head_commit_id`, damit ein neuer Push nicht unbemerkt
   mitgemergt wird; die Fehlermeldungen von Forgejo werden auf eigene Texte abgebildet (`mergeFailure` in
   `src/server/pulls.ts`).
