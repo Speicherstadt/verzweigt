@@ -67,6 +67,17 @@ describe("Timeline eines Pull Requests", () => {
     expect(toTimelineItem({ id: 2, type: "merge_pull", user })).toMatchObject({ kind: "merge" });
     expect(toTimelineItem({ id: 3, type: "code", user })).toBeNull();
   });
+
+  it("übersetzt geplante und abgebrochene Auto-Merges", () => {
+    expect(toTimelineItem({ id: 4, type: "pull_scheduled_merge", user })).toMatchObject({
+      kind: "auto_merge",
+      added: true,
+    });
+    expect(toTimelineItem({ id: 5, type: "pull_cancel_scheduled_merge", user })).toMatchObject({
+      kind: "auto_merge",
+      added: false,
+    });
+  });
 });
 
 describe("toThreads: Zeile aus dem Ausschnitt", () => {

@@ -82,6 +82,8 @@ const KINDS: Record<string, TimelineKind> = {
   review: "review",
   pull_push: "push",
   merge_pull: "merge",
+  pull_scheduled_merge: "auto_merge",
+  pull_cancel_scheduled_merge: "auto_merge",
 };
 
 /** Inhalt eines Pushs in einen Pull Request (PushActionContent in models/issues/comment.go) */
@@ -95,6 +97,13 @@ export function pushContent(body: string | undefined): { commits: string[]; forc
   } catch {
     return { commits: [], forcePush: false };
   }
+}
+
+/** Ob ein Label oder eine Zuständige dazukam oder ein Auto-Merge geplant (statt abgebrochen) wurde */
+function addedOf(kind: TimelineKind, item: S["TimelineComment"]): boolean {
+  if (kind === "label") return item.body === "1";
+  if (kind === "auto_merge") return item.type === "pull_scheduled_merge";
+  return !item.removed_assignee;
 }
 
 /**
@@ -118,7 +127,7 @@ export function toTimelineItem(item: S["TimelineComment"]): TimelineItem | null 
     body: kind === "comment" || kind === "review" ? (item.body ?? "") : "",
     bodyHtml: "",
     label: item.label ? toLabel(item.label) : null,
-    added: kind === "label" ? item.body === "1" : !item.removed_assignee,
+    added: addedOf(kind, item),
     milestone: item.milestone?.title ?? "",
     oldMilestone: item.old_milestone?.title ?? "",
     assignee: item.assignee ? toPerson(item.assignee) : null,

@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
 import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
+import { pullIsSettling } from "~/lib/pull-refresh.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
 import { canManageOrg, getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
@@ -125,10 +126,15 @@ export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }
     queryFn: () => getIssuePage({ data: { owner, repo, number } }),
   });
 
+/** Abstand des Nachladens eines Pull Requests, der sich gerade von selbst ändert */
+export const PULL_REFRESH_MS = 5_000;
+
+/** Solange Prüfungen laufen, ein Auto-Merge wartet oder Forgejo auf Konflikte prüft, lädt die Seite nach */
 export const pullQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
   queryOptions({
     queryKey: ["pull", owner, repo, number],
     queryFn: () => getPullPage({ data: { owner, repo, number } }),
+    refetchInterval: (query) => (query.state.data && pullIsSettling(query.state.data) ? PULL_REFRESH_MS : false),
   });
 
 export const pullFilesQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>

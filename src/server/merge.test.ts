@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { mergeFailure, mergeIsPending, mergeStyles, retrying } from "./merge.ts";
+import type { TimelineItem } from "../lib/types.ts";
+import {
+  cancelAutoMergeFailure,
+  isBehind,
+  mergeFailure,
+  mergeIsPending,
+  mergeStyles,
+  retrying,
+  scheduledAutoMerge,
+  updateFailure,
+  updateStyles,
+} from "./merge.ts";
 
 describe("mergeStyles", () => {
   it("nur erlaubte Varianten, Voreinstellung nur, wenn erlaubt", () => {
@@ -77,5 +88,66 @@ describe("retrying", () => {
       { tries: 3, wait },
     );
     expect(calls).toBe(1);
+  });
+});
+
+describe("Auto-Merge und Branch aktualisieren", () => {
+  const alice = { login: "alice", avatar: "" };
+  const event = (added: boolean, id: number) => ({
+    id,
+    kind: "auto_merge" as const,
+    actor: alice,
+    createdAt: `2026-12-0${id}T10:00:00Z`,
+    added,
+  });
+
+  it("mergeFailure erkennt einen schon geplanten Auto-Merge (409, ErrAlreadyScheduledToAutoMerge)", () => {
+    const body =
+      '{"message":"pull request is already scheduled to auto merge when checks succeed [pull_id: 12]","url":"x"}';
+    expect(mergeFailure(409, body)).toBe("already_scheduled");
+  });
+
+  it("der letzte Eintrag der Timeline entscheidet, ob ein Auto-Merge geplant ist", () => {
+    // Nur die Felder, die scheduledAutoMerge liest
+    const timeline = (items: ReturnType<typeof event>[]) => items as unknown as TimelineItem[];
+    expect(scheduledAutoMerge(timeline([]))).toBeNull();
+    expect(scheduledAutoMerge(timeline([event(true, 1)]))).toEqual({ by: alice, at: "2026-12-01T10:00:00Z" });
+    expect(scheduledAutoMerge(timeline([event(true, 1), event(false, 2)]))).toBeNull();
+    expect(scheduledAutoMerge(timeline([event(true, 1), event(false, 2), event(true, 3)]))?.at).toBe(
+      "2026-12-03T10:00:00Z",
+    );
+  });
+
+  it("isBehind vergleicht die Merge-Basis mit der Spitze des Ziel-Branches", () => {
+    expect(isBehind({ base: { sha: "aaa" }, merge_base: "aaa" })).toBe(false);
+    expect(isBehind({ base: { sha: "bbb" }, merge_base: "aaa" })).toBe(true);
+    // Ohne Merge-Basis (noch nicht geprüft) oder ohne Ziel-Branch kein Hinweis
+    expect(isBehind({ base: { sha: "bbb" }, merge_base: "" })).toBe(false);
+    expect(isBehind({ merge_base: "aaa" })).toBe(false);
+  });
+
+  it("updateStyles bietet Rebase nur, wenn das Repo es erlaubt und der Branch im selben Repo liegt", () => {
+    expect(updateStyles({ allow_rebase_update: true, default_update_style: "rebase" }, true)).toEqual({
+      styles: ["merge", "rebase"],
+      preferred: "rebase",
+    });
+    expect(updateStyles({ allow_rebase_update: true, default_update_style: "rebase" }, false)).toEqual({
+      styles: ["merge"],
+      preferred: "merge",
+    });
+    expect(updateStyles({ allow_rebase_update: false, default_update_style: "merge" }, true).styles).toEqual(["merge"]);
+  });
+
+  it("updateFailure: Rechte, Konflikte, geschlossen", () => {
+    expect(updateFailure(403)).toBe("not_allowed");
+    expect(updateFailure(409)).toBe("conflict");
+    expect(updateFailure(422)).toBe("closed");
+    expect(updateFailure(500)).toBe("unknown");
+  });
+
+  it("cancelAutoMergeFailure: nichts geplant, fremder Plan ohne Recht", () => {
+    expect(cancelAutoMergeFailure(404)).toBe("not_scheduled");
+    expect(cancelAutoMergeFailure(403)).toBe("not_allowed");
+    expect(cancelAutoMergeFailure(500)).toBe("unknown");
   });
 });

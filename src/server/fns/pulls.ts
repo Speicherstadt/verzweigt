@@ -10,13 +10,14 @@ import type {
   Review,
   ReviewThread,
 } from "../../lib/types.ts";
+import { currentSession } from "../auth/session.ts";
 import { loadDiff } from "../diff.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toCommitSummary } from "../forgejo/map.ts";
 import { countIssues, ISSUE_LIMIT, milestoneFilter, toIssueQuery } from "../issue-list.ts";
 import { loadIssuePage } from "../issue-page.ts";
 import { renderMarkdown } from "../markdown.ts";
-import { mergeStyles } from "../merge.ts";
+import { isBehind, mergeStyles, scheduledAutoMerge, updateStyles } from "../merge.ts";
 import { loadPullDetails, loadPulls, loadRequiredApprovals, loadViewer } from "../pull-list.ts";
 import { toChecks, toPullParts, toPullSummary, toReview, toThreads } from "../pulls.ts";
 import { issueListSchema } from "./issues.ts";
@@ -108,10 +109,11 @@ export const getPullPage = createServerFn({ method: "GET" })
   .validator(pullSchema)
   .handler(async ({ data }): Promise<PullPage> => {
     const path = { owner: data.owner, repo: data.repo, index: data.number };
-    const [pullResult, base, review] = await Promise.all([
+    const [pullResult, base, review, session] = await Promise.all([
       call(() => forgejo().GET("/repos/{owner}/{repo}/pulls/{index}", { params: { path } })),
       loadIssuePage(data.owner, data.repo, data.number),
       loadReviews(path),
+      currentSession(),
     ]);
     const pull = unwrap(pullResult);
     const issue: Pull = { ...base.page.issue, ...toPullParts(pull) };
@@ -123,15 +125,25 @@ export const getPullPage = createServerFn({ method: "GET" })
         )
       : null;
     const { styles, preferred } = mergeStyles(base.repo);
+    const open = issue.state === "open" && !issue.merged;
+    const sameRepo = issue.head.owner === issue.base.owner && issue.head.repo === issue.base.repo;
+    const update = updateStyles(base.repo, sameRepo);
+    const author = session !== null && session.viewer.login === issue.author.login;
     return {
       ...base.page,
       issue,
       ...review,
       checks: toChecks(status?.ok ? status.data : null),
-      canMerge: base.page.canTriage && issue.state === "open" && !issue.merged && styles.length > 0,
+      canMerge: base.page.canTriage && open && styles.length > 0,
       mergeStyles: styles,
       defaultMergeStyle: preferred,
       deleteBranchAfterMerge: base.repo.default_delete_branch_after_merge ?? false,
+      autoMerge: open ? scheduledAutoMerge(base.page.timeline) : null,
+      behind: open && issue.head.exists && isBehind(pull),
+      // In den Branch pushen darf, wer Schreibrecht hat, und bei einem Fork die Autorin (IsUserAllowedToUpdate)
+      canUpdate: open && !base.page.archived && (base.page.canTriage || author),
+      updateStyles: update.styles,
+      defaultUpdateStyle: update.preferred,
     };
   });
 

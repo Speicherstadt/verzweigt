@@ -1,3 +1,4 @@
+import type { MergeState } from "./merge-types.ts";
 import type { RefKind } from "./paths.ts";
 
 /**
@@ -237,7 +238,8 @@ export type TimelineKind =
   | "issue_ref"
   | "review"
   | "push"
-  | "merge";
+  | "merge"
+  | "auto_merge";
 
 export type TimelineItem = {
   id: number;
@@ -248,7 +250,7 @@ export type TimelineItem = {
   body: string;
   bodyHtml: string;
   label: Label | null;
-  /** Label oder Zuständige(r) hinzugefügt (true) oder entfernt (false) */
+  /** Label oder Zuständige(r) hinzugefügt (true) oder entfernt (false); Auto-Merge geplant (true) oder abgebrochen */
   added: boolean;
   milestone: string;
   oldMilestone: string;
@@ -380,17 +382,13 @@ export type PullSummary = IssueSummary & {
 
 export type PullList = Page<PullSummary> & { counts: { open: number; closed: number } };
 
-export type PullPage = Omit<IssuePage, "issue"> & {
-  issue: Pull;
-  reviews: Review[];
-  threads: ReviewThread[];
-  checks: { state: CheckState | ""; items: Check[] };
-  /** Darf mergen: Schreibrecht, offen, nicht archiviert; Schutzregeln prüft Forgejo beim Merge */
-  canMerge: boolean;
-  mergeStyles: MergeStyle[];
-  defaultMergeStyle: MergeStyle;
-  /** Voreinstellung des Repos für „Branch nach dem Merge löschen“ */
-  deleteBranchAfterMerge: boolean;
-};
+/** Die Unterhaltung eines Pull Requests; was das Merge-Panel braucht, steht in MergeState */
+export type PullPage = Omit<IssuePage, "issue"> &
+  MergeState & {
+    issue: Pull;
+    reviews: Review[];
+    threads: ReviewThread[];
+    checks: { state: CheckState | ""; items: Check[] };
+  };
 
 export type PullFiles = { headSha: string; files: DiffFile[]; truncated: boolean };

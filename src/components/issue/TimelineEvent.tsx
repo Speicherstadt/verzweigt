@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   CircleCheck,
   CircleDot,
+  Clock,
   GitCommitHorizontal,
   GitMerge,
   Link2,
@@ -123,6 +124,11 @@ function describeEvent(
       };
     case "merge":
       return { icon: <GitMerge aria-hidden="true" />, text: m.timeline_merged() };
+    case "auto_merge":
+      return {
+        icon: <Clock aria-hidden="true" />,
+        text: item.added ? m.timeline_auto_merge_scheduled() : m.timeline_auto_merge_cancelled(),
+      };
     default:
       return { icon: <Link2 aria-hidden="true" />, text: refText(item, isPull) };
   }
