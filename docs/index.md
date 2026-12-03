@@ -58,9 +58,9 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   snippet for forgejo-runner and deleted when no longer needed. Your own settings are in the account menu.
 
 The quick filters look only at the pull requests on the current page: Forgejo's API cannot filter by checks, conflicts
-or reviews. “Ready” means open, not a draft, no conflict, checks passed or none, no changes requested and at least
-one approval that counts for branch protection; the number of required approvals is not taken into account, because
-only repository admins can read the branch protection.
+or reviews. “Ready” means open, not a draft, no conflict, checks passed or none, no changes requested and as many approvals
+as the branch protection of the target branch requires (none without protection). Every request for changes counts,
+and approvals count even after new commits, because only repository admins can read those protection settings.
 
 Accounts and organizations follow in phase 6. Until then every page links to the same page in Forgejo.
 
