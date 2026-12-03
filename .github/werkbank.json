@@ -4,5 +4,6 @@
   "anleitung": "https://github.com/Speicherstadt/verzweigt/blob/main/docs/mitwirken.md#wenn-eine-pruefung-anschlaegt",
   "uebernehmen": "https://github.com/Speicherstadt/verzweigt/blob/main/docs/mitwirken.md#etwas-uebernehmen",
   "konventionen": "docs/entwicklung.md, Konventionen",
-  "heikel": ["src/server/security.ts", "src/server/markdown.ts", "src/server/raw.ts"]
+  "heikel": ["src/server/security.ts", "src/server/markdown.ts", "src/server/raw.ts"],
+  "sicherheit": ["src/server/security.ts", "src/server/markdown.ts", "src/server/raw.ts"]
 }
