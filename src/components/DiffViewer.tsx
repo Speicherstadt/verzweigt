@@ -159,16 +159,17 @@ function DeferredBody<T>({
   annotate?: (file: DiffFile) => DiffAnnotations<T>;
 }) {
   const patch = useQuery(filePatchQuery(origin, file.newName));
-  if (patch.isPending) return <Note>{m.diff_loading()}</Note>;
+  if (patch.isPending) return <Note status>{m.diff_loading()}</Note>;
   const loaded = patch.data?.file;
   if (!loaded) return <Note>{patch.isError ? m.diff_load_failed() : m.diff_too_large()}</Note>;
   const full = { ...file, ...loaded };
   return <FileDiffBody file={full} mode={mode} annotations={annotate?.(full)} />;
 }
 
-function Note({ children }: { children: ReactNode }) {
+/** Statt der Zeilen ein Hinweis; beim Laden als Status, den Screenreader ansagen */
+function Note({ status, children }: { status?: boolean; children: ReactNode }) {
   return (
-    <p role="status" className="flex items-center gap-2 px-4 py-6 text-muted-foreground">
+    <p role={status ? "status" : undefined} className="flex items-center gap-2 px-4 py-6 text-muted-foreground">
       <FileWarning aria-hidden="true" className="size-4" />
       {children}
     </p>
