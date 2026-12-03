@@ -38,6 +38,9 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "pull-conflict", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
     { name: "pull-commits", path: `/acme/showcase/pulls/${PULLS.greeting.number}/commits` },
     { name: "pull-files", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files` },
+    // Vergleich zweier Branches (develop hat den gemergten Pull Request aus e2e/seed-pulls.ts), ohne Formular
+    { name: "compare", path: "/acme/showcase/compare/main...develop" },
+    { name: "compare-same", path: "/acme/showcase/compare/main...main" },
     // Große Diffs (e2e/seed-large.ts): eingeklappte, erzeugte und nachgeladene Dateien
     { name: "pull-files-large", path: `/acme/large-diff/pulls/${LARGE.huge.number}/files` },
     { name: "actions", path: "/acme/pipelines/actions" },
@@ -64,6 +67,8 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "issue-new", path: "/acme/showcase/issues/new" },
     { name: "pulls-waiting", path: "/acme/review-queue/pulls?filter=waiting" },
     { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
+    // Mit Formular „Pull Request erstellen“; angelegt wird nur in e2e/compare.spec.ts, in eigenen Repos
+    { name: "compare-signed-in", path: "/acme/showcase/compare/main...develop" },
     { name: "pull-files-review", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files?view=split` },
     // Fremder offener Pull Request mit Schreibrecht: der Kopf zeigt „Zustimmen“
     { name: "pull-approve", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
