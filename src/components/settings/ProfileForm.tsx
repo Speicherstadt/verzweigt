@@ -94,26 +94,35 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         maxLength={PROFILE_LIMITS.description}
         onChange={(event) => set("description", event.target.value)}
       />
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 font-medium">{m.profile_privacy()}</legend>
-        <CheckboxField
-          label={m.profile_hide_email()}
-          checked={draft.hideEmail}
-          onChange={(event) => set("hideEmail", event.target.checked)}
-        />
-        <CheckboxField
-          label={m.profile_hide_pronouns()}
-          checked={draft.hidePronouns}
-          onChange={(event) => set("hidePronouns", event.target.checked)}
-        />
-        <CheckboxField
-          label={m.profile_hide_activity()}
-          hint={m.profile_hide_activity_hint()}
-          checked={draft.hideActivity}
-          onChange={(event) => set("hideActivity", event.target.checked)}
-        />
-      </fieldset>
+      <PrivacyFields draft={draft} set={set} />
     </FormSection>
+  );
+}
+
+type SetField = <K extends keyof ProfileOptions>(field: K, value: ProfileOptions[K]) => void;
+
+/** Was Forgejo anderen auf dem Profil verbirgt (hide_email, hide_pronouns, hide_activity) */
+function PrivacyFields({ draft, set }: { draft: ProfileOptions; set: SetField }) {
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-2 font-medium">{m.profile_privacy()}</legend>
+      <CheckboxField
+        label={m.profile_hide_email()}
+        checked={draft.hideEmail}
+        onChange={(event) => set("hideEmail", event.target.checked)}
+      />
+      <CheckboxField
+        label={m.profile_hide_pronouns()}
+        checked={draft.hidePronouns}
+        onChange={(event) => set("hidePronouns", event.target.checked)}
+      />
+      <CheckboxField
+        label={m.profile_hide_activity()}
+        hint={m.profile_hide_activity_hint()}
+        checked={draft.hideActivity}
+        onChange={(event) => set("hideActivity", event.target.checked)}
+      />
+    </fieldset>
   );
 }
 
