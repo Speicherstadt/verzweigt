@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { currentSession } from "../auth/session.ts";
-import { call, forgejo } from "../forgejo/client.ts";
+import { call, callNoContent, forgejo } from "../forgejo/client.ts";
 import { renderMarkdown } from "../markdown.ts";
 import { unwrap } from "./shared.ts";
 
@@ -64,6 +64,23 @@ export const editComment = createServerFn({ method: "POST" })
         forgejo().PATCH("/repos/{owner}/{repo}/issues/comments/{id}", {
           params: { path: { owner: data.owner, repo: data.repo, id: data.id } },
           body: { body: data.body },
+        }),
+      ),
+    );
+  });
+
+/**
+ * Löscht einen Kommentar; Forgejo erlaubt es der Autorin und mit Schreibrecht (deleteIssueComment in
+ * routers/api/v1/repo/issue_comment.go). Zeilenkommentare eines Reviews löscht deleteReviewComment.
+ */
+export const deleteComment = createServerFn({ method: "POST" })
+  .validator(repoSchema.extend({ id: z.number().int().min(1) }))
+  .handler(async ({ data }): Promise<void> => {
+    await requireSession();
+    unwrap(
+      await callNoContent(() =>
+        forgejo().DELETE("/repos/{owner}/{repo}/issues/comments/{id}", {
+          params: { path: { owner: data.owner, repo: data.repo, id: data.id } },
         }),
       ),
     );
