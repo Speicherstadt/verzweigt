@@ -88,8 +88,10 @@ jobs:
         run: bun --bun playwright install --with-deps chromium
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: bun --bun playwright install-deps chromium
-      # Forgejo vorab ziehen, damit der Start des Webservers nicht am Download hängt
+      # Forgejo und den Runner für Actions (e2e/runner.ts) vorab ziehen, damit der Start des Webservers nicht am
+      # Download hängt
       - run: docker pull "codeberg.org/forgejo/forgejo:$(sed -n 's/.*FORGEJO_VERSION = "\(.*\)".*/\1/p' e2e/forgejo-version.ts)"
+      - run: docker pull "$(sed -n 's/.*RUNNER_IMAGE = "\(.*\)".*/\1/p' e2e/runner.ts)"
       - run: bun run e2e
       - if: always()
         uses: actions/upload-artifact@v7

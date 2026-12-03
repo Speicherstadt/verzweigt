@@ -33,6 +33,8 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "pull-conflict", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
     { name: "pull-commits", path: `/acme/showcase/pulls/${PULLS.greeting.number}/commits` },
     { name: "pull-files", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files` },
+    { name: "actions", path: "/acme/pipelines/actions" },
+    { name: "action-run", path: "/acme/pipelines/actions/runs/1" },
     { name: "not-found", path: "/acme/does-not-exist" },
   ];
 }
@@ -50,5 +52,6 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "issue-new", path: "/acme/showcase/issues/new" },
     { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
     { name: "pull-files-review", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files?view=split` },
+    { name: "action-run-signed-in", path: "/acme/pipelines/actions/runs/1" },
   ];
 }

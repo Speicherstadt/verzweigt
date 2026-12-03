@@ -17,11 +17,15 @@ import {
   VERZWEIGT_PORT,
   VERZWEIGT_URL,
 } from "./ports.ts";
-import { seed } from "./seed.ts";
+import { startRunner } from "./runner.ts";
+import { SEED, seed } from "./seed.ts";
+import { ACTIONS } from "./seed-actions.ts";
 
 const url = await startForgejo(FORGEJO_PORT);
 const forgejo = { url, token: await adminToken(url) };
 await seed(forgejo);
+// Nach den Testdaten: Der Runner gehört zum Repo der Workflows und nimmt Lauf #1 an, der beim Seeden entstand
+await startRunner(forgejo, SEED.org, ACTIONS.repo);
 // Anmeldung über Forgejo (OAuth2); beide Server teilen das Secret, damit ein Cookie auf localhost für beide gilt
 const oauth = await createOAuthApp(
   forgejo,
