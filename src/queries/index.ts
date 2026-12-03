@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { accountKey } from "~/lib/account.ts";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
 import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
@@ -278,12 +278,20 @@ export const dispatchWorkflowsQuery = ({ owner, repo }: RepoKey) =>
     staleTime: 60_000,
   });
 
-/** Das Log eines Jobs; `live`, solange der Job läuft */
+/**
+ * Das Log eines Jobs; `live`, solange der Job läuft. `live` steht im Schlüssel und das Log veraltet sofort: Ist der Job
+ * fertig, lädt die Seite das Log einmal neu, auch nach einem Neustart, und zeigt bis dahin das alte. Direkt nach dem Ende antwortet Forgejo kurz mit 500, solange es das Log
+ * ablegt (OpenJobLogReader in GetActionJobLogs, routers/api/v1/repo/action.go); dafür zwei neue Versuche.
+ */
 export const jobLogQuery = ({ owner, repo, jobId, live }: RepoKey & { jobId: number; live: boolean }) =>
   queryOptions({
-    queryKey: ["job-log", owner, repo, jobId],
+    queryKey: ["job-log", owner, repo, jobId, live],
     queryFn: () => getJobLog({ data: { owner, repo, jobId } }),
     refetchInterval: live ? ACTIONS_REFRESH_MS : false,
+    staleTime: 0,
+    placeholderData: keepPreviousData,
+    retry: 2,
+    retryDelay: 1_000,
   });
 
 /** Einstellungen eines Repos, nur für Admins; die Schlüssel beginnen mit „settings“, damit ein Speichern alle trifft */

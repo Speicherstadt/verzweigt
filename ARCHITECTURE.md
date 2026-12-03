@@ -243,7 +243,8 @@ dabei offene Pull Requests von und in diesen Branch (`CloseBranchPulls` in `serv
   nie als HTML. Ab 1.000 Zeilen virtualisiert die Liste. Das Log lädt der Browser über eine Server-Funktion nach,
   damit es nicht im HTML der Seite steckt.
 - **Laufendes** lädt alle fünf Sekunden nach (`refetchInterval` in `src/queries/index.ts`), Lauf, Liste und Log,
-  solange etwas nicht fertig ist; die API hat keinen Push-Kanal.
+  solange etwas nicht fertig ist; die API hat keinen Push-Kanal. Ist ein Job fertig, lädt die Seite sein Log einmal
+  neu, mit zwei weiteren Versuchen: Direkt nach dem Ende antwortet Forgejo kurz mit 500, solange es das Log ablegt.
 - **Neu starten und Abbrechen** (`src/server/fns/action-actions.ts`) gehen im Namen der angemeldeten Person; Forgejo
   verlangt Schreibrecht auf Actions (`reqRepoWriter(unit.TypeActions)`). Die API nennt dieses Recht nicht einzeln,
   Verzweigt zeigt die Knöpfe deshalb bei Schreibrecht auf das Repo (`permissions.push`) und bildet Ablehnungen auf
