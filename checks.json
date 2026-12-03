@@ -6,7 +6,7 @@
   "pages": {
     "routeTree": "src/routeTree.gen.ts",
     "specs": ["e2e/accessibility.spec.ts"],
-    "ignore": ["^/api/", "/raw/\\$$", "^/healthz$"]
+    "ignore": ["^/api/", "^/auth/", "/raw/\\$$", "^/healthz$"]
   },
   "i18n": {
     "project": "project.inlang",

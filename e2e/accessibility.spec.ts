@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { allPages } from "./pages.ts";
+import { ALICE_STATE } from "./auth.ts";
+import { allPages, signedInPages } from "./pages.ts";
 
 /**
  * Jede Seite läuft durch axe (WCAG 2.1 A und AA), hell und dunkel. checks pages (checks.json) prüft, dass jede Route
@@ -8,22 +9,35 @@ import { allPages } from "./pages.ts";
  * "/" "/acme" "/acme/showcase" "/acme/showcase/tree/main/src" "/acme/showcase/blob/main/src/main.ts"
  * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases"
  * "/acme/showcase/tree/${splat}" "/acme/showcase/blob/${splat}" (Ref und Pfad im Splat)
+ * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones"; angemeldet "/explore" "/issues"
+ * "/notifications" "/acme/showcase/issues/new"
  */
 
-const pages = await allPages();
+type AxePage = { name: string; path: string };
 
-for (const scheme of ["light", "dark"] as const) {
-  for (const page of pages) {
-    test(`axe ${scheme}: ${page.name}`, async ({ page: browser }) => {
-      await browser.emulateMedia({ colorScheme: scheme });
-      await browser.goto(page.path);
-      await browser.waitForLoadState("networkidle");
-      const results = await new AxeBuilder({ page: browser })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-        .analyze();
-      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
-        [],
-      );
-    });
+function axeTests(pages: AxePage[]) {
+  for (const scheme of ["light", "dark"] as const) {
+    for (const page of pages) {
+      test(`axe ${scheme}: ${page.name}`, async ({ page: browser }) => {
+        await browser.emulateMedia({ colorScheme: scheme });
+        await browser.goto(page.path);
+        await browser.waitForLoadState("networkidle");
+        const results = await new AxeBuilder({ page: browser })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
+          [],
+        );
+      });
+    }
   }
 }
+
+const anonymous = await allPages();
+
+test.describe("ohne Anmeldung", () => axeTests(anonymous));
+
+test.describe("als alice", () => {
+  test.use({ storageState: ALICE_STATE });
+  axeTests(signedInPages());
+});

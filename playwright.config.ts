@@ -20,17 +20,21 @@ export default defineConfig({
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Meldet alice einmal an (e2e/auth.setup.ts); Tests mit Anmeldung laden den gespeicherten Zustand
+    { name: "setup", testMatch: "auth.setup.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
     // axe zusätzlich im zweiten Theme und in Telefon-Breite (kollabierte Felder, Touch-Ziele)
     {
       name: "speicherstadt",
       testMatch: "accessibility.spec.ts",
       use: { ...devices["Desktop Chrome"], baseURL: THEMED_URL },
+      dependencies: ["setup"],
     },
     {
       name: "phone",
       testMatch: "accessibility.spec.ts",
       use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+      dependencies: ["setup"],
     },
   ],
   webServer: {

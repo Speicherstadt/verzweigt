@@ -13,6 +13,11 @@ Environment=FORGEJO_URL=https://codeberg.org
 Environment=THEME=neutral
 # Optional: Token mit nur read:misc für das Markdown-Rendering durch Forgejo
 # Environment=FORGEJO_RENDER_TOKEN=
+# Optional: Anmeldung über Forgejo (docs/configuration.md, „Sign-in“); alle vier zusammen
+# Environment=PUBLIC_URL=https://code.example.org
+# Environment=SESSION_SECRET=
+# Environment=FORGEJO_OAUTH_CLIENT_ID=
+# Environment=FORGEJO_OAUTH_CLIENT_SECRET=
 ReadOnly=true
 NoNewPrivileges=true
 DropCapability=ALL

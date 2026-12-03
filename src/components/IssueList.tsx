@@ -1,0 +1,97 @@
+import { Link } from "@tanstack/react-router";
+import { CircleDot, MessageSquare, Milestone as MilestoneIcon } from "lucide-react";
+import type { IssueSummary } from "~/lib/types.ts";
+import { m } from "~/paraglide/messages.js";
+import { Avatar } from "./Avatar.tsx";
+import { EmptyState } from "./EmptyState.tsx";
+import { IssueStateIcon, LabelBadge } from "./IssueBits.tsx";
+import { RelativeTime } from "./RelativeTime.tsx";
+
+function IssueRow({ issue, showRepo }: { issue: IssueSummary; showRepo: boolean }) {
+  const params = { owner: issue.owner, repo: issue.repo, number: String(issue.number) };
+  return (
+    <li className="flex gap-3 border-b border-border-subtle px-4 py-3 last:border-0">
+      <IssueStateIcon state={issue.state} className="mt-0.5" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {showRepo ? (
+            <Link
+              to="/$owner/$repo"
+              params={{ owner: issue.owner, repo: issue.repo }}
+              className="text-muted-foreground hover:underline"
+            >
+              {issue.owner}/{issue.repo}
+            </Link>
+          ) : null}
+          <Link to="/$owner/$repo/issues/$number" params={params} className="font-medium hover:underline">
+            {issue.title}
+          </Link>
+          {issue.labels.map((label) =>
+            // Forgejo filtert nicht nach einem Label mit Komma (labels wird an Kommas getrennt)
+            label.name.includes(",") ? (
+              <LabelBadge key={label.id} label={label} />
+            ) : (
+              <Link
+                key={label.id}
+                to="/$owner/$repo/issues"
+                params={{ owner: issue.owner, repo: issue.repo }}
+                search={{ state: "open", q: "", label: label.name, milestone: "", page: 1 }}
+                className="rounded-full"
+              >
+                <LabelBadge label={label} className="hover:opacity-80" />
+              </Link>
+            ),
+          )}
+        </div>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span>
+            #{issue.number} ·{" "}
+            {issue.state === "open" ? m.issue_opened_by({ login: issue.author.login }) : m.issue_closed()}{" "}
+            <RelativeTime iso={issue.state === "open" ? issue.createdAt : issue.closedAt || issue.updatedAt} />
+          </span>
+          {issue.milestone ? (
+            <span className="flex items-center gap-1">
+              <MilestoneIcon aria-hidden="true" className="size-3.5" />
+              {issue.milestone.title}
+            </span>
+          ) : null}
+        </p>
+      </div>
+      <div className="flex shrink-0 items-start gap-3 text-muted-foreground">
+        {issue.assignees.length > 0 ? (
+          <span className="flex -space-x-1.5">
+            {issue.assignees.slice(0, 3).map((person) => (
+              <Avatar
+                key={person.login}
+                src={person.avatar}
+                name={person.login}
+                size={20}
+                className="ring-2 ring-surface"
+              />
+            ))}
+          </span>
+        ) : null}
+        {issue.comments > 0 ? (
+          <span className="flex items-center gap-1 text-xs">
+            <MessageSquare aria-hidden="true" className="size-3.5" />
+            <span className="sr-only">{m.issue_comments()}</span>
+            {issue.comments}
+          </span>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+/** Issues als Liste wie in Forgejo: Zustand, Titel mit Labels, Nummer, Autor, Zeit, Kommentare */
+export function IssueList({ issues, showRepo = false }: { issues: IssueSummary[]; showRepo?: boolean }) {
+  if (issues.length === 0)
+    return <EmptyState icon={<CircleDot aria-hidden="true" />} title={m.issues_empty()} text={m.issues_empty_text()} />;
+  return (
+    <ul>
+      {issues.map((issue) => (
+        <IssueRow key={`${issue.owner}/${issue.repo}#${issue.number}`} issue={issue} showRepo={showRepo} />
+      ))}
+    </ul>
+  );
+}

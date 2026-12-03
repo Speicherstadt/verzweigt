@@ -6,3 +6,6 @@ export const THEMED_PORT = Number(process.env.THEMED_PORT ?? VERZWEIGT_PORT + 1)
 export const FORGEJO_URL = `http://localhost:${FORGEJO_PORT}`;
 export const VERZWEIGT_URL = `http://localhost:${VERZWEIGT_PORT}`;
 export const THEMED_URL = `http://localhost:${THEMED_PORT}`;
+/** Ein dritter Server ohne OAuth2-App: Seiten ohne eingerichtete Anmeldung */
+export const NO_LOGIN_PORT = Number(process.env.NO_LOGIN_PORT ?? VERZWEIGT_PORT + 2);
+export const NO_LOGIN_URL = `http://localhost:${NO_LOGIN_PORT}`;

@@ -1,10 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Compass, ExternalLink, Search } from "lucide-react";
+import { Bell, CircleDot, Compass, ExternalLink, House, type LucideIcon, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Mode } from "~/lib/preferences.ts";
 import { readRecent } from "~/lib/preferences.ts";
-import type { AppInfo } from "~/lib/types.ts";
+import type { AppInfo, Viewer } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
+import { unreadQuery } from "~/queries/index.ts";
+import { Account } from "./Account.tsx";
 import { Avatar } from "./Avatar.tsx";
 import { LogoMark } from "./Logo.tsx";
 import { Preferences } from "./Preferences.tsx";
@@ -43,8 +46,42 @@ function Recent() {
   );
 }
 
-export function SidebarContent({ app, mode }: { app: AppInfo; mode: Mode }) {
+const NAV_CLASS = "flex items-center gap-2.5 rounded-md px-2.5 py-[7px] text-subtle-foreground hover:bg-muted";
+
+function NavLink({
+  to,
+  icon: Icon,
+  label,
+  count = 0,
+}: {
+  to: "/" | "/explore" | "/issues" | "/notifications";
+  icon: LucideIcon;
+  label: string;
+  /** Zahl rechts, etwa ungelesene Benachrichtigungen; 0 blendet sie aus */
+  count?: number;
+}) {
+  return (
+    <Link
+      to={to}
+      activeOptions={{ exact: to === "/" }}
+      className={`${NAV_CLASS} data-[status=active]:bg-muted data-[status=active]:font-medium data-[status=active]:text-foreground`}
+    >
+      <Icon aria-hidden="true" className="size-4" />
+      {label}
+      {count > 0 ? (
+        <span className="ml-auto rounded-full bg-accent px-1.5 text-xs font-medium text-accent-foreground tabular-nums">
+          <span className="sr-only">{m.notifications_unread_count({ count })}</span>
+          <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
+export function SidebarContent({ app, viewer, mode }: { app: AppInfo; viewer: Viewer | null; mode: Mode }) {
   const palette = usePalette();
+  // Nicht im SSR abwarten: Die Zahl kommt nach, die Seite wartet nicht auf sie
+  const { data: unread } = useQuery({ ...unreadQuery(), enabled: viewer !== null });
   return (
     <div className="flex h-full flex-col gap-[18px] px-3 py-3.5">
       <Link to="/" className="flex items-center gap-2.5 rounded-md px-1.5 py-1">
@@ -65,24 +102,26 @@ export function SidebarContent({ app, mode }: { app: AppInfo; mode: Mode }) {
         <kbd className="rounded border border-border px-1.5 font-mono text-[11px]">⌘K</kbd>
       </button>
       <nav aria-label={m.nav_main()} className="flex flex-col gap-0.5">
-        <Link
-          to="/"
-          activeOptions={{ exact: true }}
-          className="flex items-center gap-2.5 rounded-md px-2.5 py-[7px] text-subtle-foreground hover:bg-muted data-[status=active]:bg-muted data-[status=active]:font-medium data-[status=active]:text-foreground"
-        >
-          <Compass aria-hidden="true" className="size-4" />
-          {m.nav_explore()}
-        </Link>
-        <a
-          href={app.forgejoUrl}
-          className="flex items-center gap-2.5 rounded-md px-2.5 py-[7px] text-subtle-foreground hover:bg-muted"
-        >
+        {viewer ? (
+          <>
+            <NavLink to="/" icon={House} label={m.nav_dashboard()} />
+            <NavLink to="/issues" icon={CircleDot} label={m.nav_issues()} />
+            <NavLink to="/notifications" icon={Bell} label={m.nav_notifications()} count={unread ?? 0} />
+            <NavLink to="/explore" icon={Compass} label={m.nav_explore()} />
+          </>
+        ) : (
+          <NavLink to="/" icon={Compass} label={m.nav_explore()} />
+        )}
+        <a href={app.forgejoUrl} className={NAV_CLASS}>
           <ExternalLink aria-hidden="true" className="size-4" />
           {m.nav_forgejo()}
         </a>
       </nav>
       <Recent />
-      <div className="mt-auto flex items-center gap-2 border-t border-border px-1 pt-2.5">
+      <div className="mt-auto flex flex-col gap-1">
+        <Account viewer={viewer} loginEnabled={app.loginEnabled} />
+      </div>
+      <div className="flex items-center gap-2 border-t border-border px-1 pt-2.5">
         <p className="flex-1 text-xs text-muted-foreground">
           {m.sidebar_footer()}{" "}
           <a href={SOURCE} className="underline underline-offset-2">

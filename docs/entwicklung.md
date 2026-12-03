@@ -28,14 +28,14 @@ FORGEJO_URL=https://codeberg.org bun run dev
 ```
 
 Gegen ein lokales Forgejo mit denselben Testdaten wie die E2E-Tests (Organisation `acme`, Benutzerin `alice`, Repos
-mit großen Ordnern, Branches, Tags, Releases, Mirror):
+mit großen Ordnern, Branches, Tags, Releases, Mirror, Issues mit Labels und Meilensteinen):
 
 ```sh
 bun scripts/dev-forgejo.ts
 ```
 
-Das Skript gibt den Befehl für `bun run dev` mit `FORGEJO_URL` und `FORGEJO_RENDER_TOKEN` aus. Verzweigt läuft dann auf
-<http://localhost:3000>.
+Das Skript legt eine OAuth2-App an und gibt den Befehl für `bun run dev` mit allen Variablen aus, auch denen für die
+Anmeldung. Verzweigt läuft dann auf <http://localhost:3000>; anmelden als `alice` mit dem Passwort aus `e2e/auth.ts`.
 
 ## Konfiguration
 
@@ -55,9 +55,11 @@ bun run screenshots # docs/screenshots/, hell und dunkel
 
 Die E2E-Tests starten `codeberg.org/forgejo/forgejo` in der Version aus `e2e/forgejo-version.ts` als Container
 `verzweigt-e2e-forgejo` (Port 3001), legen die Testdaten über die API an (`e2e/seed.ts`) und starten den gebauten
-Server auf Port 3100, dazu einen zweiten mit `THEME=speicherstadt` auf 3101. axe prüft jede Seite hell und
+Server auf Port 3100, dazu einen zweiten mit `THEME=speicherstadt` auf 3101 und einen dritten ohne Anmeldung auf
+3102. axe prüft jede Seite hell und
 dunkel auf dem Desktop, im Theme `speicherstadt` und in Telefon-Breite (Projekte in `playwright.config.ts`).
-Der Container bleibt stehen und wird beim nächsten Lauf wiederverwendet.
+Der Container bleibt stehen und wird beim nächsten Lauf wiederverwendet; die Daten früherer Läufe bleiben darin.
+Schlagen Listen-Tests nach vielen Läufen fehl, `docker rm -f verzweigt-e2e-forgejo` und neu starten.
 
 ## API-Client
 

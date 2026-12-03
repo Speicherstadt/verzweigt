@@ -1,15 +1,19 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AppShell } from "~/components/AppShell.tsx";
 import { getLocale } from "~/paraglide/runtime.js";
-import { appInfoQuery } from "~/queries/index.ts";
+import { appInfoQuery, viewerQuery } from "~/queries/index.ts";
 import type { RouterContext } from "~/router.tsx";
 import { getMode } from "~/server/fns/app.ts";
 import styles from "~/styles/app.css?url";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   loader: async ({ context }) => {
-    const [app, mode] = await Promise.all([context.queryClient.ensureQueryData(appInfoQuery()), getMode()]);
-    return { app, mode };
+    const [app, viewer, mode] = await Promise.all([
+      context.queryClient.ensureQueryData(appInfoQuery()),
+      context.queryClient.ensureQueryData(viewerQuery()),
+      getMode(),
+    ]);
+    return { app, viewer, mode };
   },
   head: () => ({
     meta: [
@@ -29,9 +33,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function Root() {
-  const { app, mode } = Route.useLoaderData();
+  const { app, viewer, mode } = Route.useLoaderData();
   return (
-    <AppShell app={app} mode={mode}>
+    <AppShell app={app} viewer={viewer} mode={mode}>
       <Outlet />
     </AppShell>
   );

@@ -1,0 +1,65 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import type { Notification, Page } from "../../lib/types.ts";
+import { currentSession } from "../auth/session.ts";
+import { call, forgejo } from "../forgejo/client.ts";
+import { toNotification } from "../notifications.ts";
+import { unwrap, unwrapPage } from "./shared.ts";
+
+const NOTIFICATION_LIMIT = 30;
+
+export const notificationListSchema = z.object({
+  all: z.boolean().default(false),
+  page: z.number().int().min(1).max(10_000).default(1),
+});
+
+async function requireSession() {
+  if (!(await currentSession())) unwrap({ ok: false, error: "forbidden" });
+}
+
+/** Ungelesene (oder alle) Benachrichtigungen, die neuesten zuerst */
+export const listNotifications = createServerFn({ method: "GET" })
+  .validator(notificationListSchema)
+  .handler(async ({ data }): Promise<Page<Notification>> => {
+    await requireSession();
+    const result = await call(() =>
+      forgejo().GET("/notifications", {
+        params: {
+          query: {
+            all: data.all,
+            "status-types": data.all ? ["unread", "read", "pinned"] : ["unread", "pinned"],
+            page: data.page,
+            limit: NOTIFICATION_LIMIT,
+          },
+        },
+      }),
+    );
+    const { data: items, total } = unwrapPage(result);
+    return { items: items.map(toNotification), total, page: data.page, limit: NOTIFICATION_LIMIT };
+  });
+
+/** Zahl der ungelesenen Benachrichtigungen für die Seitenleiste; anonym 0 */
+export const countUnread = createServerFn({ method: "GET" }).handler(async (): Promise<number> => {
+  if (!(await currentSession())) return 0;
+  const result = await call(() => forgejo().GET("/notifications/new"));
+  return result.ok ? (result.data.new ?? 0) : 0;
+});
+
+export const markNotificationRead = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.number().int().min(1) }))
+  .handler(async ({ data }): Promise<void> => {
+    await requireSession();
+    unwrap(
+      await call(() =>
+        forgejo().PATCH("/notifications/threads/{id}", {
+          params: { path: { id: data.id }, query: { "to-status": "read" } },
+        }),
+      ),
+    );
+  });
+
+/** Alle ungelesenen als gelesen markieren */
+export const markAllNotificationsRead = createServerFn({ method: "POST" }).handler(async (): Promise<void> => {
+  await requireSession();
+  unwrap(await call(() => forgejo().PUT("/notifications", { params: { query: { "to-status": "read" } } })));
+});

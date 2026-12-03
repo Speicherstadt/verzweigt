@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, Search, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import type { Mode } from "~/lib/preferences.ts";
-import type { AppInfo } from "~/lib/types.ts";
+import type { AppInfo, Viewer } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { CommandPalette } from "./CommandPalette.tsx";
 import { LogoMark } from "./Logo.tsx";
@@ -12,7 +12,17 @@ import { Button } from "./ui/button.tsx";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "./ui/dialog.tsx";
 
 /** Seitenleiste links (ab md), auf dem Telefon eine Kopfzeile mit Menü; dazu die Befehlspalette */
-export function AppShell({ app, mode, children }: { app: AppInfo; mode: Mode; children: ReactNode }) {
+export function AppShell({
+  app,
+  viewer,
+  mode,
+  children,
+}: {
+  app: AppInfo;
+  viewer: Viewer | null;
+  mode: Mode;
+  children: ReactNode;
+}) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -25,7 +35,7 @@ export function AppShell({ app, mode, children }: { app: AppInfo; mode: Mode; ch
       </a>
       <div className="flex min-h-dvh">
         <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 border-r border-border bg-sidebar md:block">
-          <SidebarContent app={app} mode={mode} />
+          <SidebarContent app={app} viewer={viewer} mode={mode} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-sidebar px-4 py-2 md:hidden">
@@ -67,7 +77,7 @@ export function AppShell({ app, mode, children }: { app: AppInfo; mode: Mode; ch
             </Button>
           </DialogClose>
           <div className="h-[70dvh]">
-            <SidebarContent app={app} mode={mode} />
+            <SidebarContent app={app} viewer={viewer} mode={mode} />
           </div>
         </DialogContent>
       </Dialog>

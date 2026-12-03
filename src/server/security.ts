@@ -41,3 +41,17 @@ export function withSecurityHeaders(response: Response, nonce: string, dev: bool
   if (!headers.has("x-frame-options")) headers.set("x-frame-options", "DENY");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
+
+/**
+ * Schreibende Anfragen (Server-Funktionen per POST, Abmelden) nur von Verzweigt selbst: Das Sitzungs-Cookie ist
+ * SameSite=Lax, und zusätzlich lehnt der Server Anfragen ab, die der Browser als fremd kennzeichnet, auch von einer
+ * Nachbar-Subdomain wie der von Forgejo (same-site). Ohne Sec-Fetch-Site entscheidet Origin gegen PUBLIC_URL.
+ */
+export function isForeignWrite(request: Request, publicUrl: string | undefined): boolean {
+  if (["GET", "HEAD", "OPTIONS"].includes(request.method)) return false;
+  const site = request.headers.get("sec-fetch-site");
+  if (site) return site === "cross-site" || site === "same-site";
+  const origin = request.headers.get("origin");
+  if (!origin || !publicUrl) return false;
+  return origin !== new URL(publicUrl).origin;
+}

@@ -6,6 +6,13 @@ const F = "https://git.example.org";
 describe("forgejoUrl", () => {
   it("maps every page to Forgejo's own URL", () => {
     expect(forgejoUrl(F, { kind: "explore" })).toBe(`${F}/explore/repos`);
+    expect(forgejoUrl(F, { kind: "dashboard" })).toBe(`${F}/`);
+    expect(forgejoUrl(F, { kind: "my-issues" })).toBe(`${F}/issues`);
+    expect(forgejoUrl(F, { kind: "notifications" })).toBe(`${F}/notifications`);
+    expect(forgejoUrl(F, { kind: "issues", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/issues`);
+    expect(forgejoUrl(F, { kind: "new-issue", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/issues/new`);
+    expect(forgejoUrl(F, { kind: "milestones", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/milestones`);
+    expect(forgejoUrl(F, { kind: "issue", owner: "acme", repo: "app", number: 7 })).toBe(`${F}/acme/app/issues/7`);
     expect(forgejoUrl(F, { kind: "owner", owner: "acme" })).toBe(`${F}/acme`);
     expect(forgejoUrl(F, { kind: "repo", owner: "acme", repo: "app" })).toBe(`${F}/acme/app`);
     expect(

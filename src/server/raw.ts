@@ -1,6 +1,6 @@
 import { encodePath } from "../lib/paths.ts";
 import { config } from "./config.ts";
-import { fetchRaw } from "./forgejo/client.ts";
+import { fetchRaw, isSignedIn } from "./forgejo/client.ts";
 import { resolveSplat } from "./refs.ts";
 import { RAW_CSP } from "./security.ts";
 
@@ -41,6 +41,15 @@ export function contentDisposition(path: string, download: boolean): string {
   return `${download ? "attachment" : "inline"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
 }
 
+/**
+ * Angemeldet kann eine Datei aus einem privaten Repo stammen: dann nur der Browser darf sie behalten, kein Proxy
+ * dazwischen. Unter einem Commit ändert sie sich nie, unter einem Branch oder Tag schon.
+ */
+export function rawCacheControl(immutable: boolean, signedIn: boolean): string {
+  const scope = signedIn ? "private" : "public";
+  return immutable ? `${scope}, max-age=31536000, immutable` : `${scope}, max-age=60`;
+}
+
 const notFound = () => new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
 
 /** GET /:owner/:repo/raw/<ref>/<pfad>[?download=1] */
@@ -61,7 +70,8 @@ export async function serveRaw(request: Request, owner: string, repo: string, sp
     "content-disposition": contentDisposition(path, download),
     "content-security-policy": RAW_CSP,
     "x-content-type-options": "nosniff",
-    "cache-control": resolved.data.kind === "commit" ? "public, max-age=31536000, immutable" : "public, max-age=60",
+    "cache-control": rawCacheControl(resolved.data.kind === "commit", await isSignedIn()),
+    vary: "Cookie",
   });
   const length = upstream.data.headers.get("content-length");
   if (length) headers.set("content-length", length);
