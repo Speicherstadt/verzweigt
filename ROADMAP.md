@@ -44,6 +44,8 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 - Merge-Varianten (Merge, Rebase, Squash, Fast-forward), Branch danach löschen
 - Reviews anfordern und Anfragen zurücknehmen, umgesetzt für Personen; Teams nennt `GET …/reviewers` nicht
 - Hinweise auf Konflikte
+- Pull Requests anlegen aus dem Vergleich zweier Branches, Titel und Beschreibung bearbeiten (Phase 7, Punkt 2); Köpfe
+  aus Forks noch nicht
 
 ## Phase 4: Betrieb
 
@@ -96,7 +98,7 @@ Aus dem Abgleich mit der Spezifikation von Forgejo 17.0.2 (`templates/swagger/v1
 Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 
 1. Branches anlegen und löschen, auch nach dem Merge; Reviewer anfordern und entfernen (umgesetzt, siehe Phase 1 und 3)
-2. Pull Request anlegen mit Vergleichsansicht (`compare/{basehead}`), Titel und Beschreibung bearbeiten
+2. Pull Request anlegen mit Vergleichsansicht (`compare/{basehead}`), Titel und Beschreibung bearbeiten (umgesetzt, siehe Phase 3 und Grenzen der API)
 3. Reaktionen an Issues und Kommentaren, Kommentare löschen
 4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen
 5. Actions: Artefakte, Workflow von Hand starten
@@ -170,6 +172,11 @@ geht über die API, außer:
   und einen vergebenen Teamnamen beim Umbenennen meldet die API als 500 mit Text (`ErrLastOrgOwner`,
   `UpdateTeam` in `models/org_team.go`); Verzweigt erkennt den Text. Das Team „Owners“ ließe sich über die API löschen
   (`DeleteTeam` in `routers/api/v1/org/team.go` prüft es nicht), Verzweigt bietet es wie das Web-UI nicht an.
+- **Vergleich zweier Branches:** `GET …/compare/{basehead}` liefert Commits und je Commit die Namen der Dateien,
+  keinen Patch und keinen Merge-Base (`CompareDiff` in `routers/api/v1/repo/compare.go`). Den zusammengefassten Diff
+  (`/compare/{base}...{head}.diff`) gibt es nur im Web-UI, und das nimmt nur die Sitzung im Browser an, kein Token
+  (`/compare/*` liegt unter `buildAuthGroup` in `routers/web/web.go`). Vor dem Anlegen zeigt Verzweigt deshalb
+  Commits und geänderte Dateien; den Diff zeigt der Pull Request danach.
 - **Logs von Actions** nur als Ganzes, ohne Stream: Laufende Jobs werden abgefragt.
 - **Webhooks:** Den Verlauf der Zustellungen und das erneute Senden gibt es nur im Web-UI (`/settings/hooks/{id}`,
   `…/replay/{uuid}` in `routers/web/web.go`); die Testzustellung meldet nur, dass Forgejo sie angenommen hat. Die API
