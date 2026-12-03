@@ -67,6 +67,12 @@ describe("forgejoUrl for settings", () => {
     expect(forgejoUrl(F, { kind: "user-settings", section: "actions" })).toBe(`${F}/user/settings/actions`);
     expect(forgejoUrl(F, { kind: "user-settings", section: "" })).toBe(`${F}/user/settings`);
   });
+
+  it("maps members and teams of an organization next to its settings", () => {
+    expect(forgejoUrl(F, { kind: "org-members", org: "acme" })).toBe(`${F}/org/acme/members`);
+    expect(forgejoUrl(F, { kind: "org-teams", org: "acme" })).toBe(`${F}/org/acme/teams`);
+    expect(forgejoUrl(F, { kind: "org-teams", org: "acme", team: "Owners" })).toBe(`${F}/org/acme/teams/Owners`);
+  });
 });
 
 describe("rewriteForgejoLink", () => {

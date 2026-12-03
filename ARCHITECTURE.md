@@ -239,14 +239,12 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   (`src/server/actions-settings-calls.ts`) setzen den Anfang des Pfads davor und dieselben Komponenten zeigen alle drei.
 - **Rechte:** Am Repo verlangt die API den Owner (`reqOwner(unit.TypeActions)`), nicht nur Admin-Rechte; Admins
   bekommen auf `/$owner/$repo/settings/actions` einen Hinweis mit dem Weg ins Forgejo-UI (`isOwner` in den
-  Einstellungen). Organisationen nur für Owner und Administratoren der Instanz (`reqOrgOwnership`): das Layout
-  `/org/$org/settings` prüft `GET /users/{username}/orgs/{org}/permissions` und antwortet sonst mit 404; ihr Profil
-  zeigt Ownern „Einstellungen“.
-  `/user/settings` zeigt nur die eigenen, erreichbar über das Konto-Menü.
+  Einstellungen). Organisationen nur für Owner und Administratoren der Instanz (`reqOrgOwnership`, siehe
+  „Organisationen“). `/user/settings` zeigt nur die eigenen, erreichbar über das Konto-Menü.
 - **Rahmen für Phase 6:** `/org/$org/settings` und `/user/settings` folgen den Pfaden von Forgejo und haben eine
-  Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`. Die
-  Organisation hat bisher nur Actions und leitet ohne Unterseite dorthin weiter; Teams und Profil kommen als weitere
-  Einträge dazu. Die Person beginnt beim Profil (siehe „Eigenes Konto“).
+  Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`. Den
+  Abschnitt einer Seite findet `useCurrentSection` über den längsten passenden Pfad, damit auch Unterseiten (ein Team)
+  ihren Eintrag markieren. Die Person beginnt beim Profil (siehe „Eigenes Konto“).
 - **Secrets** zeigen nur Namen; derselbe Name ersetzt den Wert. **Runner** registriert `POST …/runners`
   (`RegisterRunner`, seit Forgejo 15 statt des Registrierungstokens): UUID und Token zeigt die Seite einmal als
   Ausschnitt der Konfiguration von forgejo-runner. Die Liste fragt mit `visible=true` und zeigt auch Runner der
@@ -259,11 +257,11 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   Forgejo `blocked_users`) rufen nur `/user/…` der API auf; Forgejo nimmt die Person aus dem Token. Typen und reine
   Funktionen in `src/lib/account.ts`, Übersetzung in `src/server/account.ts`, Aufrufe in `src/server/account-calls.ts`,
   Server-Funktionen in `src/server/fns/account.ts` und `account-keys.ts`.
-- **Profil** schickt nur geänderte Felder an `PATCH /user/settings` (`changedProfile`). Sprache, Theme und Diff-Ansicht
+- **Profil** schickt nur geänderte Felder an `PATCH /user/settings` (`changedFields`). Sprache, Theme und Diff-Ansicht
   dort gelten fürs Forgejo-UI, Verzweigt hat eigene Einstellungen und lässt sie weg. Der **Avatar** geht als Base64 an
-  `POST /user/avatar`, im Browser vorher auf Format und 1 MiB geprüft wie im Forgejo-UI. Name und Avatar stehen auch in
-  der Sitzung: Nach dem Speichern liest Verzweigt `GET /user` neu und ersetzt die Person im Cookie (`replaceViewer` in
-  `src/server/auth/session.ts`).
+  `POST /user/avatar`, im Browser vorher auf Format und 1 MiB geprüft wie im Forgejo-UI (`AvatarForm`, auch für
+  Organisationen). Name und Avatar stehen auch in der Sitzung: Nach dem Speichern liest Verzweigt `GET /user` neu und
+  ersetzt die Person im Cookie (`replaceViewer` in `src/server/auth/session.ts`).
 - **GPG-Schlüssel** nimmt Forgejo ohne Signatur nur, wenn eine Adresse bestätigt zum Konto gehört; sonst zeigt das
   Formular das Token aus `GET /user/gpg_key_token` mit dem Befehl zum Signieren (`AddGPGKey` in
   `models/asymkey/gpg_key_add.go`).
@@ -271,6 +269,26 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   an den Browser, hält das Secret nur im Zustand der Komponente und schreibt es in kein Log und keine Abfrage.
   Bearbeiten fehlt bewusst (siehe ROADMAP, Grenzen der API).
 - **Blockieren** über den Namen; die Liste nennt nur IDs, Name und Avatar kommen aus `GET /users/search?uid=`.
+
+### Organisationen
+
+- **Rollen statt nur Owner.** `/org/$org/settings` gibt es für Mitglieder (`orgRoleQuery`: Owner über
+  `GET /users/{username}/orgs/{org}/permissions`, Mitglied über `GET /orgs/{org}/members/{username}`, das nur
+  Mitgliedern mit 204 antwortet), allen anderen 404. Mitglieder sehen „Mitglieder“ und „Teams“, Owner dazu Profil und Actions
+  (`ownerOnly` in `sections.ts`, `requireOrgOwner` in den Routen). Das Profil der Organisation zeigt Ownern
+  „Einstellungen“, Mitgliedern „Mitglieder und Teams“. Typen in `src/lib/org.ts`, Übersetzung in `src/server/org.ts`,
+  Aufrufe in `src/server/org-calls.ts`, Server-Funktionen in `src/server/fns/org.ts`.
+- **Profil** über `PATCH /orgs/{org}` mit den geänderten Feldern (`changedFields`), Avatar über `/orgs/{org}/avatar`.
+- **Mitglieder** liegen in Forgejo unter `/org/{org}/members`, nicht in den Einstellungen; „In Forgejo öffnen“ zeigt
+  dorthin. Ob jemand öffentlich Mitglied ist, sagt nur `/public_members`; die Liste zeigt Administratoren der Instanz
+  alle, für sie fragt Verzweigt je Person. Sichtbar schalten kann jede Person nur sich selbst, entfernen nur Owner.
+  Owner erkennt Verzweigt an den Mitgliedern des Teams „Owners“, die nur Owner sehen.
+- **Teams** unter `/org/$org/settings/teams/$team` mit dem Namen wie im Forgejo-UI; die API kennt nur IDs, Verzweigt
+  sucht den Namen in `GET /orgs/{org}/teams` (die Suche findet für Nicht-Admins nur eigene Teams). Rechte sind
+  „Admin“ oder je Bereich (`units_map`); `permission` geht beim Bearbeiten immer mit, sonst übernimmt Forgejo weder
+  Recht noch „alle Repos“ (`EditTeam` in `routers/api/v1/org/team.go`). Das Team „Owners“ bearbeitet und löscht Verzweigt
+  nicht: Die API ließe es löschen und setzte beim Bearbeiten seine Bereiche auf Admin. Mitglieder sehen die Liste aller
+  Teams und öffnen die eigenen (`GET /user/teams`), fremde antworten 403, Verzweigt zeigt 404.
 
 ### Agenten verbinden
 

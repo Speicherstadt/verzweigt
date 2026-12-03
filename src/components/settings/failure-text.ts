@@ -27,6 +27,7 @@ export const SETTINGS_FAILURE_TEXT: Record<SettingsFailure, () => string> = {
   gpg_email_missing: m.settings_failed_gpg_email_missing,
   signature_invalid: m.settings_failed_signature_invalid,
   image_invalid: m.settings_failed_image_invalid,
+  last_owner: m.settings_failed_last_owner,
   invalid: m.settings_failed_invalid,
   unknown: m.settings_failed_unknown,
 };

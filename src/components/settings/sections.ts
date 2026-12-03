@@ -2,6 +2,7 @@ import {
   AppWindow,
   Ban,
   Bot,
+  Building2,
   FolderSync,
   GitBranch,
   KeyRound,
@@ -16,7 +17,15 @@ import {
 } from "lucide-react";
 import { m } from "~/paraglide/messages.js";
 
-type Section = { key: string; to: string; forgejo: string; label: () => string; icon: LucideIcon };
+type Section = {
+  key: string;
+  to: string;
+  forgejo: string;
+  label: () => string;
+  icon: LucideIcon;
+  /** Nur für Owner der Organisation; Mitglieder sehen die übrigen Abschnitte */
+  ownerOnly?: true;
+};
 
 /**
  * Die Unterseiten der Einstellungen eines Repos, an einer Stelle: Navigation (SettingsNav), „In Forgejo öffnen“
@@ -65,10 +74,28 @@ export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
  * Einstellungen einer Organisation und der angemeldeten Person, wie in Forgejo unter /org/{org}/settings und
  * /user/settings. Bei der Person liegen E-Mails in Forgejo unter „account“, SSH- und GPG-Schlüssel gemeinsam unter
  * „keys“; „Agenten verbinden“ hat sein Gegenstück in den Tokens unter „applications“, neben den OAuth2-Anwendungen.
- * Teams und Profil der Organisation kommen hier dazu (ROADMAP.md, Phase 6).
+ * Mitglieder und Teams liegen in Forgejo neben den Einstellungen (/org/{org}/members und /org/{org}/teams); Verzweigt
+ * zeigt sie hier auch Mitgliedern, die keine Owner sind, `forgejo` nennt dort den Pfad unter /org/{org}.
  */
 export const ORG_SETTINGS_SECTIONS = [
-  { key: "actions", to: "/org/$org/settings/actions", forgejo: "actions", label: m.settings_actions, icon: Workflow },
+  {
+    key: "profile",
+    to: "/org/$org/settings",
+    forgejo: "",
+    label: m.settings_profile,
+    icon: Building2,
+    ownerOnly: true,
+  },
+  { key: "members", to: "/org/$org/settings/members", forgejo: "members", label: m.org_members, icon: UserRound },
+  { key: "teams", to: "/org/$org/settings/teams", forgejo: "teams", label: m.settings_teams, icon: Users },
+  {
+    key: "actions",
+    to: "/org/$org/settings/actions",
+    forgejo: "actions",
+    label: m.settings_actions,
+    icon: Workflow,
+    ownerOnly: true,
+  },
 ] as const satisfies readonly Section[];
 
 export const USER_SETTINGS_SECTIONS = [

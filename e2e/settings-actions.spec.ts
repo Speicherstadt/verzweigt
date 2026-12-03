@@ -128,6 +128,8 @@ test("Organisation: nur für Owner, Secret anlegen und löschen", async ({ page 
   await admin("POST", `/admin/users/${SEED.user}/orgs`, { username: org, visibility: "private" });
   await page.goto(`/${org}`);
   await page.getByRole("main").getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/org/${org}/settings$`));
+  await page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Actions" }).click();
   await expect(page).toHaveURL(new RegExp(`/org/${org}/settings/actions$`));
   await expect(page.getByRole("heading", { name: "Organization settings" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(

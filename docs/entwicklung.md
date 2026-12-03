@@ -69,7 +69,9 @@ neuen.
 Die Einstellungen prüft axe in `acme/governance` (`e2e/seed-settings.ts`), in dem alice Admin ist, mit einer Regel für
 `main`, einem geschützten Tag und einem Deploy Key; Tests, die Einstellungen ändern, legen eigene Repos von alice an,
 damit diese Daten gleich bleiben. Dazu kommen dort ein Webhook und ein Push-Mirror, ein Secret und eine Variable an
-`alice/dotfiles`, bei alice selbst und in der Organisation `workshop`, deren Owner alice ist (`e2e/seed-operations.ts`).
+`alice/dotfiles`, bei alice selbst und in der Organisation `workshop`, deren Owner alice ist (`e2e/seed-operations.ts`),
+dort auch das Team `reviewers` mit alice (`e2e/seed-orgs.ts`). Die Tests für Organisationen (`e2e/settings-org.spec.ts`)
+legen je eine eigene Organisation und weitere Personen an und löschen sie am Ende.
 Tests für Webhooks, Mirrors und Actions-Einstellungen legen eigene private Repos und Organisationen an und löschen sie
 am Ende wieder. Die Kontoseiten (`e2e/settings-account.spec.ts`) ändern nie alice: Jeder Test legt eine eigene Person
 an, meldet sich als sie an (`signIn` in `e2e/auth.ts`) und löscht sie am Ende. Der GPG-Schlüssel des Tests gehört zur
