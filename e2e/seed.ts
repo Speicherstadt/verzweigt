@@ -9,6 +9,7 @@
 import type { Forgejo } from "./forgejo.ts";
 import { seedActions } from "./seed-actions.ts";
 import { seedIssues } from "./seed-issues.ts";
+import { seedLarge } from "./seed-large.ts";
 import { seedOperations } from "./seed-operations.ts";
 import { seedPulls } from "./seed-pulls.ts";
 import { seedQueue } from "./seed-queue.ts";
@@ -318,6 +319,7 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
     await seedIssues(forgejo);
     await seedPulls(forgejo);
     await seedQueue(forgejo);
+    await seedLarge(forgejo);
     await seedActions(forgejo);
     await seedSettings(forgejo);
     await seedOperations(forgejo);
@@ -336,6 +338,7 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   await seedIssues(forgejo);
   await seedPulls(forgejo);
   await seedQueue(forgejo);
+  await seedLarge(forgejo);
   await seedActions(forgejo);
   await seedSettings(forgejo);
   await seedOperations(forgejo);

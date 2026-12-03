@@ -1,5 +1,6 @@
 import { bigDiffSha, contextSha, sourcesSha } from "./data.ts";
 import { ISSUES } from "./seed-issues.ts";
+import { LARGE } from "./seed-large.ts";
 import { PULLS } from "./seed-pulls.ts";
 
 /** Alle Seiten ohne Anmeldung mit Testdaten; dieselbe Liste prüft axe (accessibility.spec.ts) */
@@ -36,6 +37,8 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "pull-conflict", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
     { name: "pull-commits", path: `/acme/showcase/pulls/${PULLS.greeting.number}/commits` },
     { name: "pull-files", path: `/acme/showcase/pulls/${PULLS.greeting.number}/files` },
+    // Große Diffs (e2e/seed-large.ts): eingeklappte, erzeugte und nachgeladene Dateien
+    { name: "pull-files-large", path: `/acme/large-diff/pulls/${LARGE.huge.number}/files` },
     { name: "actions", path: "/acme/pipelines/actions" },
     { name: "action-run", path: "/acme/pipelines/actions/runs/1" },
     { name: "not-found", path: "/acme/does-not-exist" },
