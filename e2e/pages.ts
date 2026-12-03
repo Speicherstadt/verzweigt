@@ -59,5 +59,12 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "settings-branches", path: "/acme/governance/settings/branches" },
     { name: "settings-tags", path: "/acme/governance/settings/tags" },
     { name: "settings-keys", path: "/acme/governance/settings/keys" },
+    // Webhook, Push-Mirror und Actions-Einstellungen aus e2e/seed-operations.ts; an governance ist alice nur Admin
+    { name: "settings-hooks", path: "/acme/governance/settings/hooks" },
+    { name: "settings-mirrors", path: "/acme/governance/settings/mirrors" },
+    { name: "settings-actions-admin", path: "/acme/governance/settings/actions" },
+    { name: "settings-actions", path: "/alice/dotfiles/settings/actions" },
+    { name: "org-settings-actions", path: "/org/workshop/settings/actions" },
+    { name: "user-settings-actions", path: "/user/settings/actions" },
   ];
 }
