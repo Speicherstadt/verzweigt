@@ -96,3 +96,16 @@ export function currentSession(): Promise<Session | null> {
   perRequest.set(request, loaded);
   return loaded;
 }
+
+/**
+ * Ersetzt die angemeldete Person im Cookie, nachdem sie Name oder Avatar geändert hat; sonst zeigte der Kopf den alten
+ * Stand bis zur nächsten Anmeldung. Die Tokens bleiben dieselben.
+ */
+export async function replaceViewer(viewer: Viewer): Promise<void> {
+  const login = loginConfig(config());
+  const session = await currentSession();
+  if (!login || !session || session.viewer.id !== viewer.id) return;
+  const next = { ...session, viewer };
+  perRequest.set(getRequest(), Promise.resolve(next));
+  setCookie(sessionCookie(login), await sealSession(next, login), cookieOptions(login, SESSION_MAX_AGE));
+}

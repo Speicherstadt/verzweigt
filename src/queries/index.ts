@@ -1,8 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
+import { accountKey } from "~/lib/account.ts";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
 import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
 import type { InboxGroup } from "~/lib/inbox.ts";
 import { pullRefresh, type Unmergeable } from "~/lib/pull-refresh.ts";
+import { getBlocked, getEmails, getProfile } from "~/server/fns/account.ts";
+import { getKeys, getOAuthApps } from "~/server/fns/account-keys.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
 import { canManageOrg, getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
@@ -281,6 +284,14 @@ export const pushMirrorsQuery = ({ owner, repo }: RepoKey) =>
 /** Secrets, Variablen und Runner eines Repos, einer Organisation oder der angemeldeten Person */
 export const actionsSettingsQuery = (scope: ActionsScope) =>
   queryOptions({ queryKey: actionsScopeKey(scope), queryFn: () => getActionsSettings({ data: { scope } }) });
+
+/** Konto der angemeldeten Person (/user/settings/…): Profil, Schlüssel, E-Mails, OAuth2-Anwendungen, Blockierte */
+export const profileQuery = () => queryOptions({ queryKey: accountKey("profile"), queryFn: () => getProfile() });
+export const keysQuery = () => queryOptions({ queryKey: accountKey("keys"), queryFn: () => getKeys() });
+export const emailsQuery = () => queryOptions({ queryKey: accountKey("emails"), queryFn: () => getEmails() });
+export const oauthAppsQuery = () =>
+  queryOptions({ queryKey: accountKey("applications"), queryFn: () => getOAuthApps() });
+export const blockedQuery = () => queryOptions({ queryKey: accountKey("blocked"), queryFn: () => getBlocked() });
 
 /** Ob die angemeldete Person die Organisation verwalten darf (Einstellungen der Organisation) */
 export const orgAccessQuery = (org: string) =>

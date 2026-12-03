@@ -63,6 +63,11 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Configure Forgejo Actions** for a repository (as its owner), an organization (as its owner) or yourself: secrets,
   whose values Forgejo never shows again; variables; runners with their status, registered with a configuration
   snippet for forgejo-runner and deleted when no longer needed. Your own settings are in the account menu.
+- **Manage your account** under Settings: name, pronouns, website, location, bio and privacy; upload or remove your
+  avatar; add and delete email addresses (the primary one is changed in Forgejo); add and delete SSH and GPG keys, a
+  GPG key without a verified address of yours with a signed token; create OAuth2 applications, whose secret is shown
+  once, and delete them; block and unblock users. Password, two-factor authentication and access tokens stay in
+  Forgejo.
 - **Connect coding agents** under Settings → Agents: a link to Forgejo's token form with the recommended permissions
   selected (repository and issues read and write, your user read, no administration), a skill (`SKILL.md`) with the
   API of your instance and the calls for pull requests, reviews, merge, auto-merge, Actions and issues for agents with

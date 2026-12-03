@@ -209,8 +209,8 @@ function messageOf(body: string): string {
 /**
  * Ordnet eine Ablehnung von Forgejo einem Grund zu, nach den Meldungen in routers/api/v1/repo/ (repo.go: Umbenennen,
  * privat, Archiv, Abstand des Mirrors; transfer.go; collaborators.go; key.go; branch.go und tag.go: Regeln; action.go;
- * mirror.go), routers/api/v1/utils/hook.go (Adresse) und must_not_be_archived.go (423). Die rohe Meldung erscheint nie
- * in der Oberfläche.
+ * mirror.go), routers/api/v1/user/ (email.go, gpg_key.go), routers/api/v1/utils/hook.go (Adresse) und
+ * must_not_be_archived.go (423). Die rohe Meldung erscheint nie in der Oberfläche.
  */
 export function settingsFailure(status: number, body: string): SettingsFailure {
   const text = messageOf(body);
@@ -223,6 +223,8 @@ export function settingsFailure(status: number, body: string): SettingsFailure {
   if (status === 401 || status === 403) return text.includes("already exist") ? "rule_exists" : "forbidden";
   if (status === 404) {
     if (text.includes("new owner")) return "user_not_found";
+    // GPG-Schlüssel ohne bestätigte Adresse des Kontos (HandleAddGPGKeyError in routers/api/v1/user/gpg_key.go)
+    if (text.includes("none of the emails")) return "gpg_email_missing";
     if (text.includes("team does not exist")) return "team_not_found";
     return "not_found";
   }
@@ -243,6 +245,14 @@ function badRequest(text: string): SettingsFailure {
 }
 
 const UNPROCESSABLE: [string, SettingsFailure][] = [
+  // Eigenes Konto: routers/api/v1/user/email.go und gpg_key.go
+  ["email address has been used", "email_taken"],
+  ["email address", "email_invalid"],
+  ["public key already exists", "key_exists"],
+  ["parse gpg key", "gpg_key_invalid"],
+  ["signature", "signature_invalid"],
+  // Blockieren einer Organisation (BlockUser in routers/api/v1/user/user.go)
+  ["organization not a user", "user_not_found"],
   // vor „mirror“: „invalid mirror interval“ (updateMirror in routers/api/v1/repo/repo.go)
   ["interval", "interval_invalid"],
   ["duration", "interval_invalid"],

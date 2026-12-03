@@ -54,7 +54,7 @@ export function Account({ viewer, loginEnabled }: { viewer: Viewer | null; login
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link to="/user/settings/actions">
+          <Link to="/user/settings">
             <Settings aria-hidden="true" />
             {m.account_settings()}
           </Link>

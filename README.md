@@ -58,6 +58,7 @@ else.
 | 🔀 Pull requests | Lists with the same filters, each row with checks, conflict, draft, review state (approved, changes requested, your review requested) and size; quick filters “Ready”, “Broken” and “Waiting for me” on the loaded page; an inbox across all repositories (review requested, created by you, all open, per owner) to work through with `j`, `k`, `Enter` and `o`; conversation with reviews and checks, commits and files; comments on lines with replies, reviews that comment, approve or request changes, or approve with one click from the header; merge, rebase, squash or fast-forward, as the repository allows, now or automatically once the required checks pass (and cancel that again); update a branch that is behind its target by merge or rebase; conflicts and drafts marked |
 | ⚙️ Actions | Workflow runs with filters by workflow and status; jobs with their steps and logs (colours kept, live while running); re-run a run or a single job, cancel a run |
 | 🛠️ Settings | For repository admins: description, visibility, features, merge styles and default branch; rename, transfer (accept or decline incoming ones), archive; collaborators and teams, deploy keys, branch and tag protection; webhooks with test delivery; push mirrors and the interval of pull mirrors, synced on demand |
+| 👤 Account | Your profile, privacy and avatar; email addresses; SSH and GPG keys (GPG also verified by signature); OAuth2 applications, with the client secret shown once; blocked users |
 | 🤖 Agents | A page under your settings to connect coding agents: a Forgejo token form with the recommended permissions filled in, a skill (`SKILL.md`) for agents with a shell and an MCP configuration for clients without one, both for your instance; Verzweigt never sees the token |
 | 🔑 Secrets and runners | Actions secrets (names only, values never shown), variables and runners for a repository, an organization or yourself: add, replace, rename, delete; register a runner and get its configuration |
 | 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes, with lockfiles and generated files collapsed, large files loaded on expand and drawn 1,000 lines at a time, and diffs over 8 MB still listing their files; releases with notes and attachments |
@@ -81,7 +82,7 @@ else.
   </tr>
   <tr>
     <td width="50%"><a href="docs/screenshots/agents-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/agents-dark.png"><img src="docs/screenshots/agents-light.png" alt="Connect agents page with the recommended token permissions, a skill for agents with a shell and an MCP configuration"></picture></a><br><sub><b>Agents</b>: token, skill and MCP configuration for coding agents</sub></td>
-    <td width="50%"></td>
+    <td width="50%"><a href="docs/screenshots/account-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/account-dark.png"><img src="docs/screenshots/account-light.png" alt="Account settings with profile, privacy and avatar, and the sections emails, SSH and GPG keys, OAuth apps and blocked users"></picture></a><br><sub><b>Account</b>: profile, keys, emails, OAuth apps and blocked users</sub></td>
   </tr>
 </table>
 

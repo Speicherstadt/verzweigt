@@ -151,8 +151,10 @@ test("Eigene Einstellungen: über das Konto-Menü, Variable anlegen und löschen
   await page.goto("/");
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Settings" }).click();
-  await expect(page).toHaveURL(/\/user\/settings\/actions$/);
+  await expect(page).toHaveURL(/\/user\/settings$/);
   await expect(page.getByRole("heading", { name: "Your settings" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Actions" }).click();
+  await expect(page).toHaveURL(/\/user\/settings\/actions$/);
   // Aus e2e/seed-operations.ts
   await expect(region(page, "Secrets").getByText(OPERATIONS.secret)).toBeVisible();
 

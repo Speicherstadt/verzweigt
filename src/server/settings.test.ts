@@ -48,6 +48,18 @@ describe("settingsFailure", () => {
       "transfer_pending",
     );
     expect(settingsFailure(403, body("user is blocked by the poster or repository owner"))).toBe("blocked");
+    // user/email.go und user/gpg_key.go: eigenes Konto
+    expect(settingsFailure(422, body("Email address has been used: a@example.org"))).toBe("email_taken");
+    expect(settingsFailure(422, body('Email address "nope" invalid'))).toBe("email_invalid");
+    expect(settingsFailure(422, body("public key already exists [key_id: 0123456789ABCDEF]"))).toBe("key_exists");
+    expect(settingsFailure(422, body("failed to parse gpg key openpgp: invalid data"))).toBe("gpg_key_invalid");
+    expect(settingsFailure(404, body("None of the emails attached to the GPG key could be found."))).toBe(
+      "gpg_email_missing",
+    );
+    expect(
+      settingsFailure(422, body("The provided GPG key, signature and token do not match or token is out of date.")),
+    ).toBe("signature_invalid");
+    expect(settingsFailure(422, body("acme is an organization not a user"))).toBe("user_not_found");
   });
 
   it("falls back to the status for everything else", () => {

@@ -244,13 +244,33 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   zeigt Ownern „Einstellungen“.
   `/user/settings` zeigt nur die eigenen, erreichbar über das Konto-Menü.
 - **Rahmen für Phase 6:** `/org/$org/settings` und `/user/settings` folgen den Pfaden von Forgejo und haben eine
-  Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`; bisher mit
-  Actions (und für die Person „Agenten verbinden“), ohne Unterseite leiten sie auf Actions weiter. Profil, Teams und
-  Schlüssel kommen als weitere Einträge dazu.
+  Navigation aus `ORG_SETTINGS_SECTIONS` und `USER_SETTINGS_SECTIONS` (`sections.ts`) im `SettingsFrame`. Die
+  Organisation hat bisher nur Actions und leitet ohne Unterseite dorthin weiter; Teams und Profil kommen als weitere
+  Einträge dazu. Die Person beginnt beim Profil (siehe „Eigenes Konto“).
 - **Secrets** zeigen nur Namen; derselbe Name ersetzt den Wert. **Runner** registriert `POST …/runners`
   (`RegisterRunner`, seit Forgejo 15 statt des Registrierungstokens): UUID und Token zeigt die Seite einmal als
   Ausschnitt der Konfiguration von forgejo-runner. Die Liste fragt mit `visible=true` und zeigt auch Runner der
   Organisation und Instanz; löschen lassen sich nur eigene. Name, Beschreibung und Labels ändert nur das Forgejo-UI.
+
+### Eigenes Konto
+
+- **Unter `/user`, nur für sich selbst.** Profil (`/user/settings`), E-Mails (`/emails`, in Forgejo unter
+  `account`), SSH- und GPG-Schlüssel (`/keys`), OAuth2-Anwendungen (`/applications`) und Blockierte (`/blocked`, in
+  Forgejo `blocked_users`) rufen nur `/user/…` der API auf; Forgejo nimmt die Person aus dem Token. Typen und reine
+  Funktionen in `src/lib/account.ts`, Übersetzung in `src/server/account.ts`, Aufrufe in `src/server/account-calls.ts`,
+  Server-Funktionen in `src/server/fns/account.ts` und `account-keys.ts`.
+- **Profil** schickt nur geänderte Felder an `PATCH /user/settings` (`changedProfile`). Sprache, Theme und Diff-Ansicht
+  dort gelten fürs Forgejo-UI, Verzweigt hat eigene Einstellungen und lässt sie weg. Der **Avatar** geht als Base64 an
+  `POST /user/avatar`, im Browser vorher auf Format und 1 MiB geprüft wie im Forgejo-UI. Name und Avatar stehen auch in
+  der Sitzung: Nach dem Speichern liest Verzweigt `GET /user` neu und ersetzt die Person im Cookie (`replaceViewer` in
+  `src/server/auth/session.ts`).
+- **GPG-Schlüssel** nimmt Forgejo ohne Signatur nur, wenn eine Adresse bestätigt zum Konto gehört; sonst zeigt das
+  Formular das Token aus `GET /user/gpg_key_token` mit dem Befehl zum Signieren (`AddGPGKey` in
+  `models/asymkey/gpg_key_add.go`).
+- **OAuth2-Anwendungen:** Client-ID und Secret kommen nur in der Antwort auf das Anlegen. Verzweigt reicht sie einmal
+  an den Browser, hält das Secret nur im Zustand der Komponente und schreibt es in kein Log und keine Abfrage.
+  Bearbeiten fehlt bewusst (siehe ROADMAP, Grenzen der API).
+- **Blockieren** über den Namen; die Liste nennt nur IDs, Name und Avatar kommen aus `GET /users/search?uid=`.
 
 ### Agenten verbinden
 

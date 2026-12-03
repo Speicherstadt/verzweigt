@@ -155,6 +155,12 @@ export const SETTINGS_FAILURES = [
   "url_invalid",
   "address_blocked",
   "interval_invalid",
+  "email_taken",
+  "email_invalid",
+  "gpg_key_invalid",
+  "gpg_email_missing",
+  "signature_invalid",
+  "image_invalid",
   "invalid",
   "unknown",
 ] as const;

@@ -1,8 +1,23 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { AvatarForm, ProfileForm } from "~/components/settings/ProfileForm.tsx";
+import { pageTitle } from "~/lib/title.ts";
+import { m } from "~/paraglide/messages.js";
+import { profileQuery } from "~/queries/index.ts";
 
-/** Bisher gibt es nur Actions; Forgejo zeigt hier das Profil (ROADMAP.md, Phase 6) */
+/** Profil, Privatsphäre und Avatar der angemeldeten Person, wie /user/settings in Forgejo */
 export const Route = createFileRoute("/user/settings/")({
-  beforeLoad: () => {
-    throw redirect({ to: "/user/settings/actions" });
-  },
+  loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery()),
+  head: () => pageTitle(m.settings_profile(), m.user_settings_title()),
+  component: ProfilePage,
 });
+
+function ProfilePage() {
+  const { data } = useSuspenseQuery(profileQuery());
+  return (
+    <>
+      <ProfileForm profile={data} />
+      <AvatarForm profile={data} />
+    </>
+  );
+}
