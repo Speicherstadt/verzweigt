@@ -56,6 +56,9 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Icons aus `lucide-react`, 16 px, immer `aria-hidden` mit sichtbarem Text oder `aria-label` am Button.
 - Umschalter zwischen Ansichten einer Liste (offen/geschlossen, ungelesen/alle) überall gleich: `segmentClass` aus
   `src/components/ui/segmented.ts`, aktiv auf `muted`.
+- Listen mit Tastatur (Inbox, `useListKeys`): `j`/`k` setzen den echten Fokus auf den Titel der Zeile, die Zeile
+  zeigt ihn als `muted`-Fläche; ein Knopf „Tastenkürzel“ mit `<kbd>?</kbd>` öffnet die Liste der Kürzel
+  (`KeyboardHelp`). Kürzel ohne Strg, Alt oder ⌘ und nie, solange ein Feld oder Dialog den Fokus hat.
 - „In Forgejo öffnen“ einmal je Seite: im Repo-Kopf zeigt es auf die Unterseite (`useForgejoPage`), wo Forgejo dieselbe
   hat.
 - Schreiben: Strg+Enter sendet, Esc bricht das Bearbeiten ab; ungespeicherter Text fragt vor dem Verlassen nach.
