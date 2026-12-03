@@ -30,9 +30,10 @@ export type QuickApproval = "hidden" | "offer" | "approved";
 /**
  * Ob die angemeldete Person mit einem Klick zustimmen kann. Forgejo lehnt nur die Zustimmung zum eigenen Pull Request
  * ab (preparePullReviewType in routers/api/v1/repo/pull_review.go); Leserecht, geschlossene Pull Requests und
- * Entwürfe (WIP) nimmt die API an. Eine Zustimmung zählt aber nur mit Schreibrecht als offiziell (IsOfficialReviewer
- * in models/issues/review.go), und nach dem Merge ändert sie nichts mehr: Den Knopf gibt es deshalb nur mit
- * Schreibrecht am offenen Pull Request, auch an Entwürfen. Wer schon zugestimmt hat und seitdem keinen neuen Diff
+ * Entwürfe (WIP) nimmt die API an. Offiziell zählt eine Zustimmung ohne Freigabeliste im Branch-Schutz nur mit
+ * Schreibrecht, mit Liste nur von Personen und Teams darauf (IsOfficialReviewer in models/issues/review.go,
+ * IsUserOfficialReviewer in models/git/protected_branch.go), und nach dem Merge ändert sie nichts mehr: Den Knopf gibt
+ * es nur mit Schreibrecht am offenen Pull Request, auch an Entwürfen; die Liste kennt die Seite nicht. Wer schon zugestimmt hat und seitdem keinen neuen Diff
  * sieht (`stale`), bekommt den Stand statt des Knopfs.
  */
 export function quickApproval(
