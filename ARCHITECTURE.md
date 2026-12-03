@@ -67,8 +67,22 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
 - **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting
-  (Bundle-Größe, `CLAUDE.md`, Abweichungen). Große Diffs werden je Datei eingeklappt und erst beim Aufklappen gezeichnet, die
-  Dateiliste ist virtualisiert ab 20 Dateien.
+  (Bundle-Größe, `CLAUDE.md`, Abweichungen). Die Dateiliste ist virtualisiert ab 20 Dateien. Für große Diffs
+  (`src/server/diff.ts`, `src/lib/patch.ts`):
+  - Bis 8 MB liest der Server den ganzen `.diff` und zerlegt ihn. Schwere Dateien, also erzeugte und solche mit mehr
+    als 400 geänderten Zeilen, gehen nur mit Name und Zahlen an den Browser und sind eingeklappt; ihr Patch kommt beim
+    Aufklappen über `getFilePatch`, das den `.diff` erneut liest und nach der Datei aufhört. Eingeklappt ist außerdem
+    alles ab der elften Datei, wenn es mehr als 20 sind.
+  - Über 8 MB kommt nur die Liste der Dateien: beim Pull Request aus `GET …/pulls/{index}/files` (höchstens 1.000
+    Dateien, die Zahlen aus dem Pull Request), beim Commit aus `GET …/git/commits/{sha}?files=true` (ohne Zeilen je
+    Datei). Jede Datei lädt einzeln beim Aufklappen, bis 8 MB je Datei.
+  - Eine aufgeklappte Datei zeichnet die ersten 1.000 Zeilen, „Weitere Zeilen anzeigen“ je 1.000 mehr;
+    `@git-diff-view/react` 0.1.8 virtualisiert die Zeilen nicht selbst. Der Abschnitt, in dem geschnitten wird, bekommt
+    einen Kopf mit den Zahlen der gezeigten Zeilen (`patchHead`).
+  - Erzeugt ist eine Datei wie in Forgejo (`GetDiffFull` in `services/gitdiff/gitdiff.go`): `linguist-generated` aus
+    der `.gitattributes`, sonst die Namen aus go-enry (Lockfiles wie `package-lock.json`, `Cargo.lock`,
+    `pnpm-lock.yaml`, `node_modules/`; `src/lib/generated.ts`). Verzweigt liest nur die `.gitattributes` im
+    Wurzelverzeichnis am Kopf, Forgejo fragt `git check-attr` und kennt auch die in Unterordnern.
 
 ### Login
 
@@ -284,7 +298,7 @@ deploy/             compose.yml und Podman-Quadlet
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
 - **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
-  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, ein Repo mit Pull Requests in allen Zuständen, Workflows für Actions mit einem Forgejo-Runner, ein Repo mit Einstellungen, Regeln, Webhook und Push-Mirror, Secrets und Variablen auf allen drei Ebenen), keine Mocks;
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Repo mit großen Pull Requests (50.000 Zeilen, Lockfile, über 8 MB), ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, ein Repo mit Pull Requests in allen Zuständen, Workflows für Actions mit einem Forgejo-Runner, ein Repo mit Einstellungen, Regeln, Webhook und Push-Mirror, Secrets und Variablen auf allen drei Ebenen), keine Mocks;
   angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in

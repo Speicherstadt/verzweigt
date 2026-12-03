@@ -74,7 +74,10 @@ Tests für Webhooks, Mirrors und Actions-Einstellungen legen eigene private Repo
 am Ende wieder.
 Die Liste der Pull Requests prüfen die Tests in `acme/review-queue` (`e2e/seed-queue.ts`): je ein offener Pull
 Request pro Zustand (bereit mit und ohne Prüfung, Prüfung rot, Konflikt, Entwurf, Review von alice angefragt,
-Änderungen angefordert); die Tests lesen es nur.
+Änderungen angefordert); die Tests lesen es nur. Große Diffs prüfen die Tests in `acme/large-diff`
+(`e2e/seed-large.ts`): ein Pull Request mit einer Datei von 50.000 Zeilen, einem Lockfile und einer nach
+`.gitattributes` erzeugten Datei, ein zweiter mit einem Diff über 8 MB; die Beschreibung des Repos ist der Marker,
+dass es fertig angelegt ist.
 Die Container bleiben stehen und werden beim nächsten Lauf wiederverwendet; die Daten früherer Läufe bleiben darin.
 Schlagen Listen-Tests nach vielen Läufen fehl, `docker rm -f verzweigt-e2e-forgejo verzweigt-e2e-runner` und neu
 starten.
