@@ -16,10 +16,18 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
  */
 async function ownsRepo(owner: string, isOrg: boolean, viewer: Viewer): Promise<boolean> {
   if (viewer.isAdmin || same(owner, viewer.login)) return true;
-  if (!isOrg) return false;
+  return isOrg && ownsOrg(owner, viewer);
+}
+
+/**
+ * Ob die Person eine Organisation verwalten darf, wie reqOrgOwnership (routers/api/v1/api.go) es prüft: als Owner
+ * der Organisation oder als Administrator der Instanz
+ */
+export async function ownsOrg(org: string, viewer: Viewer): Promise<boolean> {
+  if (viewer.isAdmin) return true;
   const permissions = await call(() =>
     forgejo().GET("/users/{username}/orgs/{org}/permissions", {
-      params: { path: { username: viewer.login, org: owner } },
+      params: { path: { username: viewer.login, org } },
     }),
   );
   return permissions.ok && (permissions.data.is_owner ?? false);
@@ -41,8 +49,8 @@ export async function loadRepoSettings(path: RepoPath, viewer: Viewer): Promise<
   if (!repo.data.permissions?.admin) return { ok: false, error: "not_found" };
   const owner = repo.data.owner?.login ?? path.owner;
   const org = await loadOrg(owner);
-  const canTransfer = await ownsRepo(owner, org !== null, viewer);
-  return { ok: true, data: toRepoSettings(repo.data, { ownerIsOrg: org !== null, canTransfer }) };
+  const isOwner = await ownsRepo(owner, org !== null, viewer);
+  return { ok: true, data: toRepoSettings(repo.data, { ownerIsOrg: org !== null, isOwner }) };
 }
 
 /** Höchstens so viele Mitarbeitende; die Liste der API ist paginiert, Forgejo begrenzt eine Seite auf 50 */
