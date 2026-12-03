@@ -74,4 +74,5 @@ Rändern, Funktionskomponenten und Hooks, keine Klassen, Fehler als Werte (`Resu
   Befehl für `bun run dev` aus.
 - Server-Funktionen (`src/server/fns/`) exportieren nur `createServerFn`, Schemas und Konstanten; Hilfsfunktionen
   liegen in `src/server/*.ts`. Sonst landen Shiki und der Sanitizer im Browser-Bundle.
-- Der Browser spricht nie mit Forgejo: Rohdateien über `/$owner/$repo/raw/…`, Avatare über `/api/avatar`.
+- Der Browser spricht nie mit Forgejo, außer zur Anmeldung auf dessen Seite: Rohdateien über `/$owner/$repo/raw/…`,
+  Avatare über `/api/avatar`.
