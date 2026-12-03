@@ -889,6 +889,7 @@
   "actions_runner_remove_title": "Runner {name} löschen?",
   "actions_runner_remove_text": "Der Runner kann sich dann nicht mehr verbinden und muss neu registriert werden.",
   "hooks_text": "Forgejo schickt eine Anfrage an diese Adressen, wenn im Repository etwas passiert.",
+  "hooks_text_org": "Forgejo schickt eine Anfrage an diese Adressen, wenn in einem Repository der Organisation etwas passiert.",
   "hooks_empty": "Noch keine Webhooks",
   "hooks_add": "Webhook anlegen",
   "hooks_add_action": "Webhook anlegen",
@@ -1133,5 +1134,16 @@
   "compare_nothing_title": "Nichts zu vergleichen",
   "compare_nothing_text": "{head} hat keine Commits, die {base} fehlen.",
   "compare_fork_title": "Forks gehen hier nicht",
-  "compare_fork_text": "Verzweigt vergleicht Branches dieses Repositorys. Pull Requests aus einem Fork eröffnest du in Forgejo."
+  "compare_fork_text": "Verzweigt vergleicht Branches dieses Repositorys. Pull Requests aus einem Fork eröffnest du in Forgejo.",
+  "org_rename": "Organisation umbenennen",
+  "org_rename_text": "Links mit dem alten Namen leitet Forgejo weiter, bis jemand anderes ihn nimmt.",
+  "org_name_invalid": "Mit Buchstabe oder Ziffer beginnen; danach Buchstaben, Ziffern, Bindestriche, Unterstriche und Punkte, nicht zwei hintereinander und nicht am Ende.",
+  "org_delete": "Organisation löschen",
+  "org_delete_text": "Löschen lässt sich nur eine Organisation ohne Repositories und Pakete. Mitglieder, Teams und Webhooks verschwinden mit ihr; das lässt sich nicht rückgängig machen.",
+  "settings_failed_org_has_repos": "Der Organisation gehören noch Repositories. Erst übertragen oder löschen.",
+  "settings_failed_org_has_packages": "Der Organisation gehören noch Pakete. Erst löschen.",
+  "gpg_key_verify": "Bestätigen",
+  "gpg_key_verify_named": "{key} bestätigen",
+  "gpg_key_verify_text": "Dieses Token mit dem Schlüssel signieren und die Signatur einfügen. Das Token wechselt jede Minute; Forgejo nimmt auch das vorige.",
+  "gpg_key_verify_action": "Schlüssel bestätigen"
 }

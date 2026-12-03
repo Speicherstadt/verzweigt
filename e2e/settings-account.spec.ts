@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { api } from "./api.ts";
 import { signIn } from "./auth.ts";
@@ -161,6 +165,64 @@ test("E-Mails, SSH- und GPG-Schlüssel hinzufügen und löschen", async ({ page 
   await confirm(page, "Delete");
   await expect(emails.getByRole("listitem").filter({ hasText: GPG_EMAIL })).toHaveCount(0);
   expect(await api(login)("GET", "/user/emails")).toHaveLength(1);
+  await deleteUser(login);
+});
+
+/**
+ * Ein Schlüsselbund nur für einen Test, ohne Passphrase: Erst er kann das Token signieren. Braucht GnuPG auf dem
+ * Rechner (auf den Runnern von GitHub vorhanden).
+ */
+function tempGpg() {
+  const home = mkdtempSync(join(tmpdir(), "verzweigt-gpg-"));
+  const run = (args: string[], input?: string) =>
+    execFileSync("gpg", ["--homedir", home, "--batch", "--pinentry-mode", "loopback", "--passphrase", "", ...args], {
+      input,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+  const dispose = () => {
+    execFileSync("gpgconf", ["--homedir", home, "--kill", "gpg-agent"]);
+    rmSync(home, { recursive: true, force: true });
+  };
+  return { run, dispose };
+}
+
+test("Einen vorhandenen GPG-Schlüssel nachträglich bestätigen", async ({ page }) => {
+  const login = await signedInUser(page, "gpg-verify", "/user/settings/keys");
+  const gpg = tempGpg();
+  const email = `${login}@example.org`;
+  gpg.run(["--quick-gen-key", `${login} <${email}>`, "ed25519", "sign", "never"]);
+  // Die Adresse ist bestätigt, also nimmt Forgejo den Schlüssel ohne Signatur, aber unbestätigt (AddGPGKey)
+  await api(login)("POST", "/user/gpg_keys", { armored_public_key: gpg.run(["--armor", "--export", email]) });
+  const keys = () => api(login)<{ key_id: string; verified: boolean }[]>("GET", "/user/gpg_keys");
+  const [added] = await keys();
+  const keyId = added?.key_id ?? "";
+  expect(added?.verified).toBe(false);
+  await page.reload();
+
+  const panel = region(page, "GPG keys");
+  const row = panel.getByRole("list", { name: "GPG keys" }).getByRole("listitem");
+  await expect(row).toContainText(keyId);
+  await expect(row.getByText("Verified", { exact: true })).toHaveCount(0);
+  await row.getByRole("button", { name: `Verify ${keyId}` }).click();
+  const form = panel.getByRole("form", { name: `Verify ${keyId}` });
+  await expect(form.locator("pre")).toContainText(`--default-key ${keyId}`);
+  await form.getByLabel("Armored signature").fill("not a signature");
+  await form.getByRole("button", { name: "Verify key" }).click();
+  await expect(form.getByRole("alert")).toHaveText(
+    "The signature doesn't match the key and token, or the token has expired.",
+  );
+
+  // Wie der Befehl auf der Seite: echo hängt einen Zeilenumbruch an
+  const token = /echo "([0-9a-f]+)"/.exec((await form.locator("pre").textContent()) ?? "")?.[1] ?? "";
+  const signature = gpg.run(["--armor", "--detach-sign", "--local-user", keyId], `${token}\n`);
+  await form.getByLabel("Armored signature").fill(signature);
+  await form.getByRole("button", { name: "Verify key" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(row.getByText("Verified", { exact: true })).toBeVisible();
+  await expect(row.getByRole("button", { name: `Verify ${keyId}` })).toHaveCount(0);
+  expect((await keys())[0]?.verified).toBe(true);
+  gpg.dispose();
   await deleteUser(login);
 });
 

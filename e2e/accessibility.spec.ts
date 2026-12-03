@@ -19,9 +19,9 @@ import { FILES } from "./seed-files.ts";
  * "/acme/governance/settings/branches" "/acme/governance/settings/tags" "/acme/governance/settings/keys"
  * "/acme/governance/settings/hooks" "/acme/governance/settings/mirrors" "/acme/governance/settings/actions"
  * "/org/workshop/settings" "/org/workshop/settings/members" "/org/workshop/settings/teams"
- * "/org/workshop/settings/teams/reviewers" "/org/workshop/settings/actions" "/user/settings" "/user/settings/emails"
- * "/user/settings/keys" "/user/settings/applications" "/user/settings/blocked" "/user/settings/actions"
- * "/user/settings/agents"
+ * "/org/workshop/settings/teams/reviewers" "/org/workshop/settings/hooks" "/org/workshop/settings/actions"
+ * "/user/settings" "/user/settings/emails" "/user/settings/keys" "/user/settings/applications" "/user/settings/blocked"
+ * "/user/settings/actions" "/user/settings/agents"
  */
 
 type AxePage = { name: string; path: string };

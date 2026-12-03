@@ -27,7 +27,8 @@ const keysOf = (org: string) => [orgKey(org, "profile"), ["owner", org]] as cons
 
 /**
  * Profil der Organisation wie /org/{org}/settings in Forgejo, über PATCH /orgs/{org} (Edit in
- * routers/api/v1/org/org.go); Speichern schickt nur geänderte Felder. Umbenennen und Löschen bleiben bei Forgejo.
+ * routers/api/v1/org/org.go); Speichern schickt nur geänderte Felder. Umbenennen und Löschen stehen in der
+ * Gefahrenzone (OrgDangerZone).
  */
 export function OrgProfileForm({ profile }: { profile: OrgProfile }) {
   const savedKey = JSON.stringify(profile.options);

@@ -5,6 +5,7 @@ import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
 import type { InboxGroup } from "~/lib/inbox.ts";
 import { orgKey } from "~/lib/org.ts";
 import { pullRefresh, type Unmergeable } from "~/lib/pull-refresh.ts";
+import { type HookScope, hookScopeKey } from "~/lib/webhooks.ts";
 import { getBlocked, getEmails, getProfile } from "~/server/fns/account.ts";
 import { getKeys, getOAuthApps } from "~/server/fns/account-keys.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
@@ -305,11 +306,9 @@ export const branchRulesQuery = ({ owner, repo }: RepoKey) =>
 export const tagRulesQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({ queryKey: ["settings", owner, repo, "tags"], queryFn: () => listTagRules({ data: { owner, repo } }) });
 
-export const webhooksQuery = ({ owner, repo }: RepoKey) =>
-  queryOptions({
-    queryKey: ["settings", owner, repo, "hooks"],
-    queryFn: () => listWebhooks({ data: { owner, repo } }),
-  });
+/** Webhooks eines Repos oder einer Organisation */
+export const webhooksQuery = (scope: HookScope) =>
+  queryOptions({ queryKey: hookScopeKey(scope), queryFn: () => listWebhooks({ data: { scope } }) });
 
 export const pushMirrorsQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({

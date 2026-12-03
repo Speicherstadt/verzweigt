@@ -68,7 +68,7 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   snippet for forgejo-runner and deleted when no longer needed. Your own settings are in the account menu.
 - **Manage your account** under Settings: name, pronouns, website, location, bio and privacy; upload or remove your
   avatar; add and delete email addresses (the primary one is changed in Forgejo); add and delete SSH and GPG keys, a
-  GPG key without a verified address of yours with a signed token; create OAuth2 applications, whose secret is shown
+  GPG key without a verified address of yours with a signed token, and verify a key added earlier the same way; create OAuth2 applications, whose secret is shown
   once, and delete them; block and unblock users. Password, two-factor authentication and access tokens stay in
   Forgejo.
 - **Manage an organization** from its page: owners edit its profile (name, email, website, location, description,
@@ -76,7 +76,10 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   area (code, issues, pull requests and more), optionally to all repositories, adding and removing their members and
   repositories. Adding someone to a team makes them a member. Members see the members and the teams and open their
   own teams; everyone shows or hides their own membership on their profile. The Owners team cannot be changed or
-  deleted.
+  deleted. Owners also manage the organization's webhooks, like those of a repository but without a test delivery,
+  which Forgejo's API only offers for repositories. In the danger zone of the profile, owners rename the organization
+  (links with the old name redirect) or delete it, after typing its name; Forgejo deletes only an organization without
+  repositories and packages.
 - **Connect coding agents** under Settings → Agents: a link to Forgejo's token form with the recommended permissions
   selected (repository and issues read and write, your user read, no administration), a skill (`SKILL.md`) with the
   API of your instance and the calls for pull requests, reviews, merge, auto-merge, Actions and issues for agents with
@@ -95,7 +98,7 @@ scheduled; cancelling it then says that nothing is scheduled any more. While che
 pull request page reloads every few seconds; while it cannot be merged, for up to a minute after each new commit, as
 Forgejo may still be checking for conflicts.
 
-Leaving an organization or a team stays in Forgejo, as do renaming and deleting an organization and its webhooks.
+Leaving an organization or a team stays in Forgejo.
 Every page links to the same page in Forgejo.
 
 ## How it works

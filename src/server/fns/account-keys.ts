@@ -11,6 +11,7 @@ import {
   deleteSshKey,
   loadKeys,
   loadOAuthApps,
+  verifyGpgKey,
 } from "../account-calls.ts";
 import { currentSession } from "../auth/session.ts";
 import { unwrap } from "./shared.ts";
@@ -73,6 +74,19 @@ export const saveGpgKey = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<SettingsResult> => {
     await requireSession();
     return addGpgKey(data);
+  });
+
+/** Die Schlüssel-ID wie in der Liste (16 Hex-Zeichen, KeyID in models/asymkey/gpg_key.go) und die Signatur */
+export const gpgVerifySchema = z.object({
+  keyId: z.string().regex(/^[0-9A-F]{1,16}$/i),
+  signature: z.string().trim().min(1).max(16_384),
+});
+
+export const confirmGpgKey = createServerFn({ method: "POST" })
+  .validator(gpgVerifySchema)
+  .handler(async ({ data }): Promise<SettingsResult> => {
+    await requireSession();
+    return verifyGpgKey(data);
   });
 
 export const removeGpgKey = createServerFn({ method: "POST" })

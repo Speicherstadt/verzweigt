@@ -107,6 +107,17 @@ export const addGpgKey = (input: { key: string; signature: string }): Promise<Se
     }),
   );
 
+/**
+ * Bestätigt einen vorhandenen Schlüssel mit einer Signatur über das Token (VerifyUserGPGKey in
+ * routers/api/v1/user/gpg_key.go); Forgejo nimmt auch die des vorigen Tokens. Eine falsche Signatur kommt als 422.
+ */
+export const verifyGpgKey = (input: { keyId: string; signature: string }): Promise<SettingsResult> =>
+  settingsCall(() =>
+    forgejo().POST("/user/gpg_key_verify", {
+      body: { key_id: input.keyId, armored_signature: input.signature },
+    }),
+  );
+
 export const deleteGpgKey = (id: number): Promise<SettingsResult> =>
   settingsCall(() => forgejo().DELETE("/user/gpg_keys/{id}", { params: { path: { id } }, ...NO_CONTENT }));
 

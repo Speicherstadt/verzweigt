@@ -25,7 +25,8 @@ export function DangerZone({ settings }: { settings: RepoSettings }) {
   );
 }
 
-function Block({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
+/** Ein Abschnitt der Gefahrenzone mit Titel und Erklärung; auch für Organisationen (OrgDangerZone) */
+export function DangerBlock({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col gap-3 p-4">
       <div className="flex flex-col gap-0.5">
@@ -53,7 +54,7 @@ function RenameBlock({ settings }: { settings: RepoSettings }) {
     if (valid && trimmed !== settings.name) rename.mutation.mutate(trimmed);
   };
   return (
-    <Block title={m.settings_rename()} text={m.settings_rename_text()}>
+    <DangerBlock title={m.settings_rename()} text={m.settings_rename_text()}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
         <TextField
           label={m.settings_new_name()}
@@ -75,7 +76,7 @@ function RenameBlock({ settings }: { settings: RepoSettings }) {
           </Button>
         </FormFooter>
       </form>
-    </Block>
+    </DangerBlock>
   );
 }
 
@@ -101,18 +102,18 @@ function TransferBlock({ settings }: { settings: RepoSettings }) {
   };
   if (settings.transfer) {
     return (
-      <Block title={m.settings_transfer()} text={m.settings_transfer_text()}>
+      <DangerBlock title={m.settings_transfer()} text={m.settings_transfer_text()}>
         <p
           role="status"
           className="rounded-md border border-warning-border bg-warning px-3 py-2 text-warning-foreground"
         >
           {m.settings_transfer_pending({ recipient: settings.transfer.recipient })}
         </p>
-      </Block>
+      </DangerBlock>
     );
   }
   return (
-    <Block title={m.settings_transfer()} text={m.settings_transfer_text()}>
+    <DangerBlock title={m.settings_transfer()} text={m.settings_transfer_text()}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
         <UserField label={m.settings_new_owner()} value={owner} onChange={setOwner} className="max-w-sm" />
         <TextField
@@ -128,7 +129,7 @@ function TransferBlock({ settings }: { settings: RepoSettings }) {
           </Button>
         </FormFooter>
       </form>
-    </Block>
+    </DangerBlock>
   );
 }
 
@@ -136,11 +137,11 @@ function ArchiveBlock({ settings }: { settings: RepoSettings }) {
   const key = { owner: settings.owner, repo: settings.name };
   const archive = useSettingsAction(key, (archived: boolean) => setArchived({ data: { ...key, archived } }));
   if (settings.mirror) {
-    return <Block title={m.settings_archive()} text={m.settings_archive_mirror()} />;
+    return <DangerBlock title={m.settings_archive()} text={m.settings_archive_mirror()} />;
   }
   const archived = settings.archived;
   return (
-    <Block
+    <DangerBlock
       title={archived ? m.settings_unarchive() : m.settings_archive()}
       text={archived ? m.settings_unarchive_text() : m.settings_archive_text()}
     >
@@ -155,6 +156,6 @@ function ArchiveBlock({ settings }: { settings: RepoSettings }) {
           {archived ? m.settings_unarchive_action() : m.settings_archive_action()}
         </ConfirmButton>
       </FormFooter>
-    </Block>
+    </DangerBlock>
   );
 }

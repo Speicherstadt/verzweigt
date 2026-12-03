@@ -6,7 +6,9 @@ import {
   HOOK_TYPES,
   type HookEvent,
   type HookEventMode,
+  type HookScope,
   type HookType,
+  hookScopeKey,
   type Webhook,
   type WebhookInput,
 } from "~/lib/webhooks.ts";
@@ -16,10 +18,8 @@ import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { Button } from "../ui/button.tsx";
 import { CheckboxField, SelectField, TextField } from "../ui/field.tsx";
 import { FormFooter } from "./SettingsPanel.tsx";
-import { useSettingsAction } from "./use-settings-action.ts";
+import { useScopedAction } from "./use-settings-action.ts";
 import { EVENT_GROUPS, EVENT_TEXT } from "./webhook-events.ts";
-
-type RepoKey = { owner: string; repo: string };
 
 const MODE_TEXT: Record<HookEventMode, () => string> = {
   push: m.hooks_mode_push,
@@ -65,11 +65,11 @@ function Group({ legend, children }: { legend: string; children: ReactNode }) {
  * hook.go) ändert beides nicht.
  */
 export function WebhookForm({
-  repoKey,
+  scope,
   hook,
   onClose,
 }: {
-  repoKey: RepoKey;
+  scope: HookScope;
   /** null legt einen neuen an */
   hook: Webhook | null;
   onClose: () => void;
@@ -80,12 +80,12 @@ export function WebhookForm({
   const [secret, setSecret] = useState("");
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial) || secret !== "";
   const guard = useDraftGuard(dirty);
-  const save = useSettingsAction(
-    repoKey,
+  const save = useScopedAction(
+    [hookScopeKey(scope)],
     (input: WebhookInput) =>
       hook
-        ? editWebhook({ data: { ...repoKey, id: hook.id, hook: input } })
-        : createWebhook({ data: { ...repoKey, type, hook: input, secret } }),
+        ? editWebhook({ data: { scope, id: hook.id, hook: input } })
+        : createWebhook({ data: { scope, type, hook: input, secret } }),
     () => {
       guard.release();
       onClose();

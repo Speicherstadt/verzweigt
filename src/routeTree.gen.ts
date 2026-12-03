@@ -57,6 +57,7 @@ import { Route as OwnerRepoSettingsTagsRouteImport } from './routes/$owner/$repo
 import { Route as OwnerRepoTreeSplatRouteImport } from './routes/$owner/$repo/tree.$'
 import { Route as OrgOrgSettingsIndexRouteImport } from './routes/org/$org/settings/index'
 import { Route as OrgOrgSettingsActionsRouteImport } from './routes/org/$org/settings/actions'
+import { Route as OrgOrgSettingsHooksRouteImport } from './routes/org/$org/settings/hooks'
 import { Route as OrgOrgSettingsMembersRouteImport } from './routes/org/$org/settings/members'
 import { Route as OwnerRepoActionsRunsRunRouteImport } from './routes/$owner/$repo/actions/runs/$run'
 import { Route as OwnerRepoPullsNumberIndexRouteImport } from './routes/$owner/$repo/pulls/$number/index'
@@ -311,6 +312,11 @@ const OrgOrgSettingsActionsRoute = OrgOrgSettingsActionsRouteImport.update({
   path: '/actions',
   getParentRoute: () => OrgOrgSettingsRouteRoute,
 } as any)
+const OrgOrgSettingsHooksRoute = OrgOrgSettingsHooksRouteImport.update({
+  id: '/hooks',
+  path: '/hooks',
+  getParentRoute: () => OrgOrgSettingsRouteRoute,
+} as any)
 const OrgOrgSettingsMembersRoute = OrgOrgSettingsMembersRouteImport.update({
   id: '/members',
   path: '/members',
@@ -395,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
+  '/org/$org/settings/hooks': typeof OrgOrgSettingsHooksRoute
   '/org/$org/settings/members': typeof OrgOrgSettingsMembersRoute
   '/$owner/$repo/actions/': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
@@ -447,6 +454,7 @@ export interface FileRoutesByTo {
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
+  '/org/$org/settings/hooks': typeof OrgOrgSettingsHooksRoute
   '/org/$org/settings/members': typeof OrgOrgSettingsMembersRoute
   '/$owner/$repo/actions': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues': typeof OwnerRepoIssuesIndexRoute
@@ -505,6 +513,7 @@ export interface FileRoutesById {
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
+  '/org/$org/settings/hooks': typeof OrgOrgSettingsHooksRoute
   '/org/$org/settings/members': typeof OrgOrgSettingsMembersRoute
   '/$owner/$repo/actions/': typeof OwnerRepoActionsIndexRoute
   '/$owner/$repo/issues/': typeof OwnerRepoIssuesIndexRoute
@@ -564,6 +573,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
+    | '/org/$org/settings/hooks'
     | '/org/$org/settings/members'
     | '/$owner/$repo/actions/'
     | '/$owner/$repo/issues/'
@@ -616,6 +626,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
+    | '/org/$org/settings/hooks'
     | '/org/$org/settings/members'
     | '/$owner/$repo/actions'
     | '/$owner/$repo/issues'
@@ -673,6 +684,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/tags'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
+    | '/org/$org/settings/hooks'
     | '/org/$org/settings/members'
     | '/$owner/$repo/actions/'
     | '/$owner/$repo/issues/'
@@ -1042,6 +1054,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgOrgSettingsActionsRouteImport
       parentRoute: typeof OrgOrgSettingsRouteRoute
     }
+    '/org/$org/settings/hooks': {
+      id: '/org/$org/settings/hooks'
+      path: '/hooks'
+      fullPath: '/org/$org/settings/hooks'
+      preLoaderRoute: typeof OrgOrgSettingsHooksRouteImport
+      parentRoute: typeof OrgOrgSettingsRouteRoute
+    }
     '/org/$org/settings/members': {
       id: '/org/$org/settings/members'
       path: '/members'
@@ -1211,6 +1230,7 @@ const UserSettingsRouteRouteWithChildren =
 
 interface OrgOrgSettingsRouteRouteChildren {
   OrgOrgSettingsActionsRoute: typeof OrgOrgSettingsActionsRoute
+  OrgOrgSettingsHooksRoute: typeof OrgOrgSettingsHooksRoute
   OrgOrgSettingsMembersRoute: typeof OrgOrgSettingsMembersRoute
   OrgOrgSettingsIndexRoute: typeof OrgOrgSettingsIndexRoute
   OrgOrgSettingsTeamsTeamRoute: typeof OrgOrgSettingsTeamsTeamRoute
@@ -1219,6 +1239,7 @@ interface OrgOrgSettingsRouteRouteChildren {
 
 const OrgOrgSettingsRouteRouteChildren: OrgOrgSettingsRouteRouteChildren = {
   OrgOrgSettingsActionsRoute: OrgOrgSettingsActionsRoute,
+  OrgOrgSettingsHooksRoute: OrgOrgSettingsHooksRoute,
   OrgOrgSettingsMembersRoute: OrgOrgSettingsMembersRoute,
   OrgOrgSettingsIndexRoute: OrgOrgSettingsIndexRoute,
   OrgOrgSettingsTeamsTeamRoute: OrgOrgSettingsTeamsTeamRoute,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WebhookInput } from "../lib/webhooks.ts";
-import { realTime, toCreateHookOption, toEditHookOption, toPushMirror, toWebhook } from "./webhooks.ts";
+import { hooksBase, realTime, toCreateHookOption, toEditHookOption, toPushMirror, toWebhook } from "./webhooks.ts";
 
 const input: WebhookInput = {
   url: "https://ci.example.org/hook",
@@ -78,5 +78,12 @@ describe("toPushMirror", () => {
     expect(toPushMirror({ remote_name: "remote_mirror_x", last_update: "1970-01-01T00:00:00Z" }).lastUpdate).toBe("");
     expect(realTime("2026-12-01T10:00:00Z")).toBe("2026-12-01T10:00:00Z");
     expect(realTime(undefined)).toBe("");
+  });
+});
+
+describe("hooksBase", () => {
+  it("builds the path for a repo and an organisation", () => {
+    expect(hooksBase({ kind: "repo", owner: "acme", repo: "show case" })).toBe("/repos/acme/show%20case/hooks");
+    expect(hooksBase({ kind: "org", org: "acme" })).toBe("/orgs/acme/hooks");
   });
 });

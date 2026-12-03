@@ -12,6 +12,7 @@ import {
   type TeamUnit,
   type UnitAccess,
 } from "../lib/org.ts";
+import type { SettingsFailure } from "../lib/settings-types.ts";
 import type { components } from "./forgejo/schema.gen.ts";
 
 /** Übersetzt Antworten von Forgejo zu Organisationen und Teams für die Oberfläche (src/lib/org.ts) und zurück */
@@ -112,4 +113,15 @@ export function toTeamOption(input: TeamInput): S["CreateTeamOption"] & S["EditT
     }),
   );
   return { ...base, permission: "read", units_map: units };
+}
+
+/**
+ * Warum Forgejo eine Organisation nicht löscht: Sie hat noch Repos (ErrUserOwnRepos) oder Pakete (ErrUserOwnPackages
+ * in DeleteOrganization, services/org/org.go). Die API meldet beides mit 500 und ohne Text (APIContext.Error in
+ * services/context/api.go); Verzweigt zählt danach nach, -1 heißt: nicht lesbar.
+ */
+export function orgDeleteFailure(repos: number, packages: number): SettingsFailure {
+  if (repos > 0) return "org_has_repos";
+  if (packages > 0) return "org_has_packages";
+  return "unknown";
 }

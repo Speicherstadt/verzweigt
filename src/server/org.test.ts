@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { newTeamInput } from "../lib/org.ts";
-import { toEditOrgOption, toOrgMember, toOrgOptions, toTeam, toTeamOption } from "./org.ts";
+import { isOrgName, newTeamInput } from "../lib/org.ts";
+import { orgDeleteFailure, toEditOrgOption, toOrgMember, toOrgOptions, toTeam, toTeamOption } from "./org.ts";
 import { settingsFailure } from "./settings.ts";
 
 describe("toOrgOptions", () => {
@@ -98,5 +98,36 @@ describe("settingsFailure for organizations", () => {
     expect(settingsFailure(500, body("user is the last member of owner team [uid: 2]"))).toBe("last_owner");
     expect(settingsFailure(500, body("team already exists [org_id: 26, name: devs]"))).toBe("name_taken");
     expect(settingsFailure(500, body("something else"))).toBe("unknown");
+  });
+});
+
+describe("orgDeleteFailure", () => {
+  it("names repositories first, then packages", () => {
+    expect(orgDeleteFailure(2, 1)).toBe("org_has_repos");
+    expect(orgDeleteFailure(0, 1)).toBe("org_has_packages");
+    expect(orgDeleteFailure(0, 0)).toBe("unknown");
+    expect(orgDeleteFailure(-1, -1)).toBe("unknown");
+  });
+});
+
+describe("isOrgName", () => {
+  it("follows the username rules of Forgejo", () => {
+    expect(isOrgName("acme")).toBe(true);
+    expect(isOrgName("acme.labs-2_x")).toBe(true);
+    expect(isOrgName("-acme")).toBe(false);
+    expect(isOrgName("acme-")).toBe(false);
+    expect(isOrgName("ac--me")).toBe(false);
+    expect(isOrgName("ac me")).toBe(false);
+    expect(isOrgName("a".repeat(41))).toBe(false);
+  });
+});
+
+describe("settingsFailure when renaming an organization", () => {
+  // RenameOrg in routers/api/v1/org/org.go antwortet mit 422 und der Meldung des Fehlers aus models/user und models/db
+  it("maps a taken and a forbidden name", () => {
+    const body = (message: string) => JSON.stringify({ message });
+    expect(settingsFailure(422, body("user already exists [name: acme]"))).toBe("name_taken");
+    expect(settingsFailure(422, body("name is reserved [name: api]"))).toBe("name_invalid");
+    expect(settingsFailure(422, body("name pattern is not allowed [pattern: *.keys]"))).toBe("name_invalid");
   });
 });

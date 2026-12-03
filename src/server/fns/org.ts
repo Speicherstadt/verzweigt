@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
+  isOrgName,
   type MembersPage,
   ORG_LIMITS,
   ORG_VISIBILITIES,
@@ -17,6 +18,7 @@ import type { Viewer } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import {
   createTeam,
+  deleteOrg,
   deleteOrgAvatar,
   deleteTeam,
   editTeam,
@@ -26,6 +28,7 @@ import {
   loadTeams,
   orgRole,
   removeMember,
+  renameOrg,
   setMemberPublic,
   setTeamMember,
   setTeamRepo,
@@ -98,6 +101,28 @@ export const removeOrgAvatar = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<SettingsResult> => {
     await requireViewer();
     return deleteOrgAvatar(data.org);
+  });
+
+/**
+ * Umbenennen und Löschen verlangen den bisherigen Namen noch einmal, wie das Löschen im Forgejo-UI
+ * (templates/org/settings/delete.tmpl); die API selbst prüft nur, ob die Person Owner ist (reqOrgOwnership)
+ */
+const confirmedOrgSchema = orgSchema
+  .extend({ confirm: z.string().max(100) })
+  .refine((value) => value.confirm === value.org, { path: ["confirm"] });
+
+export const renameOrganization = createServerFn({ method: "POST" })
+  .validator(confirmedOrgSchema.safeExtend({ name: z.string().trim().refine(isOrgName) }))
+  .handler(async ({ data }): Promise<SettingsResult> => {
+    await requireViewer();
+    return renameOrg(data.org, data.name);
+  });
+
+export const deleteOrganization = createServerFn({ method: "POST" })
+  .validator(confirmedOrgSchema)
+  .handler(async ({ data }): Promise<SettingsResult> => {
+    await requireViewer();
+    return deleteOrg(data.org);
   });
 
 export const getOrgMembers = createServerFn({ method: "GET" })

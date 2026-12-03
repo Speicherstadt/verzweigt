@@ -271,14 +271,16 @@ dabei offene Pull Requests von und in diesen Branch (`CloseBranchPulls` in `serv
   `repo_admin_change_team_access` erlaubt), Deploy Keys, Branch-Schutz (`/branch_protections`, der Regelname lässt sich
   nicht ändern) und Tag-Schutz. In den Listen der Regeln bearbeitet Verzweigt Benutzernamen; Teams und die Listen für
   Merge und Zustimmung lässt es beim Speichern unverändert.
-- **Webhooks** (`/settings/hooks`): Forgejo und Gitea legt Verzweigt an und bearbeitet sie; andere Arten brauchen
+- **Webhooks** (`/settings/hooks`, auch für Organisationen, siehe dort): Forgejo und Gitea legt Verzweigt an und
+  bearbeitet sie; andere Arten brauchen
   eigene Felder und öffnen Forgejo. Die API kennt kein „alle Ereignisse“ (`ChooseEvents` ist immer gesetzt,
   `routers/api/v1/utils/hook.go`); „alle“ schickt jedes Ereignis einzeln (`eventsToApi` in `src/lib/webhooks.ts`).
   Einen Hook, der im Forgejo-UI alle Ereignisse bekommt, bearbeitet Forgejo: `editHook` setzt `SendEverything` zurück
   und Paket- und Workflow-Ereignisse nicht, er verlöre sie (`webhookEditable`).
   Secret und Art setzt nur das Anlegen; beim Bearbeiten schickt der Server den gespeicherten Authorization-Header mit,
   weil `editHook` ihn sonst löscht. Die Testzustellung (`POST …/hooks/{id}/tests`) meldet nur die Annahme; den Verlauf
-  der Zustellungen liefert die API nicht.
+  der Zustellungen liefert die API nicht. Die Ebene beschreibt `HookScope` (`src/lib/webhooks.ts`), den Pfad
+  `hooksBase` (`src/server/webhooks.ts`); Liste, Formular und Server-Funktionen sind für Repo und Organisation dieselben.
 - **Mirrors** (`/settings/mirrors`, im Forgejo-UI auf der allgemeinen Seite): Push-Mirrors anlegen, löschen und alle
   abgleichen (`push_mirrors-sync` wartet, bis alle durch sind); bearbeiten kann die API sie nicht. Bei einem Pull-Mirror
   der Abstand (`mirror_interval` über `PATCH /repos/{owner}/{repo}`) und „Jetzt abgleichen“ (`mirror-sync`, im
@@ -319,7 +321,9 @@ dabei offene Pull Requests von und in diesen Branch (`CloseBranchPulls` in `serv
   ersetzt die Person im Cookie (`replaceViewer` in `src/server/auth/session.ts`).
 - **GPG-Schlüssel** nimmt Forgejo ohne Signatur nur, wenn eine Adresse bestätigt zum Konto gehört; sonst zeigt das
   Formular das Token aus `GET /user/gpg_key_token` mit dem Befehl zum Signieren (`AddGPGKey` in
-  `models/asymkey/gpg_key_add.go`).
+  `models/asymkey/gpg_key_add.go`). Ein so zugeordneter Schlüssel ist noch nicht bestätigt; „Bestätigen“ in seiner Zeile
+  schickt eine Signatur mit denselben Feldern an `POST /user/gpg_key_verify` (`VerifyUserGPGKey`, nimmt auch das Token
+  der vorigen Minute).
 - **OAuth2-Anwendungen:** Client-ID und Secret kommen nur in der Antwort auf das Anlegen. Verzweigt reicht sie einmal
   an den Browser, hält das Secret nur im Zustand der Komponente und schreibt es in kein Log und keine Abfrage.
   Bearbeiten fehlt bewusst (siehe ROADMAP, Grenzen der API).
@@ -329,11 +333,20 @@ dabei offene Pull Requests von und in diesen Branch (`CloseBranchPulls` in `serv
 
 - **Rollen statt nur Owner.** `/org/$org/settings` gibt es für Mitglieder (`orgRoleQuery`: Owner über
   `GET /users/{username}/orgs/{org}/permissions`, Mitglied über `GET /orgs/{org}/members/{username}`, das nur
-  Mitgliedern mit 204 antwortet), allen anderen 404. Mitglieder sehen „Mitglieder“ und „Teams“, Owner dazu Profil und Actions
+  Mitgliedern mit 204 antwortet), allen anderen 404. Mitglieder sehen „Mitglieder“ und „Teams“, Owner dazu Profil, Webhooks und Actions
   (`ownerOnly` in `sections.ts`, `requireOrgOwner` in den Routen). Das Profil der Organisation zeigt Ownern
   „Einstellungen“, Mitgliedern „Mitglieder und Teams“. Typen in `src/lib/org.ts`, Übersetzung in `src/server/org.ts`,
   Aufrufe in `src/server/org-calls.ts`, Server-Funktionen in `src/server/fns/org.ts`.
 - **Profil** über `PATCH /orgs/{org}` mit den geänderten Feldern (`changedFields`), Avatar über `/orgs/{org}/avatar`.
+- **Gefahrenzone** im Profil: umbenennen (`POST /orgs/{org}/rename`, Feld `new_name`) und löschen (`DELETE /orgs/{org}`),
+  beides erst nach Eingabe des bisherigen Namens, auch in der Server-Funktion geprüft. Danach wechselt die Seite (neue
+  URL, Startseite) und lädt alle Abfragen neu. Einen vergebenen oder verbotenen Namen meldet Forgejo mit 422. Eine
+  Organisation mit Repos oder Paketen löscht Forgejo nicht und antwortet mit 500 ohne Text (`DeleteOrganization` in
+  `services/org/org.go`, `APIContext.Error`); Verzweigt zählt dann Repos und Pakete und nennt den Grund
+  (`orgDeleteFailure` in `src/server/org.ts`).
+- **Webhooks** unter `/org/$org/settings/hooks` mit denselben Komponenten wie am Repo (`HookScope`); Ereignisse und
+  Branch-Filter sind dieselben (`addHook` in `routers/api/v1/utils/hook.go`). Eine Test-Zustellung hat die API für
+  Organisationen nicht (`routers/api/v1/org/hook.go`), der Knopf fehlt dort (`canTestHooks`).
 - **Mitglieder** liegen in Forgejo unter `/org/{org}/members`, nicht in den Einstellungen; „In Forgejo öffnen“ zeigt
   dorthin. Ob jemand öffentlich Mitglied ist, sagt nur `/public_members`; die Liste zeigt Administratoren der Instanz
   alle, für sie fragt Verzweigt je Person. Sichtbar schalten kann jede Person nur sich selbst, entfernen nur Owner.
