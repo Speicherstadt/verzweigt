@@ -39,7 +39,9 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   notifications, stars and watching.
 - **Work on issues**: lists with filters, your issues across repositories, opening, commenting with preview, editing,
   closing, labels and milestones.
-- **Review pull requests**: conversation with reviews and checks, commits, files with comments on lines and replies;
+- **Review pull requests**: a list that shows checks, conflicts, drafts, the review state and the size of every pull
+  request, with quick filters for what is ready to merge, what is broken (failed checks or a conflict) and, signed
+  in, what waits for your review; conversation with reviews and checks, commits, files with comments on lines and replies;
   submit a review that comments, approves or requests changes, or approve with one click from the header; merge in
   the styles the repository allows.
 - **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
@@ -54,6 +56,11 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Configure Forgejo Actions** for a repository (as its owner), an organization (as its owner) or yourself: secrets,
   whose values Forgejo never shows again; variables; runners with their status, registered with a configuration
   snippet for forgejo-runner and deleted when no longer needed. Your own settings are in the account menu.
+
+The quick filters look only at the pull requests on the current page: Forgejo's API cannot filter by checks, conflicts
+or reviews. “Ready” means open, not a draft, no conflict, checks passed or none, no changes requested and at least
+one approval that counts for branch protection; the number of required approvals is not taken into account, because
+only repository admins can read the branch protection.
 
 Accounts and organizations follow in phase 6. Until then every page links to the same page in Forgejo.
 

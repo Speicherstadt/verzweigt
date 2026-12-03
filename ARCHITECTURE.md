@@ -100,6 +100,15 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 
 ### Pull Requests
 
+- **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert
+  `mergeable`, `draft`, `head.sha` und die Größe, kennt aber keine Textsuche und Labels und Meilensteine nur als ID.
+  Mit Suche, Label oder Meilenstein sucht deshalb die Issue-Liste, und je Treffer kommt `GET …/pulls/{index}`. Je
+  offener Zeile laden parallel der kombinierte Status des Kopf-Commits und die Reviews: höchstens zwei Abfragen je
+  Zeile bei 25 Zeilen je Seite, dazu angemeldet einmal die Teams der Person, wenn eine Zeile ein Team anfragt.
+  `requested_reviewers` taugt nicht für „wartet auf mich“, Forgejo füllt es auch mit allen, die schon zugestimmt oder
+  abgelehnt haben; maßgeblich ist das letzte entscheidende Review der Person. Die Schnellfilter „bereit“, „kaputt“
+  und „wartet auf mich“ (Suchparameter `filter`) wirken im Browser auf die geladene Seite; die Entscheidung steht in
+  `src/lib/pull-filters.ts`. Gespeichert wird nichts, jeder Aufruf fragt Forgejo neu.
 - Die Ansicht holt den Pull Request, seine Reviews mit den Zeilenkommentaren und den kombinierten Status des
   Head-Commits (`src/server/fns/pulls.ts`); die Timeline teilt sie mit den Issues (`src/server/issue-page.ts`).
 - **Zeilenkommentare:** `position` der API ist die Zeile in dem Commit, den Forgejo per Blame findet
@@ -260,7 +269,7 @@ deploy/             compose.yml und Podman-Quadlet
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
 - **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
-  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, Workflows für Actions mit einem Forgejo-Runner, ein Repo mit Einstellungen, Regeln, Webhook und Push-Mirror, Secrets und Variablen auf allen drei Ebenen), keine Mocks;
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, ein Repo mit Pull Requests in allen Zuständen, Workflows für Actions mit einem Forgejo-Runner, ein Repo mit Einstellungen, Regeln, Webhook und Push-Mirror, Secrets und Variablen auf allen drei Ebenen), keine Mocks;
   angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in

@@ -60,6 +60,10 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   hat.
 - Schreiben: Strg+Enter sendet, Esc bricht das Bearbeiten ab; ungespeicherter Text fragt vor dem Verlassen nach.
 - Befehlspalette (⌘K / Strg+K) und die Suche in der Seitenleiste sind derselbe Dialog.
+- Stand eines Pull Requests in der Liste als Zeile unter der Meta-Zeile: je Merkmal Symbol und sichtbarer Kurztext
+  (Prüfungen, Konflikt, Entwurf, Review, eigenes Review angefragt, Größe) in den Farben der Prüfungen
+  (`CheckBits.tsx`), damit nichts nur an der Farbe hängt. Schnellfilter, die nur auf die geladene Seite wirken, stehen
+  als Umschalter unter dem Kopf der Liste, mit der Zahl je Filter und einem Satz, dass sie nur die Seite betrachten.
 - Zustände von Actions als Symbol mit Text für Screenreader (`RunStatusIcon`): Erfolg `added`, Fehler `deleted`,
   laufend und blockiert `warning`, wartend, abgebrochen und übersprungen `muted`; nichts dreht sich oder pulsiert,
   auch nicht beim Laufen. Logs in Geist Mono mit Zeilennummern; ANSI-Farben werden zu denselben Tokens, alles andere
