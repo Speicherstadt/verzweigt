@@ -5,7 +5,7 @@
 
 /* Zeilen der Dateiansicht; markiert über #L10-L20 */
 .code-row[data-selected="true"] {
-  background: light-dark(#fff8c5, #3b3415);
+  background: var(--selection);
 }
 
 /* Diffs von @git-diff-view/react mit den Farben des Themes */

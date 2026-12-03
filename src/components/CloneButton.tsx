@@ -67,7 +67,12 @@ export function CloneButton({ https, ssh }: { https: string; ssh: string }) {
           <ChevronDown aria-hidden="true" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="flex w-80 flex-col gap-3 p-3">
+      {/* Breit genug für die übliche HTTPS-Adresse, auf dem Telefon höchstens Bildschirmbreite mit Rand */}
+      <PopoverContent
+        align="end"
+        collisionPadding={16}
+        className="flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-3 p-3"
+      >
         {/* i18n-ignore: Protokollnamen */}
         {https ? <CloneRow label="HTTPS" url={https} /> : null}
         {/* i18n-ignore: Protokollnamen */}

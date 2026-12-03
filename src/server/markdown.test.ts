@@ -97,6 +97,30 @@ describe("local rendering", () => {
     expect(html).toContain('type="checkbox"');
   });
 
+  it("renders alerts like Forgejo, with the attention classes kept by the sanitizer", () => {
+    const html = sanitizeMarkdown(renderLocally("> [!NOTE]\n> Read the [guide](guide.md).\n>\n> More.", base), F);
+    expect(html).toBe(
+      '<blockquote class="attention-header attention-note"><p class="attention-title"><strong class="attention-note">Note</strong></p>\n' +
+        '<p>Read the <a href="/acme/app/blob/main/docs/guide.md">guide</a>.</p>\n<p>More.</p>\n</blockquote>\n',
+    );
+    for (const type of ["tip", "important", "warning", "caution"])
+      expect(renderLocally(`> [!${type.toUpperCase()}]\n> x`, base)).toContain(
+        `class="attention-header attention-${type}"`,
+      );
+  });
+
+  it("leaves plain quotes and unknown markers as quotes", () => {
+    expect(renderLocally("> just a quote", base)).toBe("<blockquote>\n<p>just a quote</p>\n</blockquote>\n");
+    expect(renderLocally("> [!DANGER]\n> x", base)).toContain("<blockquote>\n<p>[!DANGER]");
+    expect(renderLocally("> text [!NOTE]", base)).not.toContain("attention");
+  });
+
+  it("renders an alert without body as the title alone", () => {
+    expect(renderLocally("> [!warning]", base)).toBe(
+      '<blockquote class="attention-header attention-warning"><p class="attention-title"><strong class="attention-warning">Warning</strong></p>\n</blockquote>\n',
+    );
+  });
+
   it("resolves relative paths in raw HTML against the context", () => {
     const base = "https://forgejo.example/acme/showcase/src/branch/main/docs";
     const html = sanitizeMarkdown(

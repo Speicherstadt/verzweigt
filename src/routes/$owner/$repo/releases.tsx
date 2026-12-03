@@ -4,7 +4,6 @@ import { FileArchive, Package, Paperclip, Tag } from "lucide-react";
 import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { Markdown } from "~/components/Markdown.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
 import { Badge } from "~/components/ui/badge.tsx";
@@ -33,9 +32,6 @@ function ReleasesPage() {
   const { data } = useSuspenseQuery(releasesQuery({ ...params, page }));
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
-      <div className="flex items-center">
-        <OpenInForgejo page={{ kind: "releases", ...params }} className="ml-auto" />
-      </div>
       {data.items.length === 0 ? (
         <div className="rounded-xl border border-border bg-surface">
           <EmptyState icon={<Package aria-hidden="true" />} title={m.releases_empty()} />

@@ -26,4 +26,6 @@
   --warning: light-dark(#fffbeb, #2a1d05);
   --warning-border: light-dark(#fde68a, #713f12);
   --warning-foreground: light-dark(#78350f, #fde68a);
+  --selection: light-dark(#fff8c5, #3b3415);
+  --overlay: light-dark(#00000066, #00000066);
 }

@@ -3,9 +3,9 @@ import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
 import { Breadcrumbs } from "~/components/Breadcrumbs.tsx";
 import { CommitList } from "~/components/CommitList.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RefPicker } from "~/components/RefPicker.tsx";
+import type { Page } from "~/lib/forgejo-links.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { commitsQuery, repoQuery } from "~/queries/index.ts";
@@ -20,7 +20,16 @@ export const Route = createFileRoute("/$owner/$repo/commits/$")({
   loader: async ({ context, params, deps }) => {
     const repo = await context.queryClient.ensureQueryData(repoQuery(params));
     const splat = params._splat || repo.defaultBranch;
-    await context.queryClient.ensureQueryData(commitsQuery({ ...params, splat, page: deps.page }));
+    const data = await context.queryClient.ensureQueryData(commitsQuery({ ...params, splat, page: deps.page }));
+    const forgejoPage: Page = {
+      kind: "commits",
+      owner: params.owner,
+      repo: params.repo,
+      ref: data.ref.ref,
+      refKind: data.ref.kind,
+      path: data.path,
+    };
+    return { forgejoPage };
   },
   head: ({ params }) => pageTitle(m.repo_tab_commits(), `${params.owner}/${params.repo}`),
   component: CommitsPage,
@@ -39,17 +48,6 @@ function CommitsPage() {
         {data.path ? (
           <Breadcrumbs owner={params.owner} repo={params.repo} gitRef={data.ref.ref} path={data.path} />
         ) : null}
-        <OpenInForgejo
-          page={{
-            kind: "commits",
-            owner: params.owner,
-            repo: params.repo,
-            ref: data.ref.ref,
-            refKind: data.ref.kind,
-            path: data.path,
-          }}
-          className="ml-auto"
-        />
       </div>
       <CommitList owner={params.owner} repo={params.repo} commits={data.page.items} />
       <div className="px-4">
