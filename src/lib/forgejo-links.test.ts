@@ -58,6 +58,14 @@ describe("forgejoUrl for settings", () => {
       `${F}/acme/app/settings/branches`,
     );
   });
+
+  it("maps the settings of an organization and of the signed-in person", () => {
+    expect(forgejoUrl(F, { kind: "org-settings", org: "acme", section: "actions" })).toBe(
+      `${F}/org/acme/settings/actions`,
+    );
+    expect(forgejoUrl(F, { kind: "user-settings", section: "actions" })).toBe(`${F}/user/settings/actions`);
+    expect(forgejoUrl(F, { kind: "user-settings", section: "" })).toBe(`${F}/user/settings`);
+  });
 });
 
 describe("rewriteForgejoLink", () => {

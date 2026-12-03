@@ -1,14 +1,15 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { Building2, Globe, MapPin, User } from "lucide-react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { Building2, Globe, MapPin, Settings, User } from "lucide-react";
 import { z } from "zod";
 import { Avatar } from "~/components/Avatar.tsx";
 import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { RepoBrowser } from "~/components/RepoBrowser.tsx";
 import { Badge } from "~/components/ui/badge.tsx";
+import { buttonVariants } from "~/components/ui/button.tsx";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
-import { ownerQuery, repoSearchQuery } from "~/queries/index.ts";
+import { orgAccessQuery, ownerQuery, repoSearchQuery, viewerQuery } from "~/queries/index.ts";
 import { REPO_SORTS } from "~/server/fns/repos.ts";
 
 const searchSchema = z.object({
@@ -72,7 +73,10 @@ function OwnerPage() {
             ) : null}
           </div>
         </div>
-        <OpenInForgejo page={{ kind: "owner", owner: owner.login }} />
+        <div className="flex flex-wrap gap-2">
+          {owner.isOrg ? <OrgSettingsLink org={owner.login} /> : null}
+          <OpenInForgejo page={{ kind: "owner", owner: owner.login }} />
+        </div>
       </header>
       <RepoBrowser
         title={m.owner_repositories()}
@@ -82,5 +86,22 @@ function OwnerPage() {
         linkTo={(next) => ({ to: "/$owner", params: { owner: params.owner }, search: next })}
       />
     </div>
+  );
+}
+
+/** „Einstellungen“ für Owner der Organisation; die Prüfung läuft erst nach dem Laden, die Seite wartet nicht darauf */
+function OrgSettingsLink({ org }: { org: string }) {
+  const { data: viewer } = useSuspenseQuery(viewerQuery());
+  const { data: canManage } = useQuery({ ...orgAccessQuery(org), enabled: viewer !== null });
+  if (!canManage) return null;
+  return (
+    <Link
+      to="/org/$org/settings/actions"
+      params={{ org }}
+      className={buttonVariants({ variant: "outline", size: "sm" })}
+    >
+      <Settings aria-hidden="true" />
+      {m.org_settings_link()}
+    </Link>
   );
 }

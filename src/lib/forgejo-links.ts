@@ -6,8 +6,9 @@ import { encodePath, type RefKind } from "./paths.ts";
  * Abgrenzung). Die Pfade folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/src/branch/…,
  * /commit/{sha}, /commits/branch/…, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
  * /milestones, /pulls, /pulls/{index}/commits und /files, /actions und /actions/runs/{index}/jobs/{job},
- * /settings mit /settings/collaboration, /settings/branches, /settings/tags und /settings/keys; für die
- * Angemeldete / als Dashboard, /issues und /notifications).
+ * /settings mit /settings/collaboration, /settings/branches, /settings/tags, /settings/hooks, /settings/keys und
+ * /settings/actions; /org/{org}/settings/… und /user/settings/…; für die Angemeldete / als Dashboard, /issues und
+ * /notifications).
  */
 
 export type Page =
@@ -26,7 +27,10 @@ export type Page =
   | { kind: "actions"; owner: string; repo: string; workflow?: string; status?: RunStatus }
   | { kind: "action-run"; owner: string; repo: string; number: number; job?: number }
   /** `section` ist der Pfad unter /settings, leer für die allgemeinen Einstellungen */
-  | { kind: "settings"; owner: string; repo: string; section: string };
+  | { kind: "settings"; owner: string; repo: string; section: string }
+  /** Einstellungen einer Organisation oder der angemeldeten Person, `section` wie bei „settings“ */
+  | { kind: "org-settings"; org: string; section: string }
+  | { kind: "user-settings"; section: string };
 
 /**
  * Forgejo filtert die Liste im UI nach dem Zustand als Zahl (Status in models/actions/status.go, `?status=`
@@ -101,6 +105,10 @@ export function forgejoUrl(forgejo: string, page: Page): string {
       return `${forgejo}${repoBase(page.owner, page.repo)}/actions/runs/${page.number}${page.job !== undefined ? `/jobs/${page.job}` : ""}`;
     case "settings":
       return `${forgejo}${repoBase(page.owner, page.repo)}/settings${page.section ? `/${page.section}` : ""}`;
+    case "org-settings":
+      return `${forgejo}/org/${encodeURIComponent(page.org)}/settings${page.section ? `/${page.section}` : ""}`;
+    case "user-settings":
+      return `${forgejo}/user/settings${page.section ? `/${page.section}` : ""}`;
   }
 }
 

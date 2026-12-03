@@ -1,0 +1,124 @@
+import { Webhook as WebhookIcon } from "lucide-react";
+import { useState } from "react";
+import { eventMode, HOOK_TYPES, type Webhook } from "~/lib/webhooks.ts";
+import { m } from "~/paraglide/messages.js";
+import { deleteWebhook, testWebhook } from "~/server/fns/webhooks.ts";
+import { EmptyState } from "../EmptyState.tsx";
+import { OpenInForgejo } from "../OpenInForgejo.tsx";
+import { Badge } from "../ui/badge.tsx";
+import { Button } from "../ui/button.tsx";
+import { ConfirmButton, SettingsPanel } from "./SettingsPanel.tsx";
+import { useSettingsAction } from "./use-settings-action.ts";
+import { WebhookForm } from "./WebhookForm.tsx";
+
+type RepoKey = { owner: string; repo: string };
+
+const editable = (hook: Webhook) => (HOOK_TYPES as readonly string[]).includes(hook.type);
+
+function eventsSummary(hook: Webhook): string {
+  const mode = eventMode(hook.events);
+  if (mode === "push") return m.hooks_mode_push_short();
+  if (mode === "all") return m.hooks_mode_all_short();
+  return m.hooks_events_count({ count: hook.events.length });
+}
+
+/**
+ * Webhooks des Repos: Liste, anlegen, bearbeiten (in der Zeile), testen, löschen. Andere Arten als Forgejo und Gitea
+ * (Slack, Matrix …) brauchen eigene Felder; sie öffnen zum Bearbeiten Forgejo. Den Verlauf der Zustellungen hat nur
+ * das Forgejo-UI (/settings/hooks/{id}), die API liefert ihn nicht.
+ */
+export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[] }) {
+  // 0 legt einen neuen an, sonst die ID des Hooks, der gerade bearbeitet wird
+  const [editing, setEditing] = useState<number | null>(null);
+  const remove = useSettingsAction(repoKey, (id: number) => deleteWebhook({ data: { ...repoKey, id } }));
+  const test = useSettingsAction(repoKey, (id: number) => testWebhook({ data: { ...repoKey, id } }));
+  const adding = editing === 0;
+  const error = remove.error ?? test.error;
+  return (
+    <SettingsPanel
+      title={m.settings_hooks()}
+      description={m.hooks_text()}
+      actions={
+        adding ? null : (
+          <Button size="sm" onClick={() => setEditing(0)}>
+            {m.hooks_add()}
+          </Button>
+        )
+      }
+    >
+      {adding ? (
+        <div className="border-b border-border">
+          <WebhookForm repoKey={repoKey} hook={null} onClose={() => setEditing(null)} />
+        </div>
+      ) : null}
+      {hooks.length === 0 && !adding ? (
+        <EmptyState icon={<WebhookIcon />} title={m.hooks_empty()} />
+      ) : (
+        <ul aria-label={m.settings_hooks()} className="divide-y divide-border">
+          {hooks.map((hook) =>
+            editing === hook.id ? (
+              <li key={hook.id}>
+                <WebhookForm repoKey={repoKey} hook={hook} onClose={() => setEditing(null)} />
+              </li>
+            ) : (
+              <li key={hook.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate font-code font-medium">{hook.url}</span>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <Badge>{hook.type}</Badge>
+                    <Badge>{eventsSummary(hook)}</Badge>
+                    {hook.branchFilter && hook.branchFilter !== "*" ? (
+                      <Badge>{m.hooks_branches_short({ filter: hook.branchFilter })}</Badge>
+                    ) : null}
+                    {hook.active ? null : <Badge variant="warning">{m.hooks_inactive()}</Badge>}
+                    {test.done && test.mutation.variables === hook.id ? (
+                      <span role="status" className="text-xs text-muted-foreground">
+                        {m.hooks_test_sent()}
+                      </span>
+                    ) : null}
+                  </span>
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={m.hooks_test_named({ url: hook.url })}
+                  disabled={test.mutation.isPending}
+                  onClick={() => test.mutation.mutate(hook.id)}
+                >
+                  {m.hooks_test()}
+                </Button>
+                {editable(hook) ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label={m.settings_edit_named({ name: hook.url })}
+                    onClick={() => setEditing(hook.id)}
+                  >
+                    {m.settings_edit()}
+                  </Button>
+                ) : (
+                  <OpenInForgejo page={{ kind: "settings", ...repoKey, section: `hooks/${hook.id}` }} />
+                )}
+                <ConfirmButton
+                  title={m.hooks_remove_title()}
+                  text={m.hooks_remove_text({ url: hook.url })}
+                  confirmLabel={m.settings_delete()}
+                  aria-label={m.settings_delete_named({ name: hook.url })}
+                  disabled={remove.mutation.isPending}
+                  onConfirm={() => remove.mutation.mutate(hook.id)}
+                >
+                  {m.settings_delete()}
+                </ConfirmButton>
+              </li>
+            ),
+          )}
+        </ul>
+      )}
+      {error ? (
+        <p role="alert" className="border-t border-border px-4 py-2.5 text-deleted-foreground">
+          {error}
+        </p>
+      ) : null}
+    </SettingsPanel>
+  );
+}
