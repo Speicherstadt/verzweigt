@@ -31,7 +31,9 @@ test("Mitarbeitende: hinzufügen mit Vorschlag, Recht ändern, entfernen", async
   await panel.getByRole("button", { name: "Add collaborator" }).click();
   await expect(panel.getByRole("alert")).toHaveText("There is no user with that name.");
 
-  await panel.getByLabel("Username").fill(carol.slice(0, 8));
+  // Ein Anfang des Namens, der nur auf wenige Personen passt: Forgejo schlägt höchstens acht vor, und im Container
+  // bleiben Personen früherer Läufe
+  await panel.getByLabel("Username").fill(carol.slice(0, -3));
   await expect(page.locator(`datalist option[value="${carol}"]`)).toBeAttached();
   await panel.getByLabel("Username").fill(carol);
   await panel.getByLabel("Permission", { exact: true }).selectOption("read");
@@ -52,6 +54,8 @@ test("Mitarbeitende: hinzufügen mit Vorschlag, Recht ändern, entfernen", async
   await expect(page.getByRole("dialog", { name: `Remove ${carol}?` })).toBeVisible();
   await confirm(page, "Remove");
   await expect(panel.getByText("No collaborators yet")).toBeVisible();
+  await admin("DELETE", `/repos/${SEED.user}/${name}`);
+  await admin("DELETE", `/admin/users/${carol}`);
 });
 
 test("Teams einer Organisation: hinzufügen und entfernen", async ({ page }) => {
