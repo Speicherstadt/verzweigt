@@ -111,10 +111,11 @@ async function ensureGate(api: Api) {
 }
 
 /**
- * dispatch.yml und artifact.yml, falls sie fehlen. Kommt artifact.yml neu hinzu, startet es einmal: Sein ältester
- * Lauf hat Artefakte für die axe-Prüfung (e2e/accessibility.spec.ts); der Runner nimmt ihn an, sobald er läuft.
+ * dispatch.yml und artifact.yml, falls sie fehlen; gibt zurück, ob artifact.yml neu ist. Dann startet der Aufrufer es
+ * einmal: Sein ältester Lauf hat Artefakte für die axe-Prüfung (e2e/accessibility.spec.ts).
  */
-async function ensureDispatchWorkflows(api: Api) {
+async function ensureDispatchWorkflows(api: Api): Promise<boolean> {
+  let addedArtifact = false;
   for (const name of [ACTIONS.dispatch, ACTIONS.artifact]) {
     const path = `.forgejo/workflows/${name}`;
     const exists = await api("GET", `/repos/${SEED.org}/${ACTIONS.repo}/contents/${path}`).then(
@@ -123,8 +124,9 @@ async function ensureDispatchWorkflows(api: Api) {
     );
     if (exists) continue;
     await addFile(api, path, workflowFile(name), `Add the ${name.replace(/\.yml$/, "")} workflow`);
-    if (name === ACTIONS.artifact) await dispatch(api, name);
+    addedArtifact ||= name === ACTIONS.artifact;
   }
+  return addedArtifact;
 }
 
 export async function seedActions(forgejo: Forgejo): Promise<void> {
@@ -135,7 +137,7 @@ export async function seedActions(forgejo: Forgejo): Promise<void> {
   );
   if (exists) {
     await ensureGate(api);
-    await ensureDispatchWorkflows(api);
+    if (await ensureDispatchWorkflows(api)) await dispatch(api, ACTIONS.artifact);
     return;
   }
   await api("POST", `/orgs/${SEED.org}/repos`, {
@@ -145,11 +147,30 @@ export async function seedActions(forgejo: Forgejo): Promise<void> {
     readme: "Default",
   });
   await api("PUT", `/repos/${SEED.org}/${ACTIONS.repo}/collaborators/${SEED.user}`, { permission: "write" });
-  // waiting.yml und gated.yml laufen nicht bei einem Push; erst der Push von hello.yml ergibt Lauf #1
+  // Die übrigen Workflows laufen nicht bei einem Push; erst der Push von hello.yml ergibt Lauf #1. Er kommt zuletzt:
+  // Jeder spätere Push auf main bräche Lauf #1 ab (ohne `concurrency` gilt für Pushes cancel-in-progress,
+  // ConfigureActionRunConcurrency in services/actions/workflows.go). Der Start von artifact.yml bricht nichts ab, muss
+  // aber warten: Den Lauf zum Push legt Forgejo erst nach der Antwort an (Notifier), den Start sofort.
   await addFile(api, `.forgejo/workflows/${ACTIONS.waiting}`, WAITING, "Add the waiting workflow");
   await ensureGate(api);
-  await addFile(api, `.forgejo/workflows/${ACTIONS.hello}`, HELLO, ACTIONS.firstRunTitle);
   await ensureDispatchWorkflows(api);
+  await addFile(api, `.forgejo/workflows/${ACTIONS.hello}`, HELLO, ACTIONS.firstRunTitle);
+  await waitForFirstRun(api);
+  await dispatch(api, ACTIONS.artifact);
+}
+
+/** Wartet, bis es Lauf #1 gibt (höchstens 30 Sekunden) */
+async function waitForFirstRun(api: Api) {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    const { total_count } = await api<{ total_count: number }>(
+      "GET",
+      `/repos/${SEED.org}/${ACTIONS.repo}/actions/runs?limit=1`,
+    );
+    if (total_count > 0) return;
+    await Bun.sleep(200);
+  }
+  throw new Error("Lauf #1 von hello.yml fehlt");
 }
 
 /** Startet einen Workflow per workflow_dispatch (DispatchWorkflow in routers/api/v1/repo/action.go); gibt die Nummer */
