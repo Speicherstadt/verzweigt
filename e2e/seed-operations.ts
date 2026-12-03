@@ -19,11 +19,13 @@ export const OPERATIONS = {
 
 export async function seedOperations(forgejo: Forgejo): Promise<void> {
   const api = client(forgejo);
-  const exists = await api("GET", `/orgs/${OPERATIONS.org}`).then(
-    () => true,
-    () => false,
-  );
-  if (exists) return;
+  const found = (path: string) =>
+    api("GET", path).then(
+      () => true,
+      () => false,
+    );
+  // Die Variable der Organisation kommt zuletzt; gibt es sie, ist alles angelegt
+  if (await found(`/orgs/${OPERATIONS.org}/actions/variables/${OPERATIONS.variable}`)) return;
   const governance = `/repos/${SEED.org}/${SETTINGS.repo}`;
   const hooks = await api<{ url: string }[]>("GET", `${governance}/hooks`);
   if (!hooks.some((hook) => hook.url === OPERATIONS.hookUrl)) {
@@ -45,12 +47,14 @@ export async function seedOperations(forgejo: Forgejo): Promise<void> {
   const alice = client(forgejo, SEED.user);
   await actionsValues(api, `/repos/${SEED.user}/${SEED.userRepo}/actions`);
   await actionsValues(alice, "/user/actions");
-  // Zuletzt, weil ihr Dasein anzeigt, dass alles angelegt ist
-  await api("POST", `/admin/users/${SEED.user}/orgs`, { username: OPERATIONS.org, visibility: "private" });
+  if (!(await found(`/orgs/${OPERATIONS.org}`)))
+    await api("POST", `/admin/users/${SEED.user}/orgs`, { username: OPERATIONS.org, visibility: "private" });
   await actionsValues(api, `/orgs/${OPERATIONS.org}/actions`);
 }
 
 async function actionsValues(api: ReturnType<typeof client>, base: string) {
   await api("PUT", `${base}/secrets/${OPERATIONS.secret}`, { data: "seeded" });
-  await api("POST", `${base}/variables/${OPERATIONS.variable}`, { value: "eu-central" });
+  // Nach einem abgebrochenen Lauf gibt es die Variable schon: dann ändern statt anlegen
+  const variable = `${base}/variables/${OPERATIONS.variable}`;
+  await api("POST", variable, { value: "eu-central" }).catch(() => api("PUT", variable, { value: "eu-central" }));
 }
