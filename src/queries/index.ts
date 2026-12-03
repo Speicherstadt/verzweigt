@@ -12,6 +12,14 @@ import { listRefs } from "~/server/fns/refs.ts";
 import { getReleases } from "~/server/fns/releases.ts";
 import { getRepoSocial } from "~/server/fns/repo-social.ts";
 import { getOwner, getRepo, type RepoSearch, searchRepos } from "~/server/fns/repos.ts";
+import {
+  getCollaboration,
+  getRepoSettings,
+  listBranchRules,
+  listDeployKeys,
+  listTagRules,
+  searchUsers,
+} from "~/server/fns/settings.ts";
 
 /**
  * Abfragen für TanStack Query, eine je Datenart. Loader rufen ensureQueryData (SSR und Vorladen beim Hover), Seiten
@@ -177,3 +185,34 @@ export const jobLogQuery = ({ owner, repo, jobId, live }: RepoKey & { jobId: num
     queryFn: () => getJobLog({ data: { owner, repo, jobId } }),
     refetchInterval: live ? ACTIONS_REFRESH_MS : false,
   });
+
+/** Einstellungen eines Repos, nur für Admins; die Schlüssel beginnen mit „settings“, damit ein Speichern alle trifft */
+export const repoSettingsQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["settings", owner, repo, "general"],
+    queryFn: () => getRepoSettings({ data: { owner, repo } }),
+  });
+
+export const collaborationQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["settings", owner, repo, "collaboration"],
+    queryFn: () => getCollaboration({ data: { owner, repo } }),
+  });
+
+export const deployKeysQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["settings", owner, repo, "keys"],
+    queryFn: () => listDeployKeys({ data: { owner, repo } }),
+  });
+
+export const branchRulesQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["settings", owner, repo, "branches"],
+    queryFn: () => listBranchRules({ data: { owner, repo } }),
+  });
+
+export const tagRulesQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({ queryKey: ["settings", owner, repo, "tags"], queryFn: () => listTagRules({ data: { owner, repo } }) });
+
+export const userSearchQuery = (q: string) =>
+  queryOptions({ queryKey: ["user-search", q], queryFn: () => searchUsers({ data: { q } }), enabled: q.trim() !== "" });

@@ -69,6 +69,14 @@ export function toRepo(repo: S["Repository"]): Repo {
     hasActions: repo.has_actions ?? false,
     watchers: repo.watchers_count ?? 0,
     canPush: repo.permissions?.push ?? false,
+    canAdmin: repo.permissions?.admin ?? false,
+    transfer: repo.repo_transfer
+      ? {
+          doer: repo.repo_transfer.doer?.login ?? "",
+          recipient: repo.repo_transfer.recipient?.login ?? "",
+          canAnswer: false,
+        }
+      : null,
   };
 }
 

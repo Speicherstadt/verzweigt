@@ -51,6 +51,10 @@ export type Repo = RepoSummary & {
   watchers: number;
   /** Die angemeldete Person darf schreiben (Labels, Meilensteine, fremde Issues schließen) */
   canPush: boolean;
+  /** Die angemeldete Person ist Admin des Repos und sieht die Einstellungen (permissions.admin) */
+  canAdmin: boolean;
+  /** Eine ausstehende Übertragung; `canAnswer`, wenn die angemeldete Person sie annehmen oder ablehnen darf */
+  transfer: { doer: string; recipient: string; canAnswer: boolean } | null;
 };
 
 export type Page<T> = {
