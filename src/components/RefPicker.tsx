@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, ChevronDown, GitBranch, GitCommitHorizontal, Tag } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { shortSha } from "~/lib/format.ts";
 import { joinSplat } from "~/lib/paths.ts";
 import type { RefInfo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { refsQuery } from "~/queries/index.ts";
+import { useRepoKeys } from "./repo-keys.ts";
 import { Button } from "./ui/button.tsx";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover.tsx";
+import { useShortcuts } from "./use-shortcuts.ts";
 
 type Target = "tree" | "blob" | "commits";
 
@@ -20,8 +22,9 @@ const ROUTES = {
 } as const;
 
 /**
- * Auswahl von Branch und Tag mit Suche; lädt die Liste erst beim Öffnen. Der Pfad bleibt beim Wechsel erhalten, gibt es
- * ihn im anderen Ref nicht, zeigt die Zielseite 404.
+ * Auswahl von Branch und Tag mit Suche; lädt die Liste erst beim Öffnen, `w` öffnet sie. Der Pfad bleibt beim Wechsel
+ * erhalten, gibt es ihn im anderen Ref nicht, zeigt die Zielseite 404. Den Ref der Seite meldet sie der Dateisuche
+ * (`t`, RepoKeys).
  */
 export function RefPicker({
   owner,
@@ -39,6 +42,12 @@ export function RefPicker({
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { data } = useQuery({ ...refsQuery({ owner, repo }), enabled: open });
+  const { showRef } = useRepoKeys();
+  useEffect(() => {
+    showRef(current.ref);
+    return () => showRef(null);
+  }, [current.ref, showRef]);
+  useShortcuts({ w: () => setOpen(true) });
   const Icon = current.kind === "tag" ? Tag : current.kind === "commit" ? GitCommitHorizontal : GitBranch;
   const label = current.kind === "commit" ? shortSha(current.ref) : current.ref;
   const go = (ref: string) => {

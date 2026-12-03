@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { Inbox, ListFilter } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { IssueList } from "~/components/IssueList.tsx";
-import { KeyboardHelp } from "~/components/KeyboardHelp.tsx";
+import { KeyboardHelp, listKeys } from "~/components/KeyboardHelp.tsx";
 import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { PullQuickFilters } from "~/components/pull/PullQuickFilters.tsx";
@@ -99,17 +99,14 @@ function InboxPage() {
   const [help, setHelp] = useState(false);
   const list = useRef<HTMLElement>(null);
   const visible = data.items.filter((pull) => matchesPullFilter(pull, search.filter));
-  const external = useCallback(
-    (index: number) => {
-      const pull = visible[index];
-      if (pull)
-        window.location.assign(
-          forgejoUrl(app.forgejoUrl, { kind: "pull", owner: pull.owner, repo: pull.repo, number: pull.number }),
-        );
-    },
-    [visible, app.forgejoUrl],
-  );
-  useListKeys(list, { external, help: useCallback(() => setHelp(true), []) });
+  const external = (index: number) => {
+    const pull = visible[index];
+    if (pull)
+      window.location.assign(
+        forgejoUrl(app.forgejoUrl, { kind: "pull", owner: pull.owner, repo: pull.repo, number: pull.number }),
+      );
+  };
+  useListKeys(list, { external, help: () => setHelp(true) });
   const owners = ownerChoices(
     viewer?.login ?? "",
     data.orgs,
@@ -121,7 +118,7 @@ function InboxPage() {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold">{m.nav_pulls()}</h1>
         <div className="ml-auto flex flex-wrap gap-2">
-          <KeyboardHelp open={help} setOpen={setHelp} />
+          <KeyboardHelp keys={listKeys()} open={help} setOpen={setHelp} button />
           <OpenInForgejo page={{ kind: "my-pulls" }} />
         </div>
       </div>

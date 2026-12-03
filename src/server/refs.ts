@@ -36,7 +36,7 @@ async function commit(owner: string, repo: string, sha: string): Promise<Result<
 }
 
 /** Sucht einen Ref; „unavailable“ bricht ab, „nicht gefunden“ probiert die nächste Art */
-async function findRef(owner: string, repo: string, name: string): Promise<Result<RefInfo>> {
+export async function findRef(owner: string, repo: string, name: string): Promise<Result<RefInfo>> {
   const lookups: ((o: string, r: string, n: string) => Promise<Result<RefInfo>>)[] = [branch, tag];
   if (looksLikeSha(name)) lookups.push(commit);
   for (const lookup of lookups) {

@@ -58,7 +58,10 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   `src/components/ui/segmented.ts`, aktiv auf `muted`.
 - Listen mit Tastatur (Inbox, `useListKeys`): `j`/`k` setzen den echten Fokus auf den Titel der Zeile, die Zeile
   zeigt ihn als `muted`-Fläche; ein Knopf „Tastenkürzel“ mit `<kbd>?</kbd>` öffnet die Liste der Kürzel
-  (`KeyboardHelp`). Kürzel ohne Strg, Alt oder ⌘ und nie, solange ein Feld oder Dialog den Fokus hat.
+  (`KeyboardHelp`). Kürzel ohne Strg, Alt oder ⌘ und nie, solange ein Feld oder Dialog den Fokus hat; alle über
+  `useShortcuts`, abschaltbar unter „Preferences“ (WCAG 2.1.4).
+- Kürzel, die einen Knopf ersetzen, zeigen ihn mit `<kbd>` im Knopf, ab `md` („Go to file“ mit `t` neben der
+  Ref-Auswahl); auf dem Telefon bleibt der Knopf allein.
 - „In Forgejo öffnen“ einmal je Seite: im Repo-Kopf zeigt es auf die Unterseite (`useForgejoPage`), wo Forgejo dieselbe
   hat.
 - Schreiben: Strg+Enter sendet, Esc bricht das Bearbeiten ab; ungespeicherter Text fragt vor dem Verlassen nach.

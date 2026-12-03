@@ -51,7 +51,7 @@ else.
 | Area | What Verzweigt does |
 |---|---|
 | 🧭 Explore | Repository search across the instance with sorting, pages for organisations and users, recently viewed repositories, command palette (⌘K / Ctrl+K) |
-| 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges (`#L10-L20`), raw view, download and copy; branches and tags in a searchable picker; mirrors and forks with their source |
+| 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges (`#L10-L20`), raw view, download and copy; branches and tags in a searchable picker; go to any file of the repository with `t` and switch branch with `w` (`?` lists the shortcuts, which can be turned off); mirrors and forks with their source |
 | 📝 Markdown | READMEs, release notes, issues and comments rendered like in Forgejo, relative links and images resolved; with a [render token](https://speicherstadt.github.io/verzweigt/configuration.html#markdown-rendering) by Forgejo itself |
 | 🔑 Sign-in | [Sign in with Forgejo](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in) (OAuth2), private repositories, a dashboard with activity, your repositories and organisations, notifications, stars and watching |
 | 🐞 Issues | Lists with open/closed, search and filters by label and milestone; your issues across repositories; open, comment with Markdown preview, edit, close and reopen; labels and milestones; milestone progress |

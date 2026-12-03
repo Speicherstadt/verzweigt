@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupFlags, listKey, moveSelection, ownerChoices } from "./inbox.ts";
+import { groupFlags, moveSelection, ownerChoices } from "./inbox.ts";
 
 describe("groupFlags", () => {
   it("maps each group to the search switch of Forgejo", () => {
@@ -21,27 +21,6 @@ describe("ownerChoices", () => {
 
   it("keeps the chosen owner even when no row or organization names it", () => {
     expect(ownerChoices("alice", [], [], "zeta")).toEqual(["alice", "zeta"]);
-  });
-});
-
-describe("listKey", () => {
-  const key = (value: string, extra: Partial<Parameters<typeof listKey>[0]> = {}) =>
-    listKey({ key: value, ctrlKey: false, metaKey: false, altKey: false, ignored: false, ...extra });
-
-  it("maps j, k, o and ?", () => {
-    expect(key("j")).toBe("next");
-    expect(key("k")).toBe("previous");
-    expect(key("o")).toBe("external");
-    expect(key("?")).toBe("help");
-    expect(key("x")).toBeNull();
-  });
-
-  it("leaves fields, dialogs and modified keys alone", () => {
-    expect(key("j", { ignored: true })).toBeNull();
-    expect(key("k", { metaKey: true })).toBeNull();
-    expect(key("k", { ctrlKey: true })).toBeNull();
-    expect(key("o", { altKey: true })).toBeNull();
-    expect(key("J")).toBeNull();
   });
 });
 

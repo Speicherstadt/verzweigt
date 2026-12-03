@@ -133,7 +133,7 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   Liste Status und Reviews (drei Abfragen je Zeile bei 25 Zeilen), je Repo und Ziel-Branch die Pflicht-Zustimmungen
   und einmal `GET /user/orgs` für die Auswahl des Besitzers. Zustände und Schnellfilter sind dieselben reinen
   Funktionen (`src/lib/pull-filters.ts`); die Tastatur (`j`/`k`/`Enter`/`o`/`?`) steckt in
-  `src/components/use-list-keys.ts` und `src/lib/inbox.ts`. Gemergtes und Geschlossenes fällt heraus, denn Verzweigt
+  `src/components/use-list-keys.ts` ([Tastenkürzel](#tastenkürzel)). Gemergtes und Geschlossenes fällt heraus, denn Verzweigt
   speichert nichts.
 - Die Ansicht holt den Pull Request, seine Reviews mit den Zeilenkommentaren und den kombinierten Status des
   Head-Commits (`src/server/fns/pulls.ts`); die Timeline teilt sie mit den Issues (`src/server/issue-page.ts`).
@@ -263,6 +263,21 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 - **Scopes:** `write:repository` (Pull Requests, Reviews, Merge, Status, Actions), `write:issue` (Issues und alle
   Kommentare, auch an Pull Requests) und `read:user` (`GET /user`), nach `tokenRequiresScopes` in
   `routers/api/v1/api.go`; kein Admin.
+
+### Tastenkürzel
+
+- **Ein Mechanismus:** `useShortcuts` (`src/components/use-shortcuts.ts`) hört auf Tasten ohne Strg, Alt oder ⌘ und
+  nie, solange ein Feld oder Dialog den Fokus hat (`shortcutFor` in `src/lib/shortcuts.ts`). Darauf bauen die Liste
+  der Inbox (`useListKeys`), die Seiten eines Repos (`RepoKeys` im Layout `src/routes/$owner/$repo/route.tsx`: `t`
+  und `?`) und die Ref-Auswahl (`w` in `RefPicker`). `?` öffnet `KeyboardHelp` mit den Kürzeln der Seite.
+- **Abschaltbar:** WCAG 2.1.4 verlangt für seitenweite Kürzel aus einem Zeichen, dass man sie abschalten oder
+  umbelegen kann, wenn sie nicht nur bei Fokus wirken; der Schalter steht im Menü „Preferences“ und liegt nur im
+  Browser (`localStorage`), Verzweigt speichert nichts.
+- **Dateisuche (`t`):** `getFileIndex` (`src/server/fns/files.ts`, Laden in `src/server/file-index.ts`) löst den Ref
+  zum Commit auf und holt `GET /repos/{owner}/{repo}/git/trees/{sha}?recursive=true` in Seiten zu 1000 Einträgen,
+  höchstens 10.000 (`FILE_INDEX_LIMIT`), danach ein Hinweis. Gesucht wird im Browser auf der geladenen Liste
+  (`matchFiles` in `src/lib/file-finder.ts`). Der Ref ist der der Ref-Auswahl auf der Seite, sonst der
+  Standard-Branch.
 
 ### Theming
 
