@@ -4,7 +4,7 @@ import { MERGE_STYLES } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { discardAddedComments, ownPendingReview } from "../pending-review.ts";
-import { type MergeFailure, mergeFailure } from "../pulls.ts";
+import { type MergeFailure, mergeFailure, mergeIsPending, retrying } from "../pulls.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -16,6 +16,8 @@ const name = z.string().min(1).max(100);
 const pullSchema = z.object({ owner: name, repo: name, number: z.number().int().min(1) });
 const sha = z.string().regex(/^[0-9a-f]{40,64}$/i);
 const body = z.string().max(65_535);
+/** Versuche, solange Forgejo den Pull Request noch prüft (je eine Sekunde Abstand) */
+const MERGE_TRIES = 6;
 
 async function requireSession() {
   const session = await currentSession();
@@ -90,20 +92,27 @@ export const mergePull = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<MergeResult> => {
     await requireSession();
     try {
-      const { response, error } = await forgejo().POST("/repos/{owner}/{repo}/pulls/{index}/merge", {
-        params: { path: { owner: data.owner, repo: data.repo, index: data.number } },
-        body: {
-          Do: data.style,
-          head_commit_id: data.headCommitId,
-          MergeTitleField: data.title || undefined,
-          MergeMessageField: data.message || undefined,
-          delete_branch_after_merge: data.deleteBranch,
-        },
-        parseAs: "text",
+      const merge = () =>
+        forgejo().POST("/repos/{owner}/{repo}/pulls/{index}/merge", {
+          params: { path: { owner: data.owner, repo: data.repo, index: data.number } },
+          body: {
+            Do: data.style,
+            head_commit_id: data.headCommitId,
+            MergeTitleField: data.title || undefined,
+            MergeMessageField: data.message || undefined,
+            delete_branch_after_merge: data.deleteBranch,
+          },
+          parseAs: "text",
+        });
+      // openapi-fetch liest Fehler trotz parseAs "text" als JSON, wenn sie so aussehen
+      const textOf = (error: unknown) => (typeof error === "string" ? error : JSON.stringify(error ?? ""));
+      // Prüft Forgejo den Pull Request gerade, etwa nach einem Push in den Ziel-Branch, ein paar Sekunden warten
+      const { response, error } = await retrying(merge, (r) => mergeIsPending(r.response.status, textOf(r.error)), {
+        tries: MERGE_TRIES,
+        wait: () => new Promise((resolve) => setTimeout(resolve, 1000)),
       });
       if (response.ok) return { ok: true };
-      // openapi-fetch liest Fehler trotz parseAs "text" als JSON, wenn sie so aussehen
-      const text = typeof error === "string" ? error : JSON.stringify(error ?? "");
+      const text = textOf(error);
       if (response.status >= 500) console.error(`Forgejo ${response.status} beim Merge`);
       const reason = mergeFailure(response.status, text);
       // Gemergt ist; der Branch bleibt stehen und ist in der Liste der Branches zu sehen

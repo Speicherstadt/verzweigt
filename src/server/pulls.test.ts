@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { pushContent, toTimelineItem } from "./issues.ts";
-import { mergeFailure, mergeStyles, toBranch, toChecks, toReview, toThreads } from "./pulls.ts";
+import {
+  mergeFailure,
+  mergeIsPending,
+  mergeStyles,
+  retrying,
+  toBranch,
+  toChecks,
+  toReview,
+  toThreads,
+} from "./pulls.ts";
 
 const user = { login: "alice", login_name: "", avatar_url: "" };
 
@@ -143,5 +152,46 @@ describe("toBranch", () => {
     });
     expect(toBranch({ label: "main", ref: "main", sha: "abc", repo }).exists).toBe(true);
     expect(toBranch({ label: "x", ref: "x", sha: "abc" }).exists).toBe(false);
+  });
+});
+
+describe("mergeIsPending", () => {
+  it("erkennt nur die Antwort, solange Forgejo prüft", () => {
+    expect(mergeIsPending(405, '{"message":"Please try again later"}')).toBe(true);
+    expect(mergeIsPending(405, "User not allowed to merge PR")).toBe(false);
+    expect(mergeIsPending(409, '{"message":"Please try again later"}')).toBe(false);
+  });
+});
+
+describe("retrying", () => {
+  const wait = async () => {};
+  it("versucht erneut, bis es gelingt", async () => {
+    const results = ["pending", "pending", "ok"];
+    let calls = 0;
+    const result = await retrying(
+      async () => results[calls++],
+      (r) => r === "pending",
+      { tries: 5, wait },
+    );
+    expect(result).toBe("ok");
+    expect(calls).toBe(3);
+  });
+  it("hört nach der Zahl der Versuche auf und liefert das letzte Ergebnis", async () => {
+    let calls = 0;
+    const result = await retrying(
+      async () => `pending ${++calls}`,
+      () => true,
+      { tries: 3, wait },
+    );
+    expect(result).toBe("pending 3");
+  });
+  it("versucht nicht erneut, wenn das erste Ergebnis passt", async () => {
+    let calls = 0;
+    await retrying(
+      async () => ++calls,
+      () => false,
+      { tries: 3, wait },
+    );
+    expect(calls).toBe(1);
   });
 });
