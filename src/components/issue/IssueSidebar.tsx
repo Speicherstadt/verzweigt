@@ -124,13 +124,22 @@ export function Section({ title, picker, children }: { title: string; picker?: R
   );
 }
 
-function Empty({ children }: { children: ReactNode }) {
+export function Empty({ children }: { children: ReactNode }) {
   return <p className="text-muted-foreground">{children}</p>;
 }
 
-function Picker({ label, children }: { label: string; children: ReactNode }) {
+/** Auswahl hinter einem Zahnrad; `onOpenChange` meldet das Öffnen, etwa um die Einträge erst dann zu laden */
+export function Picker({
+  label,
+  onOpenChange,
+  children,
+}: {
+  label: string;
+  onOpenChange?: (open: boolean) => void;
+  children: ReactNode;
+}) {
   return (
-    <Popover>
+    <Popover onOpenChange={onOpenChange}>
       <PopoverTrigger
         aria-label={label}
         title={label}
@@ -147,7 +156,7 @@ function Picker({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Option({
+export function Option({
   checked,
   disabled,
   onSelect,

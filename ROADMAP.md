@@ -12,7 +12,7 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 - Seiten für Organisationen und Benutzer mit ihren Repos
 - Repo-Übersicht mit Dateiliste, letztem Commit, README und Seitenleiste „Über“ und „Letzte Commits“
 - Datei-Browser mit Highlighting, verlinkbaren Zeilen, Rohansicht, Download und Kopieren
-- Auswahl von Branch und Tag
+- Auswahl von Branch und Tag; Branches anlegen und löschen (mit Login), umgesetzt
 - Commit-Liste, auch für eine Datei oder einen Ordner
 - Commit-Ansicht mit Diff (Split und Unified, virtualisiert)
 - Releases mit Markdown-Notizen und Anhängen
@@ -41,7 +41,8 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 - Review-Kommentare an Zeilen
 - Reviews absenden (kommentieren, zustimmen, Änderungen anfordern, Entwurf)
 - Antworten in Threads, Diskussionen als erledigt markieren (ab Forgejo v18)
-- Merge-Varianten (Merge, Rebase, Squash, Fast-forward)
+- Merge-Varianten (Merge, Rebase, Squash, Fast-forward), Branch danach löschen
+- Reviews anfordern und Anfragen zurücknehmen, umgesetzt für Personen; Teams nennt `GET …/reviewers` nicht
 - Hinweise auf Konflikte
 
 ## Phase 4: Betrieb
@@ -85,9 +86,30 @@ Erst wenn es im Alltag fehlt:
 - Organisationen: Teams, Mitglieder, Avatar, Webhooks; umgesetzt unter `/org/{org}/settings`: Profil mit
   Sichtbarkeit und Avatar; Mitglieder (sich selbst sichtbar schalten, entfernen); Teams anlegen, bearbeiten (Admin oder
   Rechte je Bereich, alle Repos) und löschen, ihre Mitglieder und Repos. Mitglieder sehen Mitglieder und Teams lesend.
-  Offen: Webhooks der Organisation (`/orgs/{org}/hooks`), Umbenennen und Löschen der Organisation
+  Offen (Phase 7 Punkt 4): Webhooks der Organisation (`/orgs/{org}/hooks`), Umbenennen und Löschen der Organisation
 - Projekte für Repos, Organisationen und Nutzer mit ihren Issues (ab Forgejo v18), als Kanban erst mit Spalten in der API
-- Administration: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota
+- Administration: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota; zurückgestellt, Phase 7 Punkt 11
+
+## Phase 7: Lücken der API, nach Nutzen
+
+Aus dem Abgleich mit der Spezifikation von Forgejo 17.0.2 (`templates/swagger/v1_json.tmpl`): was die API kann und
+Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
+
+1. Branches anlegen und löschen, auch nach dem Merge; Reviewer anfordern und entfernen (umgesetzt, siehe Phase 1 und 3)
+2. Pull Request anlegen mit Vergleichsansicht (`compare/{basehead}`), Titel und Beschreibung bearbeiten
+3. Reaktionen an Issues und Kommentaren, Kommentare löschen
+4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen
+5. Actions: Artefakte, Workflow von Hand starten
+6. Releases anlegen, bearbeiten und löschen, mit Anhängen
+7. Labels und Meilensteine verwalten, im Repo und in der Organisation
+8. Issues: sperren, anpinnen, Abhängigkeiten, Frist; Anhänge hochladen; Vorlagen
+9. Dateien im Browser bearbeiten
+10. Forks und „Fork synchronisieren“, Liste der eigenen Sterne, Benachrichtigungen eines Repos als gelesen markieren
+11. Administration der Instanz: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota (nur für Admins)
+12. Wenig gefragt: Wiki, Pakete, Zeiterfassung, Git-Notizen, Topics, Avatar eines Repos
+
+Nicht geplant: ActivityPub und Federation, Interna für Admins (`flags`, `hooks/git`, `unadopted`) und alles, was nur mit
+Basic Auth geht.
 
 ## Grenzen der API
 

@@ -35,7 +35,7 @@ export type MergeFailure =
   | "unknown";
 
 /** Text einer Fehlerantwort: Forgejo schickt nur das dritte Argument von ctx.Error als `message` (services/context/api.go) */
-function messageOf(body: string): string {
+export function messageOf(body: string): string {
   try {
     const value: unknown = JSON.parse(body);
     if (value && typeof value === "object" && "message" in value && typeof value.message === "string")

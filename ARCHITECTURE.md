@@ -160,6 +160,18 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   mitgemergt wird; die Fehlermeldungen von Forgejo werden auf eigene Texte abgebildet (`mergeFailure` in
   `src/server/merge.ts`). Prüft Forgejo den Pull Request gerade („Please try again later“), versucht der Server es
   bis zu sechsmal im Abstand einer Sekunde.
+- **Branch nach dem Merge löschen** ist ein Feld desselben Aufrufs (`delete_branch_after_merge`, vorbelegt mit
+  `default_delete_branch_after_merge` des Repos), nur für Branches im selben Repo. Forgejo löscht dann selbst, lässt
+  den Branch stehen, solange andere offene Pull Requests ihn nutzen, hängt Pull Requests auf diesen Branch um und
+  schreibt den Eintrag in die Timeline (`DeleteBranchAfterMerge` in `services/repository/branch.go`); ein eigener
+  Knopf nach dem Merge müsste das nachbauen. Scheitert nur das Löschen (403, geschützt), gilt der Merge als gelungen.
+- **Reviews anfordern** (`setReviewRequest` in `src/server/fns/review-requests.ts`): `POST` und `DELETE
+  …/pulls/{index}/requested_reviewers` mit einer Person; die Auswahl in der Seitenleiste lädt beim Öffnen
+  `GET …/reviewers` (ohne die Autorin, die Forgejo ablehnt). Teams nennt diese Liste nicht (`GetReviewers` in
+  `routers/api/v1/repo/collaborators.go`), Verzweigt fragt deshalb nur Personen an. Angeboten mit Schreibrecht und der
+  Autorin; Forgejo erlaubt es auch Mitarbeitenden mit Leserecht (`CanDoerChangeReviewRequests` in
+  `services/issue/assignee.go`) und meldet Ablehnungen als 422 oder 403 (`reviewRequestFailure` in
+  `src/server/branches.ts`).
 - **Auto-Merge** ist derselbe Aufruf mit `merge_when_checks_succeed`; Forgejo plant ihn (201) und merged selbst,
   sobald die Pflicht-Prüfungen grün sind. Verzweigt bietet ihn wie Forgejo nur an, solange Prüfungen laufen oder
   fehlschlagen. Ob einer geplant ist, steht nur in der Timeline (`scheduledAutoMerge`); Abbrechen ist
@@ -172,6 +184,16 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   gerade“), lädt die Seite alle 5 s nach (`pullRefresh` in `src/lib/pull-refresh.ts`, `pullQuery`); die API hat
   keinen Push-Kanal. Ob Forgejo noch prüft oder ein Konflikt besteht, sagt die API nicht; `mergeable: false` allein
   lädt deshalb höchstens eine Minute nach, neu nach jedem Commit im Branch oder im Ziel.
+
+### Branches
+
+`/$owner/$repo/branches` listet die Branches seitenweise (`GET …/branches`, 50 je Seite) mit letztem Commit,
+Standard und Schutz (`protected`). Anlegen (`POST …/branches`) löst den Ausgangspunkt vorher über `findRef` in
+`src/server/refs.ts` zu einem Commit auf, denn auf einen unbekannten `old_ref_name` antwortet Forgejo mit 500
+(`CreateBranch` in `routers/api/v1/repo/branch.go`). Löschen (`DELETE …/branches/{branch}`) bietet die Seite mit
+Schreibrecht an, nicht für den Standard-Branch und geschützte Branches, die Forgejo mit 403 ablehnt; Forgejo schließt
+dabei offene Pull Requests von und in diesen Branch (`CloseBranchPulls` in `services/pull/pull.go`). Ablehnungen bildet
+`branchFailure` in `src/server/branches.ts` auf eigene Texte ab.
 
 ### Actions
 

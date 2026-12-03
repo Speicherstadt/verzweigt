@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CommentArea } from "~/components/issue/CommentArea.tsx";
 import { IssueSidebar } from "~/components/issue/IssueSidebar.tsx";
 import { IssueTimeline } from "~/components/issue/IssueTimeline.tsx";
-import { commentEditor, issuePermissions } from "~/components/issue/permissions.ts";
+import { canRequestReviews, commentEditor, issuePermissions } from "~/components/issue/permissions.ts";
 import { MergePanel } from "~/components/pull/MergePanel.tsx";
 import { ReviewEvent } from "~/components/pull/ReviewEvent.tsx";
 import { ReviewersSection } from "~/components/pull/ReviewersSection.tsx";
@@ -45,7 +45,19 @@ function PullConversation() {
           returnTo={`/${owner}/${repo}/pulls/${issue.number}`}
         />
       </div>
-      <IssueSidebar owner={owner} repo={repo} page={page} top={<ReviewersSection reviews={page.reviews} />} />
+      <IssueSidebar
+        owner={owner}
+        repo={repo}
+        page={page}
+        top={
+          <ReviewersSection
+            pullKey={{ owner, repo, number: issue.number }}
+            author={issue.author.login}
+            reviews={page.reviews}
+            canRequest={canRequestReviews(page, viewer)}
+          />
+        }
+      />
     </div>
   );
 }

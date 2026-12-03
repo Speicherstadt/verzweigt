@@ -15,3 +15,18 @@ export function issuePermissions(page: Pick<IssuePage, "issue" | "archived" | "c
 export function commentEditor(page: Pick<IssuePage, "archived" | "canTriage">, viewer: Viewer | null) {
   return (login: string) => viewer !== null && !page.archived && (viewer.login === login || page.canTriage);
 }
+
+/**
+ * Ob die Seite Review-Anfragen anbietet: am offenen, nicht gemergten Pull Request im nicht archivierten Repo, mit
+ * Schreibrecht oder als Autorin. Forgejo erlaubt es auch Mitarbeitenden mit Leserecht (CanDoerChangeReviewRequests in
+ * services/issue/assignee.go), das kennt die Seite nicht; an geschlossenen lehnt es ab (ErrReviewRequestOnClosedPR).
+ */
+export function canRequestReviews(
+  page: Pick<IssuePage, "archived" | "canTriage"> & {
+    issue: { author: { login: string }; state: string; merged: boolean };
+  },
+  viewer: Viewer | null,
+): boolean {
+  if (viewer === null || page.archived || page.issue.state !== "open" || page.issue.merged) return false;
+  return page.canTriage || viewer.login === page.issue.author.login;
+}

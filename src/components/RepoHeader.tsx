@@ -115,6 +115,7 @@ function useForgejoPage(params: { owner: string; repo: string }): Page {
   if (matchRoute({ to: "/$owner/$repo/issues" })) return { kind: "issues", ...params };
   if (matchRoute({ to: "/$owner/$repo/milestones" })) return { kind: "milestones", ...params };
   if (matchRoute({ to: "/$owner/$repo/releases" })) return { kind: "releases", ...params };
+  if (matchRoute({ to: "/$owner/$repo/branches" })) return { kind: "branches", ...params };
   const pull = matchRoute({ to: "/$owner/$repo/pulls/$number", fuzzy: true });
   if (pull && /^\d+$/.test(pull.number)) {
     const number = Number(pull.number);

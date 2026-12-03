@@ -10,6 +10,7 @@ import { getKeys, getOAuthApps } from "~/server/fns/account-keys.ts";
 import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
 import { getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
+import { listBranches } from "~/server/fns/branches.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
 import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getFilePatch } from "~/server/fns/diff.ts";
@@ -24,6 +25,7 @@ import { listRefs } from "~/server/fns/refs.ts";
 import { getReleases } from "~/server/fns/releases.ts";
 import { getRepoSocial } from "~/server/fns/repo-social.ts";
 import { getOwner, getRepo, type RepoSearch, searchRepos } from "~/server/fns/repos.ts";
+import { listReviewerCandidates } from "~/server/fns/review-requests.ts";
 import {
   getCollaboration,
   getRepoSettings,
@@ -89,6 +91,19 @@ export const fileIndexQuery = ({ owner, repo, ref }: RepoKey & { ref: string }) 
 
 export const refsQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({ queryKey: ["refs", owner, repo], queryFn: () => listRefs({ data: { owner, repo } }) });
+
+export const branchesQuery = ({ owner, repo, page }: RepoKey & { page: number }) =>
+  queryOptions({
+    queryKey: ["branches", owner, repo, page],
+    queryFn: () => listBranches({ data: { owner, repo, page } }),
+  });
+
+/** Wen die angemeldete Person als Reviewer anfragen kann; erst geladen, wenn die Auswahl aufgeht */
+export const reviewerCandidatesQuery = ({ owner, repo, author }: RepoKey & { author: string }) =>
+  queryOptions({
+    queryKey: ["reviewer-candidates", owner, repo, author],
+    queryFn: () => listReviewerCandidates({ data: { owner, repo, author } }),
+  });
 
 export const commitsQuery = ({ owner, repo, splat, page }: SplatKey & { page: number }) =>
   queryOptions({
