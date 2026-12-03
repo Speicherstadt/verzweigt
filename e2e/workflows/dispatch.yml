@@ -1,0 +1,25 @@
+name: dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      greeting:
+        description: Greeting
+        required: true
+        default: Hello
+      loud:
+        description: Shout
+        type: boolean
+      level:
+        description: Level
+        type: choice
+        options: [low, high]
+        default: low
+      times:
+        description: Times
+        type: number
+        default: 2
+jobs:
+  echo:
+    runs-on: RUNNER_LABEL
+    steps:
+      - run: echo "Inputs ${{ inputs.greeting }} loud=${{ inputs.loud }} level=${{ inputs.level }} times=${{ inputs.times }}"

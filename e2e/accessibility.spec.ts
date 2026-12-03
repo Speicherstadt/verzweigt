@@ -1,8 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { api } from "./api.ts";
 import { ALICE_STATE } from "./auth.ts";
 import { allPages, signedInPages } from "./pages.ts";
 import { SEED } from "./seed.ts";
+import { ACTIONS, firstArtifactRun } from "./seed-actions.ts";
 import { FILES } from "./seed-files.ts";
 
 /**
@@ -14,7 +16,7 @@ import { FILES } from "./seed-files.ts";
  * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/pulls"
  * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"
  * "/acme/showcase/compare/${splat}" (Basis...Kopf im Splat, "/acme/showcase/compare/main...develop")
- * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1"; angemeldet "/explore" "/issues" "/pulls" "/notifications"
+ * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1" "/acme/pipelines/actions/dispatch"; angemeldet "/explore" "/issues" "/pulls" "/notifications"
  * "/acme/showcase/issues/new" "/acme/governance/settings" "/acme/governance/settings/collaboration"
  * "/acme/governance/settings/branches" "/acme/governance/settings/tags" "/acme/governance/settings/keys"
  * "/acme/governance/settings/hooks" "/acme/governance/settings/mirrors" "/acme/governance/settings/actions"
@@ -53,6 +55,26 @@ test.describe("ohne Anmeldung", () => axeTests(anonymous));
 test.describe("als alice", () => {
   test.use({ storageState: ALICE_STATE });
   axeTests(signedInPages());
+});
+
+/**
+ * Artefakte eines Laufs mit Löschen-Knopf: der älteste Lauf von artifact.yml aus dem Seeden. Er wartet nach dem Start
+ * auf den Runner; die Prüfung wartet, bis die Artefakte da sind.
+ */
+test.describe("Artefakte eines Laufs", () => {
+  test.use({ storageState: ALICE_STATE });
+  for (const scheme of ["light", "dark"] as const) {
+    test(`axe ${scheme}: Artefakte`, async ({ page }) => {
+      const number = await firstArtifactRun(api());
+      await page.emulateMedia({ colorScheme: scheme });
+      await expect(async () => {
+        await page.goto(`/${SEED.org}/${ACTIONS.repo}/actions/runs/${number}`);
+        await expect(page.getByRole("region", { name: "Artifacts" })).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 60_000 });
+      await page.waitForLoadState("networkidle");
+      expect(await violations(page)).toEqual([]);
+    });
+  }
 });
 
 /** Dialoge der Tastenkürzel (Issue #3): die Dateisuche mit Hinweis auf die gekürzte Liste und die Übersicht `?` */

@@ -6,7 +6,8 @@ import { ACTIONS, dispatch } from "./seed-actions.ts";
 
 /**
  * Forgejo Actions gegen das echte Forgejo mit dem Runner der Tests (e2e/runner.ts): Liste, Lauf mit Jobs und Log,
- * neu starten und abbrechen. Lauf #1 (hello.yml, beim Seeden) bleibt unverändert; wer schreibt, startet eigene Läufe.
+ * neu starten und abbrechen, von Hand starten, Artefakte laden und löschen. Lauf #1 (hello.yml, beim Seeden) bleibt
+ * unverändert; wer schreibt, startet eigene Läufe.
  */
 
 const REPO = `/${SEED.org}/${ACTIONS.repo}`;
@@ -114,6 +115,22 @@ test.describe("ohne Anmeldung", () => {
     const response = await page.goto(`${REPO}/actions/runs/999999`);
     expect(response?.status()).toBe(404);
   });
+
+  test("Ohne Anmeldung kein Workflow starten", async ({ page }) => {
+    await page.goto(`${REPO}/actions`);
+    await expect(page.getByRole("list", { name: "Workflow runs" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Run workflow" })).toHaveCount(0);
+    await page.goto(`${REPO}/actions/dispatch`);
+    await expect(page.getByText("You can't run workflows here")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Run workflow" })).toHaveCount(0);
+  });
+
+  test("Der Download prüft ID und Zugriff über Forgejo", async ({ request }) => {
+    // Keine ID, kein Pfad; ein privates Repo sieht ohne Anmeldung niemand, auch nicht seine Artefakte
+    expect((await request.get(`${REPO}/actions/artifacts/abc`)).status()).toBe(404);
+    expect((await request.get(`${REPO}/actions/artifacts/999999999`)).status()).toBe(404);
+    expect((await request.get(`/${SEED.org}/secret/actions/artifacts/1`)).status()).toBe(404);
+  });
 });
 
 test.describe("als alice", () => {
@@ -134,6 +151,66 @@ test.describe("als alice", () => {
     await page.getByRole("button", { name: "Re-run job" }).click();
     await expect(page.getByText("Attempt 3")).toBeVisible({ timeout: 60_000 });
     await expect(title(page)).toContainText("Success", { timeout: 60_000 });
+  });
+
+  test("Workflow von Hand starten, mit Branch und Eingaben", async ({ page }) => {
+    await page.goto(`${REPO}/actions`);
+    await page.getByRole("link", { name: "Run workflow" }).click();
+    await expect(page).toHaveURL(new RegExp(`${REPO}/actions/dispatch`));
+    // Erst die neue Seite: Die Liste hat auch ein Feld „Workflow“
+    await expect(page.getByRole("heading", { name: "Run workflow" })).toBeVisible();
+    await page.getByLabel("Workflow", { exact: true }).selectOption(ACTIONS.dispatch);
+    await expect(page.getByRole("button", { name: "Branch: main" })).toBeVisible();
+    await expect(page.getByLabel("Greeting")).toHaveValue("Hello");
+    await expect(page.getByLabel("Level")).toHaveValue("low");
+    await expect(page.getByLabel("Times")).toHaveValue("2");
+    await page.getByLabel("Greeting").fill("Moin");
+    await page.getByLabel("Shout").check();
+    await page.getByLabel("Level").selectOption("high");
+    await page.getByLabel("Times").fill("3");
+    await page.getByRole("button", { name: "Run workflow" }).click();
+
+    // Forgejo gibt die Nummer des neuen Laufs zurück (return_run_info); die Seite führt dorthin
+    await expect(page).toHaveURL(new RegExp(`${REPO}/actions/runs/\\d+$`));
+    await expect(title(page)).toContainText("Success", { timeout: 60_000 });
+    await expect(page.getByRole("region", { name: "Log of echo" })).toContainText(
+      `${ACTIONS.dispatchLine} Moin loud=true level=high times=3`,
+    );
+  });
+
+  test("Artefakte laden, abgelaufene erkennen, löschen", async ({ page }) => {
+    const number = await dispatch(admin, ACTIONS.artifact);
+    await waitForStatus(number, "success");
+    // `stale` ist sofort fällig; abgelaufen heißt es erst, wenn die Cron-Aufgabe gelaufen ist
+    await admin("POST", "/admin/cron/cleanup_actions");
+    const { id } = await runByNumber(number);
+    await expect(async () => {
+      const artifacts = await admin<{ name: string; expired: boolean }[]>("GET", `${RUNS}/${id}/artifacts`);
+      expect(artifacts.find((artifact) => artifact.name === ACTIONS.stale)?.expired).toBe(true);
+    }).toPass({ timeout: 30_000 });
+
+    await page.goto(`${REPO}/actions/runs/${number}`);
+    const artifacts = page.getByRole("region", { name: "Artifacts" });
+    const report = artifacts.getByRole("link", { name: ACTIONS.report });
+    await expect(report).toHaveAttribute("href", new RegExp(`^${REPO}/actions/artifacts/\\d+$`));
+    await expect(artifacts).toContainText(`${ACTIONS.reportText.length} B`);
+    await expect(artifacts.getByRole("link", { name: ACTIONS.stale })).toHaveCount(0);
+    await expect(artifacts.getByRole("listitem").filter({ hasText: ACTIONS.stale })).toContainText("Expired");
+
+    // Über Verzweigt, als Anhang; Forgejo packt die Datei in ein ZIP
+    const download = page.waitForEvent("download");
+    await report.click();
+    expect((await download).suggestedFilename()).toBe(`${ACTIONS.report}.zip`);
+    const response = await page.request.get((await report.getAttribute("href")) ?? "");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("application/zip");
+    expect(response.headers()["content-disposition"]).toContain(`attachment; filename="${ACTIONS.report}.zip"`);
+    expect((await response.body()).subarray(0, 2).toString()).toBe("PK");
+
+    await artifacts.getByRole("button", { name: `Delete artifact ${ACTIONS.report}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete artifact" }).click();
+    await expect(artifacts.getByRole("link", { name: ACTIONS.report })).toHaveCount(0);
+    await expect(artifacts).toContainText(ACTIONS.stale);
   });
 
   test("Wartenden Lauf abbrechen", async ({ page }) => {

@@ -3,10 +3,12 @@
  * Runner der Tests (e2e/runner.ts) und schreibt bekannte Zeilen ins Log, auch mit ANSI-Farbe und HTML. `waiting.yml`
  * verlangt ein Label, das kein Runner hat: Seine Läufe warten, bis jemand sie abbricht. `gated.yml` prüft jeden neuen
  * Pull Request und wird erst grün, wenn er das Label `go` trägt: So läuft die Prüfung sicher noch, während ein Test
- * den Auto-Merge plant. Der erste Push von hello.yml legt Lauf #1 an; Tests, die neu starten oder abbrechen, starten
- * eigene Läufe per workflow_dispatch und lassen #1 in Ruhe. Läuft auch auf einem wiederverwendeten Container: Gibt es
- * das Repo, kommt nur hinzu, was fehlt.
+ * den Auto-Merge plant. `dispatch.yml` hat Eingaben aller Arten für „Workflow starten“, `artifact.yml` lädt Artefakte
+ * hoch (beide in e2e/workflows/, nur per workflow_dispatch). Der erste Push von hello.yml legt Lauf #1 an; Tests, die
+ * neu starten, abbrechen oder starten, starten eigene Läufe per workflow_dispatch und lassen #1 in Ruhe. Läuft auch auf
+ * einem wiederverwendeten Container: Gibt es das Repo, kommt nur hinzu, was fehlt.
  */
+import { readFileSync } from "node:fs";
 import type { Forgejo } from "./forgejo.ts";
 import { RUNNER_LABEL } from "./runner.ts";
 import { type Api, client, SEED } from "./seed.ts";
@@ -27,7 +29,19 @@ export const ACTIONS = {
   /** Kontexte der Prüfung von gated.yml für den Branch-Schutz („Lauf / Job (Ereignis)“, services/actions/commit_status.go) */
   gatedContexts: "gated / *",
   gateLabel: "go",
+  dispatch: "dispatch.yml",
+  /** Zeile im Log von dispatch.yml mit den Eingaben */
+  dispatchLine: "Inputs",
+  artifact: "artifact.yml",
+  /** Artefakte von artifact.yml: `report` bleibt einen Tag, `stale` ist gleich abgelaufen */
+  report: "report",
+  reportText: "Report from Verzweigt",
+  stale: "stale",
 } as const;
+
+/** Workflow aus e2e/workflows/ mit dem Label des Runners der Tests */
+const workflowFile = (name: string) =>
+  readFileSync(new URL(`./workflows/${name}`, import.meta.url), "utf8").replaceAll("RUNNER_LABEL", RUNNER_LABEL);
 
 const HELLO = `name: hello
 on: [push, workflow_dispatch]
@@ -96,6 +110,23 @@ async function ensureGate(api: Api) {
     await api("POST", `${repo}/labels`, { name: ACTIONS.gateLabel, color: "#22c55e" });
 }
 
+/**
+ * dispatch.yml und artifact.yml, falls sie fehlen. Kommt artifact.yml neu hinzu, startet es einmal: Sein ältester
+ * Lauf hat Artefakte für die axe-Prüfung (e2e/accessibility.spec.ts); der Runner nimmt ihn an, sobald er läuft.
+ */
+async function ensureDispatchWorkflows(api: Api) {
+  for (const name of [ACTIONS.dispatch, ACTIONS.artifact]) {
+    const path = `.forgejo/workflows/${name}`;
+    const exists = await api("GET", `/repos/${SEED.org}/${ACTIONS.repo}/contents/${path}`).then(
+      () => true,
+      () => false,
+    );
+    if (exists) continue;
+    await addFile(api, path, workflowFile(name), `Add the ${name.replace(/\.yml$/, "")} workflow`);
+    if (name === ACTIONS.artifact) await dispatch(api, name);
+  }
+}
+
 export async function seedActions(forgejo: Forgejo): Promise<void> {
   const api = client(forgejo);
   const exists = await api("GET", `/repos/${SEED.org}/${ACTIONS.repo}`).then(
@@ -104,6 +135,7 @@ export async function seedActions(forgejo: Forgejo): Promise<void> {
   );
   if (exists) {
     await ensureGate(api);
+    await ensureDispatchWorkflows(api);
     return;
   }
   await api("POST", `/orgs/${SEED.org}/repos`, {
@@ -117,6 +149,7 @@ export async function seedActions(forgejo: Forgejo): Promise<void> {
   await addFile(api, `.forgejo/workflows/${ACTIONS.waiting}`, WAITING, "Add the waiting workflow");
   await ensureGate(api);
   await addFile(api, `.forgejo/workflows/${ACTIONS.hello}`, HELLO, ACTIONS.firstRunTitle);
+  await ensureDispatchWorkflows(api);
 }
 
 /** Startet einen Workflow per workflow_dispatch (DispatchWorkflow in routers/api/v1/repo/action.go); gibt die Nummer */
@@ -127,4 +160,17 @@ export async function dispatch(api: Api, workflow: string): Promise<number> {
     { ref: "main", return_run_info: true },
   );
   return run.run_number;
+}
+
+/** Der älteste Lauf von artifact.yml, den das Seeden gestartet hat */
+export async function firstArtifactRun(api: Api): Promise<number> {
+  const runs = `/repos/${SEED.org}/${ACTIONS.repo}/actions/runs?workflow_id=${ACTIONS.artifact}`;
+  const { total_count } = await api<{ total_count: number }>("GET", `${runs}&limit=1`);
+  const { workflow_runs } = await api<{ workflow_runs: { index_in_repo: number }[] }>(
+    "GET",
+    `${runs}&limit=1&page=${total_count}`,
+  );
+  const run = workflow_runs[0];
+  if (!run) throw new Error("Lauf von artifact.yml fehlt");
+  return run.index_in_repo;
 }

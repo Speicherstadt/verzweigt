@@ -45,6 +45,7 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "pull-files-large", path: `/acme/large-diff/pulls/${LARGE.huge.number}/files` },
     { name: "actions", path: "/acme/pipelines/actions" },
     { name: "action-run", path: "/acme/pipelines/actions/runs/1" },
+    { name: "action-dispatch-denied", path: "/acme/pipelines/actions/dispatch" },
     { name: "not-found", path: "/acme/does-not-exist" },
   ];
 }
@@ -73,6 +74,8 @@ export function signedInPages(): { name: string; path: string }[] {
     // Fremder offener Pull Request mit Schreibrecht: der Kopf zeigt „Zustimmen“
     { name: "pull-approve", path: `/acme/showcase/pulls/${PULLS.conflict.number}` },
     { name: "action-run-signed-in", path: "/acme/pipelines/actions/runs/1" },
+    // Formular „Workflow starten“ mit Eingaben aller Arten (e2e/workflows/dispatch.yml); gestartet wird nur in e2e/actions.spec.ts
+    { name: "action-dispatch", path: "/acme/pipelines/actions/dispatch?workflow=dispatch.yml" },
     // alice ist Admin von acme/governance (e2e/seed-settings.ts)
     { name: "settings", path: "/acme/governance/settings" },
     { name: "settings-collaboration", path: "/acme/governance/settings/collaboration" },

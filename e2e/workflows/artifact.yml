@@ -1,0 +1,42 @@
+# Lädt zwei Artefakte über das Protokoll v3 von Forgejo hoch (routers/api/actions/artifacts.go), nur mit Bash: Der
+# Runner der Tests hat weder Node für actions/upload-artifact noch curl. `stale` läuft gleich ab (retentionDays=-1);
+# als abgelaufen gilt es, sobald die Cron-Aufgabe cleanup_actions gelaufen ist.
+name: artifact
+on: [workflow_dispatch]
+jobs:
+  upload:
+    runs-on: RUNNER_LABEL
+    steps:
+      - name: Upload artifacts
+        shell: bash
+        run: |
+          base="/api/actions_pipeline/_apis/pipelines/workflows/$GITHUB_RUN_ID/artifacts"
+          request() {
+            local method=$1 path=$2 body=$3
+            shift 3
+            exec 3<>/dev/tcp/localhost/3000
+            {
+              printf '%s %s HTTP/1.1\r\nHost: localhost:3000\r\nAuthorization: Bearer %s\r\nConnection: close\r\nContent-Length: %s\r\n' \
+                "$method" "$path" "$ACTIONS_RUNTIME_TOKEN" "${#body}"
+              for header in "$@"; do printf '%s\r\n' "$header"; done
+              printf '\r\n%s' "$body"
+            } >&3
+            local status
+            read -r status <&3
+            cat <&3 > /dev/null
+            exec 3>&-
+            echo "$method $path: $status"
+            case "$status" in *" 200 "*) ;; *) return 1 ;; esac
+          }
+          upload() {
+            local name=$1 days=$2 content=$3
+            local hash md5 size=${#content}
+            hash=$(printf %s "$name" | md5sum | cut -c1-32)
+            md5=$(printf %s "$content" | md5sum | cut -c1-32 | xxd -r -p | base64)
+            request PUT "$base/$hash/upload?itemPath=$name%2Freport.txt&retentionDays=$days" "$content" \
+              "Content-Range: bytes 0-$((size - 1))/$size" "x-tfs-filelength: $size" "x-actions-results-md5: $md5" \
+              "Content-Type: application/octet-stream"
+            request PATCH "$base?artifactName=$name" ""
+          }
+          upload report 1 "Report from Verzweigt"
+          upload stale -1 "Stale report"
