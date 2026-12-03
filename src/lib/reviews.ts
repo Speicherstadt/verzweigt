@@ -1,4 +1,4 @@
-import type { Review } from "./types.ts";
+import type { Pull, Review } from "./types.ts";
 
 const DECISIVE = new Set<Review["state"]>(["approved", "changes_requested", "request_review"]);
 
@@ -22,4 +22,26 @@ export function reviewVerdict(reviews: Review[]): { changesRequested: string[]; 
   const latest = latestReviews(reviews);
   const by = (state: Review["state"]) => latest.filter((review) => review.state === state).map((r) => r.author.login);
   return { changesRequested: by("changes_requested"), approved: by("approved") };
+}
+
+/** Was der Knopf „Zustimmen“ im Kopf eines Pull Requests zeigt: nichts, den Knopf oder die eigene Zustimmung */
+export type QuickApproval = "hidden" | "offer" | "approved";
+
+/**
+ * Ob die angemeldete Person mit einem Klick zustimmen kann. Forgejo lehnt nur die Zustimmung zum eigenen Pull Request
+ * ab (preparePullReviewType in routers/api/v1/repo/pull_review.go); Leserecht, geschlossene Pull Requests und
+ * Entwürfe (WIP) nimmt die API an. Eine Zustimmung zählt aber nur mit Schreibrecht als offiziell (IsOfficialReviewer
+ * in models/issues/review.go), und nach dem Merge ändert sie nichts mehr: Den Knopf gibt es deshalb nur mit
+ * Schreibrecht am offenen Pull Request, auch an Entwürfen. Wer schon zugestimmt hat und seitdem keinen neuen Diff
+ * sieht (`stale`), bekommt den Stand statt des Knopfs.
+ */
+export function quickApproval(
+  page: { issue: Pick<Pull, "author" | "state" | "merged">; reviews: Review[]; canTriage: boolean },
+  viewer: string | null,
+): QuickApproval {
+  const { issue } = page;
+  if (viewer === null || viewer === issue.author.login || !page.canTriage) return "hidden";
+  if (issue.state !== "open" || issue.merged) return "hidden";
+  const own = latestReviews(page.reviews).find((review) => review.author.login === viewer);
+  return own?.state === "approved" && !own.stale ? "approved" : "offer";
 }
