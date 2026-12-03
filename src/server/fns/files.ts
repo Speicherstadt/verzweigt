@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { Tree } from "../../lib/types.ts";
+import type { FileIndex, Tree } from "../../lib/types.ts";
 import { describeBlob, listFolder, MARKDOWN, readRaw } from "../blob.ts";
+import { listFiles } from "../file-index.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toEntry } from "../forgejo/map.ts";
 import { HIGHLIGHT_MAX_BYTES, plainLines } from "../highlight.ts";
@@ -20,6 +21,11 @@ export const getTree = createServerFn({ method: "GET" })
     const { path, ...ref } = resolved;
     return { ref, path, entries };
   });
+
+/** Alle Dateipfade eines Refs für die Dateisuche (`t`); die Arbeit steckt in src/server/file-index.ts */
+export const getFileIndex = createServerFn({ method: "GET" })
+  .validator(z.object({ owner: z.string().min(1), repo: z.string().min(1), ref: z.string().min(1).max(4096) }))
+  .handler(async ({ data }): Promise<FileIndex> => unwrap(await listFiles(data.owner, data.repo, data.ref)));
 
 /** Wurzel des Standard-Branches für die Repo-Übersicht */
 export const getRootEntries = createServerFn({ method: "GET" })

@@ -78,6 +78,8 @@ Request pro Zustand (bereit mit und ohne Prüfung, Prüfung rot, Konflikt, Entwu
 (`e2e/seed-large.ts`): ein Pull Request mit einer Datei von 50.000 Zeilen, einem Lockfile und einer nach
 `.gitattributes` erzeugten Datei, ein zweiter mit einem Diff über 8 MB; die Beschreibung des Repos ist der Marker,
 dass es fertig angelegt ist.
+Die Dateisuche prüfen die Tests in `acme/many-files` (`e2e/seed-files.ts`): 10.001 Dateien in einem Commit, mehr
+als die Suche lädt; das Anlegen dauert gut zwei Minuten, die Beschreibung ist auch hier der Marker.
 Die Container bleiben stehen und werden beim nächsten Lauf wiederverwendet; die Daten früherer Läufe bleiben darin.
 Schlagen Listen-Tests nach vielen Läufen fehl, `docker rm -f verzweigt-e2e-forgejo verzweigt-e2e-runner` und neu
 starten.

@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { ALICE_STATE } from "./auth.ts";
 import { allPages, signedInPages } from "./pages.ts";
+import { SEED } from "./seed.ts";
+import { FILES } from "./seed-files.ts";
 
 /**
  * Jede Seite läuft durch axe (WCAG 2.1 A und AA), hell und dunkel. checks pages (checks.json) prüft, dass jede Route
@@ -21,6 +23,13 @@ import { allPages, signedInPages } from "./pages.ts";
 
 type AxePage = { name: string; path: string };
 
+async function violations(browser: Page): Promise<string[]> {
+  const results = await new AxeBuilder({ page: browser })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
 function axeTests(pages: AxePage[]) {
   for (const scheme of ["light", "dark"] as const) {
     for (const page of pages) {
@@ -28,12 +37,7 @@ function axeTests(pages: AxePage[]) {
         await browser.emulateMedia({ colorScheme: scheme });
         await browser.goto(page.path);
         await browser.waitForLoadState("networkidle");
-        const results = await new AxeBuilder({ page: browser })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-          .analyze();
-        expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual(
-          [],
-        );
+        expect(await violations(browser)).toEqual([]);
       });
     }
   }
@@ -46,4 +50,27 @@ test.describe("ohne Anmeldung", () => axeTests(anonymous));
 test.describe("als alice", () => {
   test.use({ storageState: ALICE_STATE });
   axeTests(signedInPages());
+});
+
+/** Dialoge der Tastenkürzel (Issue #3): die Dateisuche mit Hinweis auf die gekürzte Liste und die Übersicht `?` */
+test.describe("Dateisuche und Kürzel", () => {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`axe ${scheme}: Dateisuche`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(`/${SEED.org}/${FILES.repo}`);
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: "Go to file" }).click();
+      await expect(page.getByRole("option").first()).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+
+    test(`axe ${scheme}: Kürzel`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(`/${SEED.org}/${SEED.repo}`);
+      await page.waitForLoadState("networkidle");
+      await page.keyboard.press("?");
+      await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    });
+  }
 });

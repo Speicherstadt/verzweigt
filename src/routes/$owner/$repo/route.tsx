@@ -2,11 +2,12 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { RepoHeader } from "~/components/RepoHeader.tsx";
+import { RepoKeys } from "~/components/RepoKeys.tsx";
 import { rememberRecent } from "~/lib/preferences.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { repoQuery } from "~/queries/index.ts";
 
-/** Rahmen aller Seiten eines Repos: Kopf mit Tabs, darunter die Seite */
+/** Rahmen aller Seiten eines Repos: Kopf mit Tabs, darunter die Seite; dazu die Tastenkürzel (RepoKeys) */
 export const Route = createFileRoute("/$owner/$repo")({
   loader: async ({ context, params }) => {
     const repo = await context.queryClient.ensureQueryData(repoQuery(params));
@@ -24,9 +25,11 @@ function RepoLayout() {
     rememberRecent(fullName);
   }, [fullName]);
   return (
-    <div className="flex flex-col">
-      <RepoHeader repo={repo} />
-      <Outlet />
-    </div>
+    <RepoKeys repo={repo}>
+      <div className="flex flex-col">
+        <RepoHeader repo={repo} />
+        <Outlet />
+      </div>
+    </RepoKeys>
   );
 }

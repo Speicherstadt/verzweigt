@@ -4,6 +4,7 @@ import { BookOpen, PackageOpen } from "lucide-react";
 import { CloneButton } from "~/components/CloneButton.tsx";
 import { CommitBar } from "~/components/CommitBar.tsx";
 import { EmptyState } from "~/components/EmptyState.tsx";
+import { GoToFile } from "~/components/FileFinder.tsx";
 import { FileList } from "~/components/FileList.tsx";
 import { Markdown } from "~/components/Markdown.tsx";
 import { RefPicker } from "~/components/RefPicker.tsx";
@@ -61,6 +62,8 @@ function Overview({ repo }: { repo: Repo }) {
       <div className="flex min-w-0 flex-col gap-5">
         <div className="flex items-center gap-3">
           <RefPicker owner={repo.owner} repo={repo.name} current={current} path="" target="tree" />
+          <span className="flex-1" />
+          <GoToFile />
         </div>
         <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={m.files()}>
           {latest.items[0] ? (

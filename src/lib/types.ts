@@ -89,6 +89,9 @@ export type CommitSummary = {
 
 export type RefInfo = { ref: string; kind: RefKind; commit: string };
 
+/** Dateipfade eines Refs für die Dateisuche; `truncated`, wenn das Repo mehr hat, als die Suche lädt */
+export type FileIndex = { files: string[]; truncated: boolean };
+
 export type Tree = { ref: RefInfo; path: string; entries: Entry[] };
 
 export type Blob =

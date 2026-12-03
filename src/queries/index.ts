@@ -9,7 +9,7 @@ import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
 import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getFilePatch } from "~/server/fns/diff.ts";
-import { getBlob, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
+import { getBlob, getFileIndex, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { listInbox } from "~/server/fns/inbox.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
@@ -75,6 +75,12 @@ export const treeQuery = ({ owner, repo, splat }: SplatKey) =>
 
 export const blobQuery = ({ owner, repo, splat }: SplatKey) =>
   queryOptions({ queryKey: ["blob", owner, repo, splat], queryFn: () => getBlob({ data: { owner, repo, splat } }) });
+
+export const fileIndexQuery = ({ owner, repo, ref }: RepoKey & { ref: string }) =>
+  queryOptions({
+    queryKey: ["file-index", owner, repo, ref],
+    queryFn: () => getFileIndex({ data: { owner, repo, ref } }),
+  });
 
 export const refsQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({ queryKey: ["refs", owner, repo], queryFn: () => listRefs({ data: { owner, repo } }) });
