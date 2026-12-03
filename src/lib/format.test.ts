@@ -3,9 +3,11 @@ import {
   commitBody,
   commitTitle,
   dayKey,
+  elapsedMs,
   formatBytes,
   formatCount,
   formatDate,
+  formatDuration,
   formatRelative,
   initials,
   shortSha,
@@ -54,5 +56,25 @@ describe("other formatters", () => {
     expect(initials("hollamuffl-coder")).toBe("HC");
     expect(initials("alice")).toBe("AL");
     expect(initials("")).toBe("?");
+  });
+});
+
+describe("formatDuration", () => {
+  it("shows the two largest units", () => {
+    expect(formatDuration(0)).toBe("0s");
+    expect(formatDuration(999)).toBe("0s");
+    expect(formatDuration(45_000)).toBe("45s");
+    expect(formatDuration(185_000)).toBe("3m 5s");
+    expect(formatDuration(3_725_000)).toBe("1h 2m");
+    expect(formatDuration(-1)).toBe("–");
+  });
+});
+
+describe("elapsedMs", () => {
+  const now = new Date("2026-12-02T12:00:00Z");
+  it("counts until the end or, while running, until now", () => {
+    expect(elapsedMs("2026-12-02T11:59:00Z", "2026-12-02T11:59:30Z", now)).toBe(30_000);
+    expect(elapsedMs("2026-12-02T11:59:00Z", "", now)).toBe(60_000);
+    expect(elapsedMs("", "", now)).toBe(0);
   });
 });

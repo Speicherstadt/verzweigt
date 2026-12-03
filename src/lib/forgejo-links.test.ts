@@ -29,6 +29,23 @@ describe("forgejoUrl", () => {
     );
     expect(forgejoUrl(F, { kind: "releases", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/releases`);
   });
+
+  it("maps the actions list with its filters and a run with its job", () => {
+    expect(forgejoUrl(F, { kind: "actions", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/actions`);
+    expect(forgejoUrl(F, { kind: "actions", owner: "acme", repo: "app", workflow: "ci.yml", status: "failure" })).toBe(
+      `${F}/acme/app/actions?workflow=ci.yml&status=2`,
+    );
+    // „unknown“ ist in Forgejo die 0 und heißt dort „alle“
+    expect(forgejoUrl(F, { kind: "actions", owner: "acme", repo: "app", status: "unknown" })).toBe(
+      `${F}/acme/app/actions`,
+    );
+    expect(forgejoUrl(F, { kind: "action-run", owner: "acme", repo: "app", number: 12 })).toBe(
+      `${F}/acme/app/actions/runs/12`,
+    );
+    expect(forgejoUrl(F, { kind: "action-run", owner: "acme", repo: "app", number: 12, job: 0 })).toBe(
+      `${F}/acme/app/actions/runs/12/jobs/0`,
+    );
+  });
 });
 
 describe("rewriteForgejoLink", () => {

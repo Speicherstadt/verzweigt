@@ -1,5 +1,6 @@
-import { Link, useMatchRoute } from "@tanstack/react-router";
+import { Link, useLocation, useMatchRoute } from "@tanstack/react-router";
 import { Archive, BookMarked, GitFork, Globe, Lock } from "lucide-react";
+import { RUN_STATUSES, type RunStatus } from "~/lib/action-types.ts";
 import type { Page } from "~/lib/forgejo-links.ts";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -101,6 +102,7 @@ function RepoBadges({ repo }: { repo: Repo }) {
  */
 function useForgejoPage(params: { owner: string; repo: string }): Page {
   const matchRoute = useMatchRoute();
+  const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
   const issue = matchRoute({ to: "/$owner/$repo/issues/$number" });
   if (issue && /^\d+$/.test(issue.number)) return { kind: "issue", ...params, number: Number(issue.number) };
   if (matchRoute({ to: "/$owner/$repo/issues/new" })) return { kind: "new-issue", ...params };
@@ -116,5 +118,15 @@ function useForgejoPage(params: { owner: string; repo: string }): Page {
     return { kind: "pull", ...params, number };
   }
   if (matchRoute({ to: "/$owner/$repo/pulls" })) return { kind: "pulls", ...params };
+  const run = matchRoute({ to: "/$owner/$repo/actions/runs/$run" });
+  if (run && /^\d+$/.test(run.run)) {
+    const job = typeof search.job === "number" ? search.job : undefined;
+    return { kind: "action-run", ...params, number: Number(run.run), job };
+  }
+  if (matchRoute({ to: "/$owner/$repo/actions" })) {
+    const workflow = typeof search.workflow === "string" ? search.workflow : undefined;
+    const status = RUN_STATUSES.find((value: RunStatus) => value === search.status);
+    return { kind: "actions", ...params, workflow, status };
+  }
   return { kind: "repo", ...params };
 }

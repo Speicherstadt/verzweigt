@@ -1,5 +1,5 @@
 import { Link, useMatchRoute } from "@tanstack/react-router";
-import { BookMarked, CircleDot, GitCommitHorizontal, GitPullRequest, Tag } from "lucide-react";
+import { BookMarked, CircleDot, CirclePlay, GitCommitHorizontal, GitPullRequest, Tag } from "lucide-react";
 import { cn } from "~/lib/cn.ts";
 import { formatCount } from "~/lib/format.ts";
 import type { Repo } from "~/lib/types.ts";
@@ -8,7 +8,7 @@ import { getLocale } from "~/paraglide/runtime.js";
 
 const TAB = "flex items-center gap-2 border-b-2 px-1 pb-2.5 text-[13.5px] whitespace-nowrap transition-colors";
 
-/** Tabs unter dem Repo-Kopf; Issues und Pull Requests nur, wenn das Repo sie in Forgejo hat */
+/** Tabs unter dem Repo-Kopf; Issues, Pull Requests und Actions nur, wenn das Repo sie in Forgejo hat */
 export function RepoTabs({ repo }: { repo: Repo }) {
   const matchRoute = useMatchRoute();
   const locale = getLocale();
@@ -22,12 +22,13 @@ export function RepoTabs({ repo }: { repo: Repo }) {
   );
   const onPulls = Boolean(matchRoute({ to: `${base}/pulls`, fuzzy: true }));
   const onReleases = Boolean(matchRoute({ to: `${base}/releases` }));
+  const onActions = Boolean(matchRoute({ to: `${base}/actions`, fuzzy: true }));
   const tabs = [
     {
       key: "code",
       label: m.repo_tab_code(),
       icon: BookMarked,
-      active: !onCommits && !onIssues && !onPulls && !onReleases,
+      active: !onCommits && !onIssues && !onPulls && !onReleases && !onActions,
       to: base,
       count: 0,
     },
@@ -52,6 +53,18 @@ export function RepoTabs({ repo }: { repo: Repo }) {
             active: onPulls,
             to: `${base}/pulls`,
             count: repo.openPulls,
+          } as const,
+        ]
+      : []),
+    ...(repo.hasActions
+      ? [
+          {
+            key: "actions",
+            label: m.repo_tab_actions(),
+            icon: CirclePlay,
+            active: onActions,
+            to: `${base}/actions`,
+            count: 0,
           } as const,
         ]
       : []),

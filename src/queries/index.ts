@@ -1,4 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
+import { isDone, type RunStatus } from "~/lib/action-types.ts";
+import { getJobLog, getRunPage, listRuns } from "~/server/fns/actions.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
 import { getDashboard } from "~/server/fns/dashboard.ts";
@@ -147,3 +149,31 @@ export const unreadQuery = () =>
 
 export const repoSocialQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({ queryKey: ["repo-social", owner, repo], queryFn: () => getRepoSocial({ data: { owner, repo } }) });
+
+/** Solange etwas läuft, lädt die Seite alle so viele Millisekunden nach (kein Push-Kanal in der API) */
+export const ACTIONS_REFRESH_MS = 5_000;
+
+type RunFilters = { status?: RunStatus; workflow?: string; page: number };
+
+export const actionRunsQuery = ({ owner, repo, ...filters }: RepoKey & RunFilters) =>
+  queryOptions({
+    queryKey: ["action-runs", owner, repo, filters],
+    queryFn: () => listRuns({ data: { owner, repo, ...filters } }),
+    refetchInterval: (query) =>
+      query.state.data?.items.some((run) => !isDone(run.status)) ? ACTIONS_REFRESH_MS : false,
+  });
+
+export const actionRunQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
+  queryOptions({
+    queryKey: ["action-run", owner, repo, number],
+    queryFn: () => getRunPage({ data: { owner, repo, number } }),
+    refetchInterval: (query) => (query.state.data && !isDone(query.state.data.run.status) ? ACTIONS_REFRESH_MS : false),
+  });
+
+/** Das Log eines Jobs; `live`, solange der Job läuft */
+export const jobLogQuery = ({ owner, repo, jobId, live }: RepoKey & { jobId: number; live: boolean }) =>
+  queryOptions({
+    queryKey: ["job-log", owner, repo, jobId],
+    queryFn: () => getJobLog({ data: { owner, repo, jobId } }),
+    refetchInterval: live ? ACTIONS_REFRESH_MS : false,
+  });
