@@ -10,6 +10,7 @@ const PAGES = [
   { name: "repo", path: "/acme/showcase" },
   { name: "blob", path: "/acme/showcase/blob/main/src/main.ts#L4-L7" },
   { name: "commits", path: "/acme/showcase/commits/main" },
+  { name: "pulls", path: "/acme/review-queue/pulls" },
 ];
 
 test.skip(!process.env.SCREENSHOTS, "nur mit SCREENSHOTS=1");

@@ -26,6 +26,8 @@ export function IssuesBrowser({
   showRepo = false,
   pulls = false,
   toolbar,
+  quickFilters,
+  list,
 }: {
   data: Page<IssueSummary>;
   counts?: { open: number; closed: number };
@@ -37,6 +39,10 @@ export function IssuesBrowser({
   /** Pull Requests statt Issues: Symbole und leere Liste */
   pulls?: boolean;
   toolbar?: ReactNode;
+  /** Zeile unter Suche und Umschaltern, etwa die Schnellfilter der Pull Requests */
+  quickFilters?: ReactNode;
+  /** Ersetzt die Liste aus `data`, etwa durch eine gefilterte mit Zeilen für den Stand */
+  list?: ReactNode;
 }) {
   const [q, setQ] = useState(search.q);
   useEffect(() => setQ(search.q), [search.q]);
@@ -87,6 +93,7 @@ export function IssuesBrowser({
           </search>
           {toolbar}
         </div>
+        {quickFilters}
         {filters.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
             <span className="text-xs text-muted-foreground">{m.issues_filtered_by()}</span>
@@ -105,7 +112,7 @@ export function IssuesBrowser({
             ))}
           </div>
         ) : null}
-        <IssueList issues={data.items} showRepo={showRepo} pulls={pulls} />
+        {list ?? <IssueList issues={data.items} showRepo={showRepo} pulls={pulls} />}
       </section>
       <Pagination page={data.page} total={data.total} limit={data.limit} link={linkPage} />
     </div>

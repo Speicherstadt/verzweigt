@@ -387,6 +387,35 @@
   ],
   "review_comment_line": "Diese Zeile kommentieren",
   "pulls_search_placeholder": "Pull Requests durchsuchen…",
+  "pulls_filters_label": "Schnellfilter",
+  "pulls_filter_all": "Alle",
+  "pulls_filter_ready": "Bereit",
+  "pulls_filter_broken": "Kaputt",
+  "pulls_filter_waiting": "Wartet auf mich",
+  "pulls_filter_page_note": "Die Schnellfilter betrachten nur die Pull Requests auf dieser Seite.",
+  "pulls_filter_empty": "Kein Pull Request auf dieser Seite passt",
+  "pulls_filter_empty_text": "Versuche die nächste Seite oder zeige alle Pull Requests.",
+  "pull_row_status": "Stand",
+  "pull_checks_success": "Prüfungen grün",
+  "pull_checks_failure": "Prüfungen fehlgeschlagen",
+  "pull_checks_warning": "Prüfungen mit Warnungen",
+  "pull_checks_pending": "Prüfungen laufen",
+  "pull_conflict": "Konflikt",
+  "pull_review_approved": "Zugestimmt",
+  "pull_review_changes": "Änderungen angefordert",
+  "pull_review_none": "Noch keine Zustimmung",
+  "pull_review_requested_you": "Dein Review ist angefragt",
+  "pull_lines_changed": "{additions} Zeilen hinzugefügt, {deletions} entfernt",
+  "pull_files": [
+    {
+      "declarations": ["input files", "local n = files: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{files} Datei",
+        "n=other": "{files} Dateien"
+      }
+    }
+  ],
   "merge_confirm": "Merge bestätigen",
   "merge_reviews_changes": "Änderungen angefordert von {logins}",
   "merge_reviews_approved": "Zugestimmt von {logins}",

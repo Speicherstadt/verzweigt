@@ -1,4 +1,5 @@
 import { hunkEndLine } from "../lib/diff.ts";
+import { isWaitingOn, officialApprovals, reviewStatus } from "../lib/pull-filters.ts";
 import {
   type Branch,
   type Check,
@@ -6,13 +7,14 @@ import {
   MERGE_STYLES,
   type MergeStyle,
   type Pull,
+  type PullSummary,
   type Review,
   type ReviewComment,
   type ReviewState,
   type ReviewThread,
 } from "../lib/types.ts";
 import type { components } from "./forgejo/schema.gen.ts";
-import { toPerson } from "./issues.ts";
+import { toLabel, toPerson } from "./issues.ts";
 
 /** Übersetzt Pull Requests, Reviews, Zeilenkommentare und Prüfungen von Forgejo in die Typen der Oberfläche */
 
@@ -47,6 +49,57 @@ export const toPullParts = (pull: S["PullRequest"]): Omit<Pull, keyof import("..
   changedFiles: pull.changed_files ?? 0,
 });
 
+/**
+ * Was die Liste je offenem Pull Request zusätzlich lädt: kombinierter Status des Kopf-Commits, Reviews und die
+ * Pflicht-Zustimmungen des Ziel-Branches
+ */
+export type PullDetails = { checks: CheckState | ""; reviews: Review[]; requiredApprovals: number };
+
+/**
+ * Eine Zeile der Liste aus GET …/pulls oder …/pulls/{index}; ohne `details` (geschlossen) bleiben Prüfungen und Reviews
+ * leer. Team-Anfragen stehen in `requested_reviewers_teams`, bis ein Mitglied zustimmt oder ablehnt (SubmitReview in
+ * models/issues/review.go); persönliche Anfragen kommen aus den Reviews (isWaitingOn).
+ */
+export function toPullSummary(
+  path: { owner: string; repo: string },
+  pull: S["PullRequest"],
+  details: PullDetails | null,
+  viewer: { login: string; teams: number[] } | null,
+): PullSummary {
+  const requestedTeams = (pull.requested_reviewers_teams ?? []).map((team) => team.id ?? 0);
+  return {
+    ...path,
+    number: pull.number ?? 0,
+    title: pull.title ?? "",
+    state: pull.state === "closed" ? "closed" : "open",
+    author: toPerson(pull.user),
+    labels: (pull.labels ?? []).map(toLabel),
+    milestone: pull.milestone ? { id: pull.milestone.id ?? 0, title: pull.milestone.title ?? "" } : null,
+    assignees: (pull.assignees ?? []).map(toPerson),
+    comments: pull.comments ?? 0,
+    isPull: true,
+    merged: pull.merged ?? false,
+    draft: pull.draft ?? false,
+    createdAt: pull.created_at ?? "",
+    updatedAt: pull.updated_at ?? "",
+    closedAt: pull.closed_at ?? "",
+    mergeable: pull.mergeable ?? false,
+    checks: details?.checks ?? "",
+    review: details ? reviewStatus(details.reviews) : "none",
+    approvals: details ? officialApprovals(details.reviews) : 0,
+    requiredApprovals: details?.requiredApprovals ?? 0,
+    // Eigene Pull Requests nie, auch nicht über ein angefragtes Team (applyReviewRequestedCondition in
+    // models/issues/issue_search.go); zustimmen darf die Autorin nicht
+    waitingOnViewer:
+      details && viewer?.login !== pull.user?.login
+        ? isWaitingOn({ reviews: details.reviews, requestedTeams }, viewer)
+        : false,
+    additions: pull.additions ?? 0,
+    deletions: pull.deletions ?? 0,
+    changedFiles: pull.changed_files ?? 0,
+  };
+}
+
 const REVIEW_STATES: Record<string, ReviewState> = {
   APPROVED: "approved",
   REQUEST_CHANGES: "changes_requested",
@@ -65,6 +118,7 @@ export function toReview(review: S["PullReview"]): Review | null {
     state,
     stale: review.stale ?? false,
     dismissed: review.dismissed ?? false,
+    official: review.official ?? false,
     submittedAt: review.submitted_at ?? "",
   };
 }

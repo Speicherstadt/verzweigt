@@ -1,12 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { CommitSummary, Page, Pull, PullFiles, PullPage, Review, ReviewThread } from "../../lib/types.ts";
+import type {
+  CommitSummary,
+  Page,
+  Pull,
+  PullFiles,
+  PullList,
+  PullPage,
+  Review,
+  ReviewThread,
+} from "../../lib/types.ts";
 import { loadDiff } from "../diff.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toCommitSummary } from "../forgejo/map.ts";
+import { countIssues, ISSUE_LIMIT, milestoneFilter, toIssueQuery } from "../issue-list.ts";
 import { loadIssuePage } from "../issue-page.ts";
 import { renderMarkdown } from "../markdown.ts";
-import { mergeStyles, toChecks, toPullParts, toReview, toThreads } from "../pulls.ts";
+import { loadPullDetails, loadPulls, loadRequiredApprovals, loadViewer } from "../pull-list.ts";
+import { mergeStyles, toChecks, toPullParts, toPullSummary, toReview, toThreads } from "../pulls.ts";
+import { issueListSchema } from "./issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 /** Pull Requests: Unterhaltung mit Reviews und Prüfungen, Dateien, Commits */
@@ -59,6 +71,36 @@ async function loadReviews(path: Path): Promise<{ reviews: Review[]; threads: Re
   const reviews = list.map(toReview).filter((review): review is Review => review !== null);
   return { reviews, threads };
 }
+
+/**
+ * Pull Requests eines Repos mit Prüfungen, Konflikt, Entwurf, Review-Stand und Größe je Zeile. Status und Reviews
+ * kommen nur für offene Pull Requests, je Zeile zwei Abfragen parallel, höchstens ISSUE_LIMIT Zeilen, dazu je
+ * Ziel-Branch die Pflicht-Zustimmungen; nichts wird gespeichert. Die Zahlen für die Umschalter zählt die Issue-Liste mit denselben Filtern.
+ */
+export const listPulls = createServerFn({ method: "GET" })
+  .validator(issueListSchema.omit({ type: true }))
+  .handler(async ({ data }): Promise<PullList> => {
+    const path = { owner: data.owner, repo: data.repo };
+    const milestones = await milestoneFilter(path, data.milestone);
+    if (milestones === null)
+      return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
+    const query = toIssueQuery({ ...data, type: "pulls" }, milestones);
+    const [{ pulls, total }, counts] = await Promise.all([
+      loadPulls(path, query, { state: data.state, page: data.page, limit: ISSUE_LIMIT }),
+      countIssues(path, query),
+    ]);
+    const [details, viewer, required] = await Promise.all([
+      Promise.all(pulls.map((pull) => (pull.state === "open" ? loadPullDetails(path, pull) : null))),
+      loadViewer(pulls),
+      loadRequiredApprovals(path, pulls),
+    ]);
+    const items = pulls.map((pull, index) => {
+      const loaded = details[index];
+      const requiredApprovals = required.get(pull.base?.ref ?? "") ?? 1;
+      return toPullSummary(path, pull, loaded ? { ...loaded, requiredApprovals } : null, viewer);
+    });
+    return { items, total, page: data.page, limit: ISSUE_LIMIT, counts };
+  });
 
 /** Ein Pull Request mit Timeline, Reviews, Fäden, Prüfungen und dem, was der Merge braucht */
 export const getPullPage = createServerFn({ method: "GET" })

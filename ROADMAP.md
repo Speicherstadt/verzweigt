@@ -63,7 +63,7 @@ Pull Requests kommen zunehmend von Coding-Agenten, viele gleichzeitig. Diese Pha
 mergt; nur mit der API von Forgejo, ohne eigenen Dienst und ohne Speicher. Klein anfangen: erst das, was beim
 Abarbeiten sofort Zeit spart.
 
-- Liste der Pull Requests mit Prüfungen, Konflikten und Filtern „bereit“ und „kaputt“ ([#11](https://github.com/Speicherstadt/verzweigt/issues/11))
+- Liste der Pull Requests mit Prüfungen, Konflikten und Filtern „bereit“ und „kaputt“ ([#11](https://github.com/Speicherstadt/verzweigt/issues/11)), umgesetzt, dazu „wartet auf mich“
 - Auto-Merge nach grüner CI (`merge_when_checks_succeed`) und Branch aktualisieren ([#13](https://github.com/Speicherstadt/verzweigt/issues/13))
 - Zustimmen mit einem Klick ([#18](https://github.com/Speicherstadt/verzweigt/issues/18)), umgesetzt
 - Große Diffs flüssig: Patches nachladen, in Stücken zeichnen, erzeugte Dateien einklappen ([#19](https://github.com/Speicherstadt/verzweigt/issues/19))
@@ -99,6 +99,16 @@ geht über die API, außer:
 - **Konflikte:** nur `mergeable: false` am Pull Request, keine Liste der Dateien. Ein Merge, der nicht geht, antwortet
   mit 405 und je nach Grund verschiedenen Texten, bei Konflikten „Please try again later“ (`routers/api/v1/repo/pull.go`);
   Verzweigt zeigt eine eigene Meldung.
+- **Liste der Pull Requests:** `GET …/pulls` filtert nicht nach Prüfungen, Konflikten oder Reviews und kennt keine
+  Textsuche, Labels und Meilensteine nur als ID (`ListPullRequests` in `routers/api/v1/repo/pull.go`); Status und
+  Reviews kommen je Zeile einzeln, die Schnellfilter wirken nur auf die geladene Seite. `mergeable: false` heißt
+  Konflikt, Fehler, laufende Konfliktprüfung oder Entwurf (`Mergeable` in `models/issues/pull.go`); Verzweigt zeigt es
+  außer bei Entwürfen als Konflikt. `requested_reviewers` enthält auch, wer schon zugestimmt oder abgelehnt hat
+  (`GetReviewsByIssueID` in `models/issues/review_list.go`). Die Regeln des Branch-Schutzes liest nur, wer Admin ist
+  (`/branch_protections` hinter `reqAdmin()` in `routers/api/v1/api.go`); die Zahl der Pflicht-Zustimmungen steht aber
+  für alle mit Leserecht in `GET …/branches/{branch}` (`required_approvals`, `ToBranch` in
+  `services/convert/convert.go`), ob veraltete Zustimmungen zählen und ob Ablehnungen sperren, nicht. Verzweigt zählt
+  deshalb alle offiziellen Zustimmungen und nimmt jede angeforderte Änderung als Hindernis.
 - **Review als Entwurf** (`PENDING`) braucht wie `REQUEST_CHANGES` einen Text, sonst 422 („requires a body“,
   `routers/api/v1/repo/pull_review.go`); `APPROVED` geht ohne Text, `COMMENT` mit Zeilenkommentaren allein.
 - **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.

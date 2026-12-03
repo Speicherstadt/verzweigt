@@ -23,16 +23,18 @@ export const PULLS = {
 const repoPath = () => `/repos/${SEED.org}/${SEED.repo}`;
 const b64 = (text: string) => Buffer.from(text).toString("base64");
 
-/** Schreibt eine Datei auf einen Branch, auf Wunsch als neuen Branch von `from`; gibt den Commit zurück */
+/**
+ * Schreibt eine Datei auf einen Branch, auf Wunsch als neuen Branch von `from`; gibt den Commit zurück. Ohne `repo`
+ * (Pfad wie `/repos/acme/showcase`) in acme/showcase.
+ */
 export async function writeFile(
   api: Api,
-  options: { branch: string; from?: string; path: string; content: string; message: string },
+  options: { branch: string; from?: string; path: string; content: string; message: string; repo?: string },
 ): Promise<string> {
+  const repo = options.repo ?? repoPath();
   const ref = options.from ?? options.branch;
-  const current = await api<{ sha: string }>("GET", `${repoPath()}/contents/${options.path}?ref=${ref}`).catch(
-    () => null,
-  );
-  const result = await api<{ commit: { sha: string } }>("POST", `${repoPath()}/contents`, {
+  const current = await api<{ sha: string }>("GET", `${repo}/contents/${options.path}?ref=${ref}`).catch(() => null);
+  const result = await api<{ commit: { sha: string } }>("POST", `${repo}/contents`, {
     message: options.message,
     branch: ref,
     ...(options.from ? { new_branch: options.branch } : {}),

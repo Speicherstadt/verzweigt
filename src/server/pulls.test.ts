@@ -7,6 +7,7 @@ import {
   retrying,
   toBranch,
   toChecks,
+  toPullSummary,
   toReview,
   toThreads,
 } from "./pulls.ts";
@@ -193,5 +194,68 @@ describe("retrying", () => {
       { tries: 3, wait },
     );
     expect(calls).toBe(1);
+  });
+});
+
+describe("toPullSummary", () => {
+  const path = { owner: "acme", repo: "app" };
+  const pull = {
+    number: 9,
+    title: "WIP: Add retry",
+    state: "open" as const,
+    user,
+    draft: true,
+    mergeable: false,
+    additions: 12,
+    deletions: 3,
+    changed_files: 2,
+    requested_reviewers_teams: [{ id: 7 }],
+  };
+
+  it("übernimmt Entwurf, Konflikt-Flag und Größe; ohne Details keine Prüfungen und Reviews", () => {
+    expect(toPullSummary(path, pull, null, { login: "bob", teams: [7] })).toMatchObject({
+      owner: "acme",
+      number: 9,
+      isPull: true,
+      draft: true,
+      mergeable: false,
+      checks: "",
+      review: "none",
+      approvals: 0,
+      requiredApprovals: 0,
+      waitingOnViewer: false,
+      additions: 12,
+      deletions: 3,
+      changedFiles: 2,
+    });
+  });
+
+  it("wertet Prüfungen, Reviews und Team-Anfragen aus", () => {
+    const approval = toReview({ id: 1, state: "APPROVED", user, official: true });
+    const summary = toPullSummary(
+      path,
+      pull,
+      { checks: "success", reviews: approval ? [approval] : [], requiredApprovals: 2 },
+      { login: "bob", teams: [7] },
+    );
+    expect(summary).toMatchObject({
+      checks: "success",
+      review: "approved",
+      approvals: 1,
+      requiredApprovals: 2,
+      waitingOnViewer: true,
+    });
+  });
+
+  it("wartet nicht auf die Autorin, auch wenn ihr Team angefragt ist", () => {
+    // Forgejo lässt eigene Pull Requests aus „Review angefragt“ heraus (`issue.poster_id <> ?` in
+    // applyReviewRequestedCondition, models/issues/issue_search.go); zustimmen darf sie ohnehin nicht
+    const summary = toPullSummary(
+      path,
+      pull,
+      { checks: "", reviews: [], requiredApprovals: 0 },
+      { login: "alice", teams: [7] },
+    );
+    expect(summary.waitingOnViewer).toBe(false);
   });
 });

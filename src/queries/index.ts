@@ -10,7 +10,7 @@ import { getBlob, getReadme, getRootEntries, getTree } from "~/server/fns/files.
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
-import { getPullCommits, getPullFiles, getPullPage } from "~/server/fns/pulls.ts";
+import { getPullCommits, getPullFiles, getPullPage, listPulls } from "~/server/fns/pulls.ts";
 import { listRefs } from "~/server/fns/refs.ts";
 import { getReleases } from "~/server/fns/releases.ts";
 import { getRepoSocial } from "~/server/fns/repo-social.ts";
@@ -110,6 +110,13 @@ export const issuesQuery = ({ owner, repo, ...filters }: RepoKey & IssueFilters)
   queryOptions({
     queryKey: ["issues", owner, repo, filters],
     queryFn: () => listIssues({ data: { owner, repo, ...filters } }),
+  });
+
+/** Pull Requests mit Prüfungen und Reviews; die Schnellfilter wirken im Browser auf die Seite und fehlen im Schlüssel */
+export const pullListQuery = ({ owner, repo, ...filters }: RepoKey & Omit<IssueFilters, "type">) =>
+  queryOptions({
+    queryKey: ["pull-list", owner, repo, filters],
+    queryFn: () => listPulls({ data: { owner, repo, ...filters } }),
   });
 
 export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>

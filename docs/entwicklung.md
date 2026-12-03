@@ -70,6 +70,9 @@ damit diese Daten gleich bleiben. Dazu kommen dort ein Webhook und ein Push-Mirr
 `alice/dotfiles`, bei alice selbst und in der Organisation `workshop`, deren Owner alice ist (`e2e/seed-operations.ts`).
 Tests für Webhooks, Mirrors und Actions-Einstellungen legen eigene private Repos und Organisationen an und löschen sie
 am Ende wieder.
+Die Liste der Pull Requests prüfen die Tests in `acme/review-queue` (`e2e/seed-queue.ts`): je ein offener Pull
+Request pro Zustand (bereit mit und ohne Prüfung, Prüfung rot, Konflikt, Entwurf, Review von alice angefragt,
+Änderungen angefordert); die Tests lesen es nur.
 Die Container bleiben stehen und werden beim nächsten Lauf wiederverwendet; die Daten früherer Läufe bleiben darin.
 Schlagen Listen-Tests nach vielen Läufen fehl, `docker rm -f verzweigt-e2e-forgejo verzweigt-e2e-runner` und neu
 starten.
