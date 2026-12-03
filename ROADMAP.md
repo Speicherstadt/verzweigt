@@ -68,7 +68,7 @@ Abarbeiten sofort Zeit spart.
 - Zustimmen mit einem Klick ([#18](https://github.com/Speicherstadt/verzweigt/issues/18)), umgesetzt
 - Große Diffs flüssig: Patches nachladen, in Stücken zeichnen, erzeugte Dateien einklappen ([#19](https://github.com/Speicherstadt/verzweigt/issues/19)), umgesetzt; `.gitattributes` nur im Wurzelverzeichnis
 - Inbox für Pull Requests über alle Repos, mit Tastatur ([#12](https://github.com/Speicherstadt/verzweigt/issues/12)), umgesetzt: Gruppen „Review angefordert“, „von mir“ und alle offenen, Besitzer und Schnellfilter in der URL; ohne Liste „erledigt“, Verzweigt speichert nichts
-- Seite „Agenten verbinden“: Token-Scopes, Skill und MCP-Konfiguration ([#20](https://github.com/Speicherstadt/verzweigt/issues/20))
+- Seite „Agenten verbinden“: Token-Scopes, Skill und MCP-Konfiguration ([#20](https://github.com/Speicherstadt/verzweigt/issues/20)), umgesetzt unter `/user/settings/agents`; ohne eigenen MCP-Server und ohne Token in Verzweigt, angelegt wird es im Formular von Forgejo
 
 Erst wenn es im Alltag fehlt:
 

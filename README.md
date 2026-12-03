@@ -58,6 +58,7 @@ else.
 | 🔀 Pull requests | Lists with the same filters, each row with checks, conflict, draft, review state (approved, changes requested, your review requested) and size; quick filters “Ready”, “Broken” and “Waiting for me” on the loaded page; an inbox across all repositories (review requested, created by you, all open, per owner) to work through with `j`, `k`, `Enter` and `o`; conversation with reviews and checks, commits and files; comments on lines with replies, reviews that comment, approve or request changes, or approve with one click from the header; merge, rebase, squash or fast-forward, as the repository allows, now or automatically once the required checks pass (and cancel that again); update a branch that is behind its target by merge or rebase; conflicts and drafts marked |
 | ⚙️ Actions | Workflow runs with filters by workflow and status; jobs with their steps and logs (colours kept, live while running); re-run a run or a single job, cancel a run |
 | 🛠️ Settings | For repository admins: description, visibility, features, merge styles and default branch; rename, transfer (accept or decline incoming ones), archive; collaborators and teams, deploy keys, branch and tag protection; webhooks with test delivery; push mirrors and the interval of pull mirrors, synced on demand |
+| 🤖 Agents | A page under your settings to connect coding agents: a Forgejo token form with the recommended permissions filled in, a skill (`SKILL.md`) for agents with a shell and an MCP configuration for clients without one, both for your instance; Verzweigt never sees the token |
 | 🔑 Secrets and runners | Actions secrets (names only, values never shown), variables and runners for a repository, an organization or yourself: add, replace, rename, delete; register a runner and get its configuration |
 | 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes, with lockfiles and generated files collapsed, large files loaded on expand and drawn 1,000 lines at a time, and diffs over 8 MB still listing their files; releases with notes and attachments |
 | 🎨 Interface | Light, dark or system; English and German; [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens; checked with axe in both modes and at phone width |
@@ -77,6 +78,10 @@ else.
   <tr>
     <td width="50%"><a href="docs/screenshots/pulls-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/pulls-dark.png"><img src="docs/screenshots/pulls-light.png" alt="Pull request list with checks, conflicts, review state and the quick filters Ready, Broken and Waiting for me"></picture></a><br><sub><b>Pull requests</b>: checks, conflicts and reviews per row, with quick filters</sub></td>
     <td width="50%"><a href="docs/screenshots/inbox-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Pull request inbox across repositories with groups, owner filter, quick filters and a keyboard shortcuts button"></picture></a><br><sub><b>Inbox</b>: open pull requests of every repository, worked through with the keyboard</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/agents-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/agents-dark.png"><img src="docs/screenshots/agents-light.png" alt="Connect agents page with the recommended token permissions, a skill for agents with a shell and an MCP configuration"></picture></a><br><sub><b>Agents</b>: token, skill and MCP configuration for coding agents</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
