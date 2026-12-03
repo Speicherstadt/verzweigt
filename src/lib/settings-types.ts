@@ -162,6 +162,8 @@ export const SETTINGS_FAILURES = [
   "signature_invalid",
   "image_invalid",
   "last_owner",
+  "org_has_repos",
+  "org_has_packages",
   "invalid",
   "unknown",
 ] as const;

@@ -1,6 +1,7 @@
 import {
   eventsFromApi,
   eventsToApi,
+  type HookScope,
   type PushMirror,
   type PushMirrorInput,
   type Webhook,
@@ -9,9 +10,19 @@ import {
 } from "../lib/webhooks.ts";
 import type { components } from "./forgejo/schema.gen.ts";
 
-/** Übersetzt Webhooks und Push-Mirrors eines Repos zwischen Forgejo und der Oberfläche */
+/** Übersetzt Webhooks und Push-Mirrors zwischen Forgejo und der Oberfläche */
 
 type S = components["schemas"];
+
+/**
+ * Der Pfad der API bis /hooks. Owner, Repo und Organisation sind vorher als Name geprüft (slugSchema), damit kein „..“
+ * aus dem Pfad führt; die Antworten sind auf beiden Ebenen dieselben (routers/api/v1/utils/hook.go).
+ */
+export function hooksBase(scope: HookScope): string {
+  return scope.kind === "repo"
+    ? `/repos/${encodeURIComponent(scope.owner)}/${encodeURIComponent(scope.repo)}/hooks`
+    : `/orgs/${encodeURIComponent(scope.org)}/hooks`;
+}
 
 export const toWebhook = (hook: S["Hook"]): Webhook => ({
   id: hook.id ?? 0,

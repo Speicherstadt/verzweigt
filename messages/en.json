@@ -889,6 +889,7 @@
   "actions_runner_remove_title": "Delete runner {name}?",
   "actions_runner_remove_text": "The runner can no longer connect and needs to be registered again.",
   "hooks_text": "Forgejo sends a request to these addresses when something happens in the repository.",
+  "hooks_text_org": "Forgejo sends a request to these addresses when something happens in any repository of the organization.",
   "hooks_empty": "No webhooks yet",
   "hooks_add": "Add webhook",
   "hooks_add_action": "Add webhook",
@@ -1133,5 +1134,12 @@
   "compare_nothing_title": "Nothing to compare",
   "compare_nothing_text": "{head} has no commits that {base} doesn't have.",
   "compare_fork_title": "Forks aren't supported here",
-  "compare_fork_text": "Verzweigt compares branches of this repository. Open pull requests from a fork in Forgejo."
+  "compare_fork_text": "Verzweigt compares branches of this repository. Open pull requests from a fork in Forgejo.",
+  "org_rename": "Rename organization",
+  "org_rename_text": "Forgejo redirects links with the old name until someone else takes it.",
+  "org_name_invalid": "Start with a letter or number; then letters, numbers, dashes, underscores and dots, not two in a row or at the end.",
+  "org_delete": "Delete organization",
+  "org_delete_text": "Only an organization without repositories and packages can be deleted. Its members, teams and webhooks go with it; this can't be undone.",
+  "settings_failed_org_has_repos": "The organization still owns repositories. Transfer or delete them first.",
+  "settings_failed_org_has_packages": "The organization still owns packages. Delete them first."
 }

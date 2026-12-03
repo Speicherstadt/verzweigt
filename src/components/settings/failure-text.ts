@@ -28,6 +28,8 @@ export const SETTINGS_FAILURE_TEXT: Record<SettingsFailure, () => string> = {
   signature_invalid: m.settings_failed_signature_invalid,
   image_invalid: m.settings_failed_image_invalid,
   last_owner: m.settings_failed_last_owner,
+  org_has_repos: m.settings_failed_org_has_repos,
+  org_has_packages: m.settings_failed_org_has_packages,
   invalid: m.settings_failed_invalid,
   unknown: m.settings_failed_unknown,
 };

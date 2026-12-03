@@ -6,13 +6,14 @@ import { m } from "~/paraglide/messages.js";
 import { webhooksQuery } from "~/queries/index.ts";
 
 export const Route = createFileRoute("/$owner/$repo/settings/hooks")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(webhooksQuery(params)),
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(webhooksQuery({ kind: "repo", ...params })),
   head: ({ params }) => pageTitle(m.settings_hooks(), `${params.owner}/${params.repo}`),
   component: WebhooksPage,
 });
 
 function WebhooksPage() {
-  const params = Route.useParams();
-  const { data: hooks } = useSuspenseQuery(webhooksQuery(params));
-  return <Webhooks repoKey={params} hooks={hooks} />;
+  const { owner, repo } = Route.useParams();
+  const scope = { kind: "repo", owner, repo } as const;
+  const { data: hooks } = useSuspenseQuery(webhooksQuery(scope));
+  return <Webhooks scope={scope} hooks={hooks} />;
 }

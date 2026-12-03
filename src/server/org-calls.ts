@@ -15,6 +15,7 @@ import { call, callNoContent, forgejo } from "./forgejo/client.ts";
 import type { Result } from "./forgejo/errors.ts";
 import {
   OWNERS_TEAM,
+  orgDeleteFailure,
   toEditOrgOption,
   toOrgMember,
   toOrgOptions,
@@ -74,6 +75,29 @@ export const uploadOrgAvatar = async (org: string, image: string): Promise<Setti
 
 export const deleteOrgAvatar = (org: string): Promise<SettingsResult> =>
   settingsCall(() => forgejo().DELETE("/orgs/{org}/avatar", { params: { path: { org } }, ...NO_CONTENT }));
+
+/** Forgejo legt eine Weiterleitung vom alten Namen an (renameUser in services/user/user.go) */
+export const renameOrg = (org: string, newName: string): Promise<SettingsResult> =>
+  settingsCall(() =>
+    forgejo().POST("/orgs/{org}/rename", { params: { path: { org } }, body: { new_name: newName }, ...NO_CONTENT }),
+  );
+
+/** Lehnt Forgejo ohne Grund ab, zählt Verzweigt Repos und Pakete nach (orgDeleteFailure) */
+export async function deleteOrg(org: string): Promise<SettingsResult> {
+  const result = await settingsCall(() =>
+    forgejo().DELETE("/orgs/{org}", { params: { path: { org } }, ...NO_CONTENT }),
+  );
+  if (result.ok || result.reason !== "unknown") return result;
+  const query = { limit: 1 };
+  const [repos, packages] = await Promise.all([
+    call(() => forgejo().GET("/orgs/{org}/repos", { params: { path: { org }, query } })),
+    call(() => forgejo().GET("/packages/{owner}", { params: { path: { owner: org }, query } })),
+  ]);
+  return {
+    ok: false,
+    reason: orgDeleteFailure(repos.ok ? repos.data.length : -1, packages.ok ? packages.data.length : -1),
+  };
+}
 
 /**
  * Ein Team über seinen Namen, ohne Groß und klein, aus der Liste aller Teams; die Suche (/teams/search) findet für

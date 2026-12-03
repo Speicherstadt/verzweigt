@@ -89,6 +89,14 @@ export const ORG_SETTINGS_SECTIONS = [
   { key: "members", to: "/org/$org/settings/members", forgejo: "members", label: m.org_members, icon: UserRound },
   { key: "teams", to: "/org/$org/settings/teams", forgejo: "teams", label: m.settings_teams, icon: Users },
   {
+    key: "hooks",
+    to: "/org/$org/settings/hooks",
+    forgejo: "hooks",
+    label: m.settings_hooks,
+    icon: Webhook,
+    ownerOnly: true,
+  },
+  {
     key: "actions",
     to: "/org/$org/settings/actions",
     forgejo: "actions",

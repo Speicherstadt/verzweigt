@@ -5,7 +5,7 @@ import { SEED } from "./seed.ts";
 import { createUser, OTHER_PASSWORD } from "./seed-settings.ts";
 
 /**
- * Profil, Mitglieder und Teams einer Organisation gegen das echte Forgejo. Jeder Test legt eine eigene Organisation
+ * Profil mit Gefahrenzone, Mitglieder, Teams und Webhooks einer Organisation gegen das echte Forgejo. Jeder Test legt eine eigene Organisation
  * mit alice als Owner an (und weitere Personen) und löscht sie am Ende; workshop und acme bleiben unberührt.
  */
 
@@ -174,6 +174,82 @@ test.describe("als Owner", () => {
     await cleanUp(org, [mate]);
   });
 
+  test("Webhooks der Organisation: anlegen, bearbeiten, löschen, ohne Test", async ({ page }) => {
+    const org = await aliceOrg("hooks");
+    const hooks = () => admin<{ id: number; events: string[]; active: boolean }[]>("GET", `/orgs/${org}/hooks`);
+    const url = `https://example.org/hooks/${org}`;
+    await page.goto(`/org/${org}/settings`);
+    await nav(page).getByRole("link", { name: "Webhooks" }).click();
+    await expect(page).toHaveURL(new RegExp(`/org/${org}/settings/hooks$`));
+    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
+      "href",
+      new RegExp(`/org/${org}/settings/hooks$`),
+    );
+    const panel = region(page, "Webhooks");
+    await expect(panel).toContainText("in any repository of the organization");
+    await expect(panel.getByText("No webhooks yet")).toBeVisible();
+
+    await panel.getByRole("button", { name: "Add webhook" }).click();
+    await panel.getByLabel("Target URL").fill(url);
+    await panel.getByLabel("Custom events").check();
+    await panel.getByRole("group", { name: "Repository" }).getByLabel("Repository created or deleted").check();
+    await panel.getByRole("button", { name: "Add webhook" }).click();
+    const row = panel.getByRole("listitem").filter({ hasText: url });
+    await expect(row).toContainText("2 events");
+    expect((await hooks())[0]?.events.sort()).toEqual(["push", "repository"]);
+    // Die API hat für Hooks einer Organisation keine Test-Zustellung (routers/api/v1/api.go)
+    await expect(row.getByRole("button", { name: `Test ${url}` })).toHaveCount(0);
+
+    await row.getByRole("button", { name: `Edit ${url}` }).click();
+    await panel.getByLabel("Active").uncheck();
+    await panel.getByRole("button", { name: "Save" }).click();
+    await expect(row).toContainText("Inactive");
+    expect((await hooks())[0]?.active).toBe(false);
+
+    await row.getByRole("button", { name: `Delete ${url}` }).click();
+    await confirm(page, "Delete");
+    await expect(panel.getByText("No webhooks yet")).toBeVisible();
+    expect(await hooks()).toEqual([]);
+    await cleanUp(org);
+  });
+
+  test("Gefahrenzone: Organisation umbenennen und löschen", async ({ page }) => {
+    const org = await aliceOrg("danger");
+    const renamed = `${org}-neu`;
+    await admin("POST", `/orgs/${org}/repos`, { name: "keep", private: true });
+    await page.goto(`/org/${org}/settings`);
+    const danger = region(page, "Danger zone");
+    const rename = danger.getByRole("form", { name: "Rename organization" });
+    const submitRename = rename.getByRole("button", { name: "Rename organization" });
+    await rename.getByLabel("New name").fill("bad--name");
+    await expect(rename.getByText(/not two in a row/)).toBeVisible();
+    await rename.getByLabel("New name").fill(SEED.org);
+    await expect(submitRename).toBeDisabled();
+    await rename.getByLabel(`Type ${org} to confirm`).fill(org);
+    // Forgejo antwortet mit 422 (RenameOrg in routers/api/v1/org/org.go)
+    await submitRename.click();
+    await expect(rename.getByRole("alert")).toHaveText("That name is already taken.");
+    await rename.getByLabel("New name").fill(renamed);
+    await submitRename.click();
+    await expect(page).toHaveURL(new RegExp(`/org/${renamed}/settings$`));
+    await expect(page.getByRole("main").getByRole("link", { name: renamed })).toBeVisible();
+    expect((await admin<{ name: string }>("GET", `/orgs/${renamed}`)).name).toBe(renamed);
+
+    // Mit Repo lehnt Forgejo ab (500 ohne Text); Verzweigt nennt den Grund
+    const remove = region(page, "Danger zone").getByRole("form", { name: "Delete organization" });
+    const submitDelete = remove.getByRole("button", { name: "Delete organization" });
+    await expect(submitDelete).toBeDisabled();
+    await remove.getByLabel(`Type ${renamed} to confirm`).fill(renamed);
+    await submitDelete.click();
+    await expect(remove.getByRole("alert")).toHaveText(
+      "The organization still owns repositories. Transfer or delete them first.",
+    );
+    await admin("DELETE", `/repos/${renamed}/keep`);
+    await submitDelete.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(admin("GET", `/orgs/${renamed}`)).rejects.toThrow(/404/);
+  });
+
   test("Mitglieder: Owner entfernt jemanden und macht sich sichtbar", async ({ page }) => {
     const org = await aliceOrg("members");
     const login = await createUser(admin, "member");
@@ -205,7 +281,9 @@ test.describe("als Owner", () => {
   });
 });
 
-test("Mitglied ohne Owner: sieht Mitglieder und eigene Teams lesend, Profil und Actions nicht", async ({ page }) => {
+test("Mitglied ohne Owner: sieht Mitglieder und eigene Teams lesend, Profil, Webhooks und Actions nicht", async ({
+  page,
+}) => {
   const org = await aliceOrg("readonly");
   const login = await createUser(admin, "reader");
   const readers = await admin<{ id: number }>("POST", `/orgs/${org}/teams`, {
@@ -244,6 +322,8 @@ test("Mitglied ohne Owner: sieht Mitglieder und eigene Teams lesend, Profil und 
   await page.goto(`/org/${org}/settings`);
   await expect(page).toHaveURL(new RegExp(`/org/${org}/settings/members$`));
   await page.goto(`/org/${org}/settings/actions`);
+  await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
+  await page.goto(`/org/${org}/settings/hooks`);
   await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
   await page.goto(`/org/${org}/settings/teams/others`);
   await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();

@@ -1,7 +1,22 @@
 /**
- * Webhooks und Mirrors eines Repos, gemeinsam für Server und Browser. Die Ereignisse folgen der API
- * (addHook und editHook in routers/api/v1/utils/hook.go), die Abstände von Mirrors Go-Dauern (time.ParseDuration).
+ * Webhooks eines Repos oder einer Organisation und Mirrors eines Repos, gemeinsam für Server und Browser. Die
+ * Ereignisse folgen der API (addHook und editHook in routers/api/v1/utils/hook.go, für beide Ebenen dieselben), die
+ * Abstände von Mirrors Go-Dauern (time.ParseDuration).
  */
+
+/** Wo Webhooks liegen: an einem Repo (/repos/{owner}/{repo}/hooks) oder an einer Organisation (/orgs/{org}/hooks) */
+export type HookScope = { kind: "repo"; owner: string; repo: string } | { kind: "org"; org: string };
+
+/** Schlüssel der Liste in TanStack Query, neben den übrigen Einstellungen der Ebene */
+export function hookScopeKey(scope: HookScope): readonly string[] {
+  return scope.kind === "repo" ? ["settings", scope.owner, scope.repo, "hooks"] : ["org-settings", scope.org, "hooks"];
+}
+
+/**
+ * Eine Test-Zustellung gibt es nur am Repo (POST /repos/{owner}/{repo}/hooks/{id}/tests); unter /orgs/{org}/hooks
+ * fehlt sie (routers/api/v1/api.go, routers/api/v1/org/hook.go), ebenso im Forgejo-UI der Organisation
+ */
+export const canTestHooks = (scope: HookScope): scope is Extract<HookScope, { kind: "repo" }> => scope.kind === "repo";
 
 /** Arten, die Verzweigt anlegt und bearbeitet; sie brauchen nur Adresse, Format und Secret. Andere zeigt die Liste. */
 export const HOOK_TYPES = ["forgejo", "gitea"] as const;

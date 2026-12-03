@@ -90,6 +90,7 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "org-settings-teams", path: "/org/workshop/settings/teams" },
     { name: "org-settings-team", path: "/org/workshop/settings/teams/reviewers" },
     { name: "org-settings-actions", path: "/org/workshop/settings/actions" },
+    { name: "org-settings-hooks", path: "/org/workshop/settings/hooks" },
     // Konto von alice: nur lesend, Änderungen prüft e2e/settings-account.spec.ts mit eigenen Personen
     { name: "user-settings-profile", path: "/user/settings" },
     { name: "user-settings-emails", path: "/user/settings/emails" },

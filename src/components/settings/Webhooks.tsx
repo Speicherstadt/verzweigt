@@ -1,6 +1,7 @@
 import { Webhook as WebhookIcon } from "lucide-react";
 import { useState } from "react";
-import { eventMode, type Webhook } from "~/lib/webhooks.ts";
+import type { Page } from "~/lib/forgejo-links.ts";
+import { canTestHooks, eventMode, type HookScope, hookScopeKey, type Webhook } from "~/lib/webhooks.ts";
 import { m } from "~/paraglide/messages.js";
 import { deleteWebhook, testWebhook } from "~/server/fns/webhooks.ts";
 import { EmptyState } from "../EmptyState.tsx";
@@ -8,10 +9,8 @@ import { OpenInForgejo } from "../OpenInForgejo.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { ConfirmButton, SettingsPanel } from "./SettingsPanel.tsx";
-import { useSettingsAction } from "./use-settings-action.ts";
+import { useScopedAction } from "./use-settings-action.ts";
 import { WebhookForm } from "./WebhookForm.tsx";
-
-type RepoKey = { owner: string; repo: string };
 
 function eventsSummary(hook: Webhook): string {
   const mode = eventMode(hook.events);
@@ -20,22 +19,30 @@ function eventsSummary(hook: Webhook): string {
   return m.hooks_events_count({ count: hook.events.length });
 }
 
+/** Die Seite eines Hooks im Forgejo-UI: /{owner}/{repo}/settings/hooks/{id} oder /org/{org}/settings/hooks/{id} */
+const forgejoHookPage = (scope: HookScope, id: number): Page =>
+  scope.kind === "repo"
+    ? { kind: "settings", owner: scope.owner, repo: scope.repo, section: `hooks/${id}` }
+    : { kind: "org-settings", org: scope.org, section: `hooks/${id}` };
+
 /**
- * Webhooks des Repos: Liste, anlegen, bearbeiten (in der Zeile), testen, löschen. Andere Arten als Forgejo und Gitea
- * (Slack, Matrix …) und Hooks für alle Ereignisse öffnen zum Bearbeiten Forgejo (webhookEditable). Den Verlauf der Zustellungen hat nur
- * das Forgejo-UI (/settings/hooks/{id}), die API liefert ihn nicht.
+ * Webhooks eines Repos oder einer Organisation: Liste, anlegen, bearbeiten (in der Zeile), testen (nur am Repo,
+ * canTestHooks), löschen. Andere Arten als Forgejo und Gitea (Slack, Matrix …) und Hooks für alle Ereignisse öffnen
+ * zum Bearbeiten Forgejo (webhookEditable). Den Verlauf der Zustellungen hat nur das Forgejo-UI (…/settings/hooks/{id}),
+ * die API liefert ihn nicht.
  */
-export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[] }) {
+export function Webhooks({ scope, hooks }: { scope: HookScope; hooks: Webhook[] }) {
   // 0 legt einen neuen an, sonst die ID des Hooks, der gerade bearbeitet wird
   const [editing, setEditing] = useState<number | null>(null);
-  const remove = useSettingsAction(repoKey, (id: number) => deleteWebhook({ data: { ...repoKey, id } }));
-  const test = useSettingsAction(repoKey, (id: number) => testWebhook({ data: { ...repoKey, id } }));
+  const keys = [hookScopeKey(scope)];
+  const remove = useScopedAction(keys, (id: number) => deleteWebhook({ data: { scope, id } }));
+  const test = useScopedAction(keys, (id: number) => testWebhook({ data: { scope, id } }));
   const adding = editing === 0;
   const error = remove.error ?? test.error;
   return (
     <SettingsPanel
       title={m.settings_hooks()}
-      description={m.hooks_text()}
+      description={scope.kind === "org" ? m.hooks_text_org() : m.hooks_text()}
       actions={
         adding ? null : (
           <Button size="sm" onClick={() => setEditing(0)}>
@@ -46,7 +53,7 @@ export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[
     >
       {adding ? (
         <div className="border-b border-border">
-          <WebhookForm repoKey={repoKey} hook={null} onClose={() => setEditing(null)} />
+          <WebhookForm scope={scope} hook={null} onClose={() => setEditing(null)} />
         </div>
       ) : null}
       {hooks.length === 0 && !adding ? (
@@ -56,7 +63,7 @@ export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[
           {hooks.map((hook) =>
             editing === hook.id ? (
               <li key={hook.id}>
-                <WebhookForm repoKey={repoKey} hook={hook} onClose={() => setEditing(null)} />
+                <WebhookForm scope={scope} hook={hook} onClose={() => setEditing(null)} />
               </li>
             ) : (
               <li key={hook.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
@@ -76,15 +83,17 @@ export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[
                     ) : null}
                   </span>
                 </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  aria-label={m.hooks_test_named({ url: hook.url })}
-                  disabled={test.mutation.isPending}
-                  onClick={() => test.mutation.mutate(hook.id)}
-                >
-                  {m.hooks_test()}
-                </Button>
+                {canTestHooks(scope) ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label={m.hooks_test_named({ url: hook.url })}
+                    disabled={test.mutation.isPending}
+                    onClick={() => test.mutation.mutate(hook.id)}
+                  >
+                    {m.hooks_test()}
+                  </Button>
+                ) : null}
                 {hook.editable ? (
                   <Button
                     variant="outline"
@@ -96,7 +105,7 @@ export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[
                   </Button>
                 ) : (
                   <OpenInForgejo
-                    page={{ kind: "settings", ...repoKey, section: `hooks/${hook.id}` }}
+                    page={forgejoHookPage(scope, hook.id)}
                     label={m.edit_in_forgejo()}
                     aria-label={m.edit_in_forgejo_named({ name: hook.url })}
                   />

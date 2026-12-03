@@ -29,6 +29,15 @@ export type OrgOptions = {
 
 export type OrgProfile = { login: string; avatar: string; options: OrgOptions };
 
+/**
+ * Ein Name, den Forgejo einer Organisation gibt (IsValidUsername in modules/validation/helpers.go, MaxSize(40) in
+ * CreateOrgOption): Buchstabe oder Ziffer am Anfang, danach auch „-“, „_“ und „.“, aber nicht doppelt und nicht am
+ * Ende. Punkte erlaubt Forgejo nur mit ALLOW_DOTS_IN_USERNAMES (Standard); sonst lehnt es den Namen selbst ab.
+ */
+export function isOrgName(name: string): boolean {
+  return name.length <= 40 && /^[\da-zA-Z][-.\w]*$/.test(name) && !/[-._]{2,}|[-._]$/.test(name);
+}
+
 /** Längen wie EditOrgOption (binding:"MaxSize(…)") */
 export const ORG_LIMITS = { fullName: 100, email: 255, description: 255, website: 255, location: 50 } as const;
 
