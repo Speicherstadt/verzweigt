@@ -56,6 +56,7 @@ of the roadmap](ROADMAP.md)); every page links to the same page in Forgejo for e
 | 🐞 Issues | Lists with open/closed, search and filters by label and milestone; your issues across repositories; open, comment with Markdown preview, edit, close and reopen; labels and milestones; milestone progress |
 | 🔀 Pull requests | Lists with the same filters; conversation with reviews and checks, commits and files; comments on lines with replies, reviews that comment, approve or request changes; merge, rebase, squash or fast-forward, as the repository allows; conflicts and drafts marked |
 | ⚙️ Actions | Workflow runs with filters by workflow and status; jobs with their steps and logs (colours kept, live while running); re-run a run or a single job, cancel a run |
+| 🛠️ Settings | For repository admins: description, visibility, features, merge styles and default branch; rename, transfer (accept or decline incoming ones), archive; collaborators and teams, deploy keys, branch and tag protection |
 | 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes; releases with notes and attachments |
 | 🎨 Interface | Light, dark or system; English and German; [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens; checked with axe in both modes and at phone width |
 | 🔒 Operation | One container for amd64 and arm64, [Compose and Podman Quadlet](https://speicherstadt.github.io/verzweigt/installation.html), health check, [hardened defaults](https://speicherstadt.github.io/verzweigt/security.html) |
@@ -77,7 +78,7 @@ of the roadmap](ROADMAP.md)); every page links to the same page in Forgejo for e
 
 | | What it is | Where Verzweigt differs |
 |---|---|---|
-| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | Verzweigt covers code, issues, pull requests and Actions so far, faster to navigate and modern in look; Forgejo stays reachable |
+| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | Verzweigt covers code, issues, pull requests, Actions and repository settings so far, faster to navigate and modern in look; Forgejo stays reachable |
 | [Gitea](https://about.gitea.com) | The project Forgejo forked from, with a similar interface | Verzweigt is a front end, not a forge; it is tested against Forgejo |
 | [GitHub](https://github.com) | Hosted forge with a polished interface | Verzweigt brings a similar experience to a forge you host yourself |
 
@@ -105,8 +106,9 @@ next to it, for example on its own subdomain.
 
 Yes: sign in with your Forgejo account once the instance has an OAuth2 application for
 Verzweigt ([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). With write access
-you can also re-run and cancel Forgejo Actions runs. Settings follow in phase 4 ([roadmap](ROADMAP.md)); until then
-every page links to the same page in Forgejo.
+you can also re-run and cancel Forgejo Actions runs, and as a repository admin change its settings and access.
+Secrets, runners and webhooks follow in phase 4 ([roadmap](ROADMAP.md)); until then every page links to the same page
+in Forgejo.
 </details>
 
 <details>

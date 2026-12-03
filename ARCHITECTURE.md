@@ -137,6 +137,30 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   Verzweigt zeigt die Knöpfe deshalb bei Schreibrecht auf das Repo (`permissions.push`) und bildet Ablehnungen auf
   eigene Texte ab (`actionFailure`).
 
+### Einstellungen
+
+- **Nur für Admins.** Der Bereich `/$owner/$repo/settings` prüft im Layout (`settings/route.tsx`) die Anmeldung und
+  `permissions.admin` des Repos (`canAdmin`); sonst 404 wie in Forgejo (`RequireRepoAdmin`). Die Unterseiten stehen an
+  einer Stelle (`SETTINGS_SECTIONS` in `src/components/settings/sections.ts`): Navigation, Reihenfolge und „In Forgejo
+  öffnen“. Eine neue Unterseite ist ein Eintrag dort und eine Route daneben.
+- **Allgemein** schreibt über `PATCH /repos/{owner}/{repo}`, ein Formular je Abschnitt. Jedes schickt nur die Felder,
+  die sich geändert haben (`changedOptions` in `src/lib/repo-settings.ts`): `has_issues: true` ohne `external_tracker`
+  schaltete sonst einen externen Tracker auf den eingebauten um (`updateRepoUnits` in `routers/api/v1/repo/repo.go`).
+  Angeboten wird nur, was das Repository in der API auch zurückgibt; `allow_manual_merge` und
+  `autodetect_manual_merge` fehlen dort und deshalb in Verzweigt. Nach dem Speichern lädt die Seite neu.
+- **Übertragen** darf nur, wer das Repo besitzt (`reqOwner`): die Person selbst, Owner der Organisation
+  (`GET /users/{username}/orgs/{org}/permissions`) oder Administratoren der Instanz. Forgejo überträgt sofort oder
+  lässt das Ziel zustimmen (`StartRepositoryTransfer`). Annehmen und Ablehnen zeigt der Repo-Kopf, wenn das Ziel das Repo
+  sehen kann; ohne Lesezugriff antwortet die API dem Ziel mit 404 (`RepoAccess` vor `acceptOrRejectRepoTransfer`).
+  Die Person, die überträgt, kann über die API nicht zurücknehmen; ablehnen darf nur das Ziel.
+- **Zugriff:** Mitarbeitende mit ihrem Recht (je Person `GET /collaborators/{name}/permission`), Teams nur bei
+  Organisationen (`/repos/{owner}/{repo}/teams`; ändern dürfen Repo-Admins nur, wenn die Organisation
+  `repo_admin_change_team_access` erlaubt), Deploy Keys, Branch-Schutz (`/branch_protections`, der Regelname lässt sich
+  nicht ändern) und Tag-Schutz. In den Listen der Regeln bearbeitet Verzweigt Benutzernamen; Teams und die Listen für
+  Merge und Zustimmung lässt es beim Speichern unverändert.
+- **Ablehnungen** von Forgejo (403, 404, 409, 422, 423) werden über die Meldung auf eigene Gründe abgebildet
+  (`settingsFailure` in `src/server/settings.ts`); die rohe Meldung erscheint nie.
+
 ### Theming
 
 Alle Farben, Radien, Schatten und Schriften sind CSS-Variablen in `src/styles/themes/`. Ein Theme ist eine Datei mit
@@ -196,7 +220,7 @@ deploy/             compose.yml und Podman-Quadlet
 - **Vitest** für die reinen Funktionen: Routen-Parser (`ref` und Pfad aus dem Splat), Zeilenbereiche (`#L10-L20`),
   Formatierer, Links nach Forgejo, Content-Types der Rohdateien, CSP, Sanitizer.
 - **Playwright** gegen ein echtes Forgejo im Container mit Testdaten aus der API (Ordner, Markdown, Code, Binärdatei,
-  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, Workflows für Actions mit einem Forgejo-Runner), keine Mocks;
+  Branches, Tags, Releases mit Anhang, ein großer Diff, ein Mirror, Issues mit Labels und Meilensteinen, Pull Requests mit Review, Konflikt und Merge, Workflows für Actions mit einem Forgejo-Runner, ein Repo mit Einstellungen und Regeln), keine Mocks;
   angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in

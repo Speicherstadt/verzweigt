@@ -27,7 +27,7 @@ all settings [Configuration](configuration.md).
 ## What it does today
 
 Verzweigt covers code, issues and pull requests (phases 1 to 3 of the [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md))
-and Forgejo Actions:
+Forgejo Actions and repository settings:
 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
 - **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
@@ -43,8 +43,12 @@ and Forgejo Actions:
   submit a review that comments, approves or requests changes; merge in the styles the repository allows.
 - **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
   while a run is in progress; re-run a run or a single job, or cancel it.
+- **Manage a repository** as its admin: description, website, visibility and template; which features are on; merge
+  styles and other pull request defaults; the default branch; rename, transfer and archive. Add collaborators with
+  read, write or admin access and, in organisations, teams; deploy keys; rules for protected branches (who may push,
+  required approvals, status checks, signed commits, protected files) and protected tags.
 
-Repository settings, secrets and runners follow in the next phase. Until then every page links to the same page in
+Secrets, variables, runners, webhooks and push mirrors follow in the next phase. Until then every page links to the same page in
 Forgejo.
 
 ## How it works
