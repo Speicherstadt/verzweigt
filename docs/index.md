@@ -40,7 +40,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Work on issues**: lists with filters, your issues across repositories, opening, commenting with preview, editing,
   closing, labels and milestones.
 - **Review pull requests**: conversation with reviews and checks, commits, files with comments on lines and replies;
-  submit a review that comments, approves or requests changes; merge in the styles the repository allows.
+  submit a review that comments, approves or requests changes, or approve with one click from the header; merge in
+  the styles the repository allows.
 - **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
   while a run is in progress; re-run a run or a single job, or cancel it.
 - **Manage a repository** as its admin: description, website, visibility and template; which features are on; merge

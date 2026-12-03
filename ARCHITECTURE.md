@@ -112,6 +112,11 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   und lassen sich verwerfen. Scheitert das Absenden, entfernt Verzweigt die Kommentare, die Forgejo bis dahin im
   ausstehenden Review angelegt hat (`src/server/pending-review.ts`); sonst gingen sie beim nächsten Review doppelt
   hinaus. Die ausstehenden Reviews von Forgejo (`PENDING`) nutzt Verzweigt sonst nicht.
+- **Zustimmen mit einem Klick** im Kopf des Pull Requests schickt ein Review `APPROVED` ohne Text über dieselbe
+  Server-Funktion. Liegen Entwürfe in `sessionStorage`, führt der Klick zu den Dateien und öffnet den Review-Dialog mit
+  vorgewählter Zustimmung (`?review=approve`), damit sie mitgehen. Forgejo lehnt nur die Zustimmung zum eigenen Pull
+  Request ab; den Knopf gibt es trotzdem nur mit Schreibrecht am offenen Pull Request, wo die Zustimmung offiziell
+  zählt, und nach der eigenen, nicht veralteten Zustimmung steht dort ihr Stand (`quickApproval` in `src/lib/reviews.ts`).
 - **Merge** mit den Varianten, die das Repo erlaubt, und `head_commit_id`, damit ein neuer Push nicht unbemerkt
   mitgemergt wird; die Fehlermeldungen von Forgejo werden auf eigene Texte abgebildet (`mergeFailure` in
   `src/server/pulls.ts`).
