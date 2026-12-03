@@ -46,11 +46,10 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 
 ## Phase 4: Betrieb
 
-Umgesetzt; was die API nicht kann, öffnet Forgejo (unten unter „Grenzen der API“). Secrets,
-Variablen und Runner eines Repos verwalten über die API nur seine Owner; Admins bekommen den Weg ins Forgejo-UI.
-Bewusst weggelassen: Webhooks anderer Arten als Forgejo und Gitea (Slack, Matrix und Co. brauchen eigene Felder; die
-Liste zeigt sie, bearbeitet werden sie in Forgejo), ihr Authorization-Header, Push-Mirrors über SSH und mit
-Branch-Filter, das seit Forgejo 15 veraltete Registrierungstoken für Runner.
+Umgesetzt; was die API nicht kann, öffnet Forgejo (unten unter „Grenzen der API“). Bewusst weggelassen: Webhooks
+anderer Arten als Forgejo und Gitea (Slack, Matrix und Co. brauchen eigene Felder; die Liste zeigt sie, bearbeitet
+werden sie in Forgejo), ihr Authorization-Header, Push-Mirrors über SSH und mit Branch-Filter, das seit Forgejo 15
+veraltete Registrierungstoken für Runner.
 
 - Forgejo Actions: Läufe, Jobs und Logs, neu starten und abbrechen
 - Secrets, Variablen und Runner für Repo, Organisation und Nutzer
