@@ -95,7 +95,11 @@ export function Webhooks({ repoKey, hooks }: { repoKey: RepoKey; hooks: Webhook[
                     {m.settings_edit()}
                   </Button>
                 ) : (
-                  <OpenInForgejo page={{ kind: "settings", ...repoKey, section: `hooks/${hook.id}` }} />
+                  <OpenInForgejo
+                    page={{ kind: "settings", ...repoKey, section: `hooks/${hook.id}` }}
+                    label={m.edit_in_forgejo()}
+                    aria-label={m.edit_in_forgejo_named({ name: hook.url })}
+                  />
                 )}
                 <ConfirmButton
                   title={m.hooks_remove_title()}

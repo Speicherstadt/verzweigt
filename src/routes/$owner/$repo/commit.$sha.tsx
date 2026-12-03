@@ -4,8 +4,8 @@ import { z } from "zod";
 import { Avatar } from "~/components/Avatar.tsx";
 import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { DiffViewer } from "~/components/DiffViewer.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
+import type { Page } from "~/lib/forgejo-links.ts";
 import { commitBody, commitTitle, shortSha } from "~/lib/format.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
@@ -18,7 +18,8 @@ export const Route = createFileRoute("/$owner/$repo/commit/$sha")({
   search: { middlewares: [stripSearchParams({ view: "unified" as const })] },
   loader: async ({ context, params }) => {
     const commit = await context.queryClient.ensureQueryData(commitQuery(params));
-    return { title: commitTitle(commit.message) };
+    const forgejoPage: Page = { kind: "commit", owner: params.owner, repo: params.repo, sha: commit.sha };
+    return { title: commitTitle(commit.message), forgejoPage };
   },
   head: ({ loaderData, params }) =>
     pageTitle(loaderData?.title, loaderData ? `${params.owner}/${params.repo}` : undefined),
@@ -34,12 +35,9 @@ function CommitPage() {
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <section className="rounded-xl border border-border bg-surface" aria-labelledby="commit-title">
         <div className="flex flex-col gap-2 px-5 py-4">
-          <div className="flex flex-wrap items-start gap-3">
-            <h2 id="commit-title" className="min-w-0 flex-1 text-lg font-semibold">
-              {commitTitle(commit.message)}
-            </h2>
-            <OpenInForgejo page={{ kind: "commit", owner: params.owner, repo: params.repo, sha: commit.sha }} />
-          </div>
+          <h2 id="commit-title" className="min-w-0 text-lg font-semibold">
+            {commitTitle(commit.message)}
+          </h2>
           {body ? <pre className="whitespace-pre-wrap font-sans text-subtle-foreground">{body}</pre> : null}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border bg-muted/40 px-5 py-3 text-[13px]">

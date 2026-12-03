@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { bigDiffSha } from "./data.ts";
+import { FORGEJO_URL } from "./ports.ts";
 import { SEED } from "./seed.ts";
 
 /** Die Seiten aus Phase 1 gegen das echte Forgejo mit den Testdaten aus e2e/seed.ts */
@@ -135,6 +136,34 @@ test("Releases mit Notizen und Anhang", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Version 1.0.0" })).toBeVisible();
   await expect(page.getByRole("link", { name: "checksums.txt" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Highlights" })).toBeVisible();
+});
+
+test("„In Forgejo öffnen“ steht einmal je Seite, im Kopf, mit dem Ziel der Unterseite", async ({ page }) => {
+  const sha = await bigDiffSha();
+  const repo = `${FORGEJO_URL}/acme/showcase`;
+  const pages: [string, string][] = [
+    ["/acme/showcase", repo],
+    ["/acme/showcase/tree/main/src", `${repo}/src/branch/main/src`],
+    ["/acme/showcase/tree/v1.0.0", `${repo}/src/tag/v1.0.0`],
+    [`/acme/showcase/blob/${SEED.branch}/feature/notes.md`, `${repo}/src/branch/feature/nested-name/feature/notes.md`],
+    ["/acme/showcase/commits/main/src/main.ts", `${repo}/commits/branch/main/src/main.ts`],
+    [`/acme/showcase/commit/${sha}`, `${repo}/commit/${sha}`],
+    ["/acme/showcase/releases", `${repo}/releases`],
+  ];
+  for (const [path, target] of pages) {
+    await page.goto(path);
+    const links = page.getByRole("link", { name: "Open in Forgejo" });
+    await expect(links, path).toHaveCount(1);
+    await expect(links, path).toHaveAttribute("href", target);
+    await expect(page.locator("header").getByRole("link", { name: "Open in Forgejo" }), path).toBeVisible();
+  }
+  // Auch nach einem Wechsel ohne Neuladen zeigt der Kopf auf die neue Seite
+  await page.getByRole("link", { name: "Code", exact: true }).click();
+  await page.getByRole("link", { name: /^src\b/ }).click();
+  await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
+    "href",
+    `${repo}/src/branch/main/src`,
+  );
 });
 
 test("Mirror zeigt Kennzeichen und Quelle", async ({ page }) => {

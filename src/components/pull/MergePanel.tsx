@@ -128,7 +128,7 @@ export function MergePanel({ owner, repo, page }: { owner: string; repo: string;
           <p className="font-medium">{m.merge_conflict()}</p>
           <p className="text-muted-foreground">{m.merge_conflict_text()}</p>
           <div>
-            <OpenInForgejo page={{ kind: "pull", owner, repo, number: pull.number }} />
+            <OpenInForgejo page={{ kind: "pull", owner, repo, number: pull.number }} label={m.resolve_in_forgejo()} />
           </div>
         </Row>
       ) : (

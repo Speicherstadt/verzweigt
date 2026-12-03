@@ -293,7 +293,9 @@ richtige Variante ausliefert).
 
 ### Abgrenzung
 
-Was Verzweigt (noch) nicht kann, verlinkt auf dieselbe Seite im Forgejo-UI. Jede Seite hat „In Forgejo öffnen“.
+Was Verzweigt (noch) nicht kann, verlinkt auf dieselbe Seite im Forgejo-UI. Jede Seite hat „In Forgejo öffnen“
+genau einmal; in einem Repo steht es im Kopf (`useForgejoPage` in `src/components/RepoHeader.tsx`), und Seiten, die
+Ref oder SHA erst beim Laden kennen, geben das Ziel aus ihrem Loader als `forgejoPage` mit.
 Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgejo-links.ts`).
 
 ### Sicherheit

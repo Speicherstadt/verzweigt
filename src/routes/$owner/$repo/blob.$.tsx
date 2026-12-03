@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { BlobView } from "~/components/BlobView.tsx";
 import { PathHeader } from "~/components/PathHeader.tsx";
+import type { Page } from "~/lib/forgejo-links.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { blobQuery } from "~/queries/index.ts";
 
@@ -10,7 +11,15 @@ export const Route = createFileRoute("/$owner/$repo/blob/$")({
   loader: async ({ context, params }) => {
     const blob = await context.queryClient.ensureQueryData(blobQuery({ ...params, splat: params._splat ?? "" }));
     if (blob.isDir) throw redirect({ to: "/$owner/$repo/tree/$", params });
-    return { title: blob.path };
+    const forgejoPage: Page = {
+      kind: "blob",
+      owner: params.owner,
+      repo: params.repo,
+      ref: blob.ref.ref,
+      refKind: blob.ref.kind,
+      path: blob.path,
+    };
+    return { title: blob.path, forgejoPage };
   },
   head: ({ loaderData, params }) =>
     pageTitle(loaderData?.title, loaderData ? `${params.owner}/${params.repo}` : undefined),

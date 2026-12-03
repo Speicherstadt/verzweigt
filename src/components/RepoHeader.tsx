@@ -1,4 +1,4 @@
-import { Link, useLocation, useMatchRoute } from "@tanstack/react-router";
+import { Link, useLocation, useMatches, useMatchRoute } from "@tanstack/react-router";
 import { Archive, BookMarked, GitFork, Globe, Lock } from "lucide-react";
 import { RUN_STATUSES, type RunStatus } from "~/lib/action-types.ts";
 import type { Page } from "~/lib/forgejo-links.ts";
@@ -100,17 +100,21 @@ function RepoBadges({ repo }: { repo: Repo }) {
 }
 
 /**
- * „In Forgejo öffnen“ im Kopf zeigt auf die Unterseite, auf der man ist, wo Forgejo dieselbe hat; die Seiten der Issues
- * und Pull Requests brauchen so keinen zweiten Link. Die übrigen Seiten haben ihren eigenen mit Ref und Pfad.
+ * „In Forgejo öffnen“ steht einmal je Seite, hier im Kopf, und zeigt auf die Unterseite, auf der man ist, wo Forgejo
+ * dieselbe hat. Ordner, Dateien, Verlauf und Commit kennen Ref, Art des Refs und SHA erst nach dem Laden; ihr Loader
+ * gibt die Seite deshalb in seinen Daten als `forgejoPage` mit.
  */
 function useForgejoPage(params: { owner: string; repo: string }): Page {
   const matchRoute = useMatchRoute();
   const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
+  const loaded = useMatches({ select: (matches) => matches.map(forgejoPageOf).findLast(Boolean) });
+  if (loaded) return loaded;
   const issue = matchRoute({ to: "/$owner/$repo/issues/$number" });
   if (issue && /^\d+$/.test(issue.number)) return { kind: "issue", ...params, number: Number(issue.number) };
   if (matchRoute({ to: "/$owner/$repo/issues/new" })) return { kind: "new-issue", ...params };
   if (matchRoute({ to: "/$owner/$repo/issues" })) return { kind: "issues", ...params };
   if (matchRoute({ to: "/$owner/$repo/milestones" })) return { kind: "milestones", ...params };
+  if (matchRoute({ to: "/$owner/$repo/releases" })) return { kind: "releases", ...params };
   const pull = matchRoute({ to: "/$owner/$repo/pulls/$number", fuzzy: true });
   if (pull && /^\d+$/.test(pull.number)) {
     const number = Number(pull.number);
@@ -134,4 +138,9 @@ function useForgejoPage(params: { owner: string; repo: string }): Page {
     return { kind: "actions", ...params, workflow, status };
   }
   return { kind: "repo", ...params };
+}
+
+function forgejoPageOf(match: { loaderData?: unknown }): Page | undefined {
+  const data = match.loaderData;
+  return data && typeof data === "object" && "forgejoPage" in data ? (data.forgejoPage as Page) : undefined;
 }

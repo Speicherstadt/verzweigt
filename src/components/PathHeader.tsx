@@ -5,10 +5,9 @@ import type { RefInfo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Breadcrumbs } from "./Breadcrumbs.tsx";
 import { GoToFile } from "./FileFinder.tsx";
-import { OpenInForgejo } from "./OpenInForgejo.tsx";
 import { RefPicker } from "./RefPicker.tsx";
 
-/** Zeile über Ordner und Dateien: Ref-Auswahl, Brotkrumen, Dateisuche, Verlauf, In Forgejo öffnen */
+/** Zeile über Ordner und Dateien: Ref-Auswahl, Brotkrumen, Dateisuche, Verlauf */
 export function PathHeader({
   owner,
   repo,
@@ -36,7 +35,6 @@ export function PathHeader({
           <History aria-hidden="true" className="size-3.5" />
           {m.history()}
         </Link>
-        <OpenInForgejo page={{ kind, owner, repo, ref: gitRef.ref, refKind: gitRef.kind, path }} />
       </div>
     </div>
   );

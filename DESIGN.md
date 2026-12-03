@@ -63,7 +63,10 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Kürzel, die einen Knopf ersetzen, zeigen ihn mit `<kbd>` im Knopf, ab `md` („Go to file“ mit `t` neben der
   Ref-Auswahl); auf dem Telefon bleibt der Knopf allein.
 - „In Forgejo öffnen“ einmal je Seite: im Repo-Kopf zeigt es auf die Unterseite (`useForgejoPage`), wo Forgejo dieselbe
-  hat.
+  hat (Ordner und Datei mit Ref, Verlauf, Commit, Releases, Issues, Pull Requests, Actions, Einstellungen); keine
+  Unterseite setzt einen zweiten. Ein Hinweis auf einen Schritt, der nur in Forgejo geht, verlinkt am Hinweis und nennt
+  den Schritt („In Forgejo lösen“, „Ganzes Log in Forgejo“, „In Forgejo bearbeiten“), damit sich die Links
+  unterscheiden.
 - Schreiben: Strg+Enter sendet, Esc bricht das Bearbeiten ab; ungespeicherter Text fragt vor dem Verlassen nach.
 - Befehlspalette (⌘K / Strg+K) und die Suche in der Seitenleiste sind derselbe Dialog.
 - Stand eines Pull Requests in der Liste als Zeile unter der Meta-Zeile: je Merkmal Symbol und sichtbarer Kurztext

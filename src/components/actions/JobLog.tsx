@@ -84,7 +84,10 @@ export function JobLog({
           {data.truncated ? (
             <div className="flex flex-wrap items-center gap-3 border-b border-border bg-warning px-4 py-2.5 text-warning-foreground">
               <p className="flex-1">{m.actions_log_truncated()}</p>
-              <OpenInForgejo page={{ kind: "action-run", owner, repo, number, job: jobIndex }} />
+              <OpenInForgejo
+                page={{ kind: "action-run", owner, repo, number, job: jobIndex }}
+                label={m.full_log_in_forgejo()}
+              />
             </div>
           ) : null}
           <VirtualList

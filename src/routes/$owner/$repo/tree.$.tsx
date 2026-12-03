@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileList } from "~/components/FileList.tsx";
 import { PathHeader } from "~/components/PathHeader.tsx";
+import type { Page } from "~/lib/forgejo-links.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { treeQuery } from "~/queries/index.ts";
@@ -10,7 +11,15 @@ import { treeQuery } from "~/queries/index.ts";
 export const Route = createFileRoute("/$owner/$repo/tree/$")({
   loader: async ({ context, params }) => {
     const tree = await context.queryClient.ensureQueryData(treeQuery({ ...params, splat: params._splat ?? "" }));
-    return { title: tree.path || tree.ref.ref };
+    const forgejoPage: Page = {
+      kind: "tree",
+      owner: params.owner,
+      repo: params.repo,
+      ref: tree.ref.ref,
+      refKind: tree.ref.kind,
+      path: tree.path,
+    };
+    return { title: tree.path || tree.ref.ref, forgejoPage };
   },
   head: ({ loaderData, params }) =>
     pageTitle(loaderData?.title, loaderData ? `${params.owner}/${params.repo}` : undefined),
