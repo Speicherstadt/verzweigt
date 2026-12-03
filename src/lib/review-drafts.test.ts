@@ -45,12 +45,23 @@ describe("placeDrafts", () => {
   it("behält Entwürfe an Zeilen des Diffs und trennt die übrigen ab", () => {
     const files = [{ paths: { old: "a.ts", new: "a.ts" }, patch: PATCH }];
     const { placed, stray } = placeDrafts(files, [
-      { id: "in", path: "a.ts", side: "new", line: 4, body: "x" },
-      { id: "gone", path: "a.ts", side: "new", line: 400, body: "y" },
-      { id: "other", path: "b.ts", side: "new", line: 4, body: "z" },
+      { id: "in", path: "a.ts", side: "new", line: 4, text: "added", body: "x" },
+      { id: "gone", path: "a.ts", side: "new", line: 400, text: "nowhere", body: "y" },
+      { id: "other", path: "b.ts", side: "new", line: 4, text: "added", body: "z" },
     ]);
     expect(placed.map((draft) => draft.id)).toEqual(["in"]);
     expect(stray.map((draft) => draft.id)).toEqual(["gone", "other"]);
+  });
+
+  it("verschiebt einen Entwurf zur Zeile mit seinem Inhalt und lässt ihn bei fremdem Inhalt zurück", () => {
+    const files = [{ paths: { old: "a.ts", new: "a.ts" }, patch: PATCH }];
+    const { placed, stray } = placeDrafts(files, [
+      // Nach einem Push steht „added“ nicht mehr an Zeile 3, sondern an 4
+      { id: "moved", path: "a.ts", side: "new", line: 3, text: "added", body: "x" },
+      { id: "changed", path: "a.ts", side: "new", line: 4, text: "was here", body: "y" },
+    ]);
+    expect(placed.map((draft) => [draft.id, draft.line])).toEqual([["moved", 4]]);
+    expect(stray.map((draft) => draft.id)).toEqual(["changed"]);
   });
 });
 
@@ -61,9 +72,9 @@ describe("notesForFile", () => {
       PATCH,
       [],
       [
-        { id: "o", path: "old.ts", side: "old", line: 3, body: "x" },
-        { id: "n", path: "new.ts", side: "new", line: 4, body: "y" },
-        { id: "w", path: "new.ts", side: "old", line: 3, body: "z" },
+        { id: "o", path: "old.ts", side: "old", line: 3, text: "t", body: "x" },
+        { id: "n", path: "new.ts", side: "new", line: 4, text: "t", body: "y" },
+        { id: "w", path: "new.ts", side: "old", line: 3, text: "t", body: "z" },
       ],
     );
     expect(notes.oldFile["3"]?.data.drafts.map((draft) => draft.id)).toEqual(["o"]);
@@ -81,7 +92,7 @@ describe("notesForFile", () => {
         // Die Zeile hat sich seitdem geändert: steht nur in der Unterhaltung
         thread(4, "a.ts", "new", 4, "@@ -1 +1 @@\n+something else"),
       ],
-      [{ id: "d", path: "a.ts", side: "new", line: 4, body: "x" }],
+      [{ id: "d", path: "a.ts", side: "new", line: 4, text: "t", body: "x" }],
     );
     expect(Object.keys(notes.newFile)).toEqual(["4"]);
     expect(notes.newFile["4"]?.data.threads.map((item) => item.id)).toEqual([1]);
@@ -97,7 +108,7 @@ describe("parseDrafts", () => {
     expect(
       parseDrafts(
         JSON.stringify([
-          { id: "1", path: "a", side: "new", line: 2, body: "ok" },
+          { id: "1", path: "a", side: "new", line: 2, text: "t", body: "ok" },
           { id: "2", path: "a", side: "both", line: 2, body: "x" },
           { id: "3", path: "a", side: "old", line: 0, body: "x" },
         ]),

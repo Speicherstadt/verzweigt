@@ -187,6 +187,8 @@ export function mergeFailure(status: number, body: string): MergeFailure | "bran
   }
   if (status === 403 && text.includes("head branch")) return "branch_kept";
   if (status === 409 && text.includes("out of date")) return "outdated";
+  // Konflikt beim Merge selbst: ErrMergeConflicts, ErrRebaseConflicts und Co. als JSON ohne `message`, mit `Style`
+  if (status === 409 && /"style"\s*:/i.test(body)) return "conflict";
   if (status === 401 || status === 403) return "not_allowed";
   return "unknown";
 }

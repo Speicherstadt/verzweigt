@@ -9,7 +9,10 @@ import { PULLS, writeFile } from "./seed-pulls.ts";
 const REPO = `/${SEED.org}/${SEED.repo}`;
 const admin = api();
 
-/** Neuer Pull Request des Administrators nach main mit einer neuen Datei; wartet, bis Forgejo ihn geprüft hat */
+/**
+ * Neuer Pull Request des Administrators mit einer neuen Datei; wartet, bis Forgejo ihn geprüft hat. Ziel ist ein
+ * eigener Branch von main, damit ein Merge die Commit-Liste von main nicht verschiebt (andere Tests zählen sie).
+ */
 async function newPull(title: string): Promise<number> {
   return (await newPullWithBranch(title)).number;
 }
@@ -17,6 +20,8 @@ async function newPull(title: string): Promise<number> {
 async function newPullWithBranch(title: string): Promise<{ number: number; branch: string }> {
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   const branch = `e2e/${stamp}`;
+  const base = `e2e/target-${stamp}`;
+  await admin("POST", `/repos/${SEED.org}/${SEED.repo}/branches`, { new_branch_name: base, old_ref_name: "main" });
   await writeFile(admin, {
     branch,
     from: "main",
@@ -27,7 +32,7 @@ async function newPullWithBranch(title: string): Promise<{ number: number; branc
   const pull = await admin<{ number: number }>("POST", `/repos/${SEED.org}/${SEED.repo}/pulls`, {
     title,
     head: branch,
-    base: "main",
+    base,
   });
   await expect(async () => {
     const current = await admin<{ mergeable: boolean }>("GET", `/repos/${SEED.org}/${SEED.repo}/pulls/${pull.number}`);
@@ -197,7 +202,10 @@ test.describe("als alice", () => {
     await page.goto(`${REPO}/pulls/${number}/files`);
     await page.evaluate(
       ({ key, path }) =>
-        sessionStorage.setItem(key, JSON.stringify([{ id: "ok", path, side: "new", line: 1, body: "Keep this one." }])),
+        sessionStorage.setItem(
+          key,
+          JSON.stringify([{ id: "ok", path, side: "new", line: 1, text: "one", body: "Keep this one." }]),
+        ),
       { key: `verzweigt:review:${SEED.org}/${SEED.repo}#${number}`, path: newPath },
     );
     await page.reload();
@@ -238,6 +246,48 @@ test.describe("als alice", () => {
     await page.reload();
     await expect(page.getByText("Still here after the push.")).toBeVisible();
     await expect(page.getByRole("button", { name: /Submit review/ })).toContainText("1");
+  });
+
+  test("ein Entwurf geht nach einem Push nicht an eine andere Zeile", async ({ page }) => {
+    // Entwurf an „Second line.“ (neue Zeile 4); danach fügt ein Push darüber eine Zeile ein
+    const { number, branch } = await newPullWithBranch(`Shift draft ${Date.now()}`);
+    const files = await admin<{ filename: string }[]>("GET", `/repos/${SEED.org}/${SEED.repo}/pulls/${number}/files`);
+    const path = files[0]?.filename ?? "";
+    await page.goto(`${REPO}/pulls/${number}/files`);
+    await page.getByRole("button", { name: "Comment on this line" }).nth(3).click();
+    await page.getByRole("textbox", { name: "Comment on this line" }).fill("About the second line.");
+    await page.getByRole("button", { name: "Add to review" }).click();
+    await expect(page.getByText("About the second line.")).toBeVisible();
+
+    await writeFile(admin, {
+      branch,
+      path,
+      content: "# Notes\n\nInserted above.\nFirst line.\nSecond line.\n",
+      message: "Insert a line above",
+    });
+    // Forgejo aktualisiert den Pull Request nach dem Push im Hintergrund; erst dann zeigt der Diff den neuen Stand
+    await expect(async () => {
+      const diff = await admin<{ additions: number }>("GET", `/repos/${SEED.org}/${SEED.repo}/pulls/${number}`);
+      expect(diff.additions).toBe(5);
+    }).toPass();
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByText("Inserted above.")).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await expect(page.getByText("About the second line.")).toBeVisible();
+    // Geprüft wird, was Verzweigt abschickt: Forgejo setzt kurz nach einem Push die Zeile selbst noch nach dem alten
+    // Stand (refs/pull/N/head wird im Hintergrund nachgezogen), das liegt nicht an der Oberfläche
+    const sent = page.waitForRequest(
+      (request) => request.method() === "POST" && (request.postData() ?? "").includes("About the second line."),
+    );
+    await page.getByRole("button", { name: /Submit review/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox", { name: "Review summary" }).fill("See the line comment.");
+    await dialog.getByRole("button", { name: "Submit review" }).click();
+    await expect(dialog).toHaveCount(0);
+    const body = (await sent).postData() ?? "";
+    // Die Zeile steht im Aufruf als {"t":0,"s":<Zeile>} hinter "new"
+    expect(body).toContain('{"t":1,"s":"new"},{"t":0,"s":5}');
   });
 
   test("eigener Pull Request: nur kommentieren, nicht zustimmen", async ({ page }) => {

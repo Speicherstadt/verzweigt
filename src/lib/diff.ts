@@ -151,3 +151,31 @@ export function hunkEndLine(hunk: string, side: "old" | "new"): number | null {
   }
   return oldLine === 0 && newLine === 0 ? null : last;
 }
+
+/** Alle Zeilen einer Seite des Patches mit ihrer Nummer */
+export function patchLines(patch: string, side: "old" | "new"): [number, string][] {
+  const lines: [number, string][] = [];
+  let oldLine = 0;
+  let newLine = 0;
+  let inHunk = false;
+  for (const text of patch.split("\n")) {
+    const hunk = HUNK.exec(text);
+    if (hunk) {
+      oldLine = Number(hunk[1]);
+      newLine = Number(hunk[2]);
+      inHunk = true;
+      continue;
+    }
+    if (!inHunk || !text || text.startsWith("\\")) continue;
+    const marker = text[0];
+    if (marker === "-" || marker === " ") {
+      if (side === "old") lines.push([oldLine, text.slice(1)]);
+      oldLine++;
+    }
+    if (marker === "+" || marker === " ") {
+      if (side === "new") lines.push([newLine, text.slice(1)]);
+      newLine++;
+    }
+  }
+  return lines;
+}

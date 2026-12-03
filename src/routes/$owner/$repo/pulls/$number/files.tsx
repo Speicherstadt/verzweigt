@@ -10,7 +10,7 @@ import { ReviewDialog } from "~/components/pull/ReviewDialog.tsx";
 import { useReviewDrafts } from "~/components/pull/use-review-drafts.ts";
 import { Button, buttonVariants } from "~/components/ui/button.tsx";
 import { cn } from "~/lib/cn.ts";
-import { diffStats } from "~/lib/diff.ts";
+import { diffStats, lineInPatch } from "~/lib/diff.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
 import { type LineNotes, notesForFile, placeDrafts, threadFits } from "~/lib/review-drafts.ts";
 import type { DiffFile } from "~/lib/types.ts";
@@ -66,10 +66,10 @@ function PullFiles() {
     const paths = pathsOf(file);
     const draft = (side: SplitSide, line: number, body: string) => {
       const which = side === SplitSide.old ? "old" : "new";
-      drafts.add({ path: paths[which], side: which, line, body });
+      drafts.add({ path: paths[which], side: which, line, text: lineInPatch(file.patch, which, line) ?? "", body });
     };
     return {
-      extendData: notesForFile(paths, file.patch, page.threads, drafts.drafts),
+      extendData: notesForFile(paths, file.patch, page.threads, placed),
       diffViewAddWidget: canReview,
       renderWidgetLine: ({ side, lineNumber, onClose }) => (
         <div className="border-y border-border bg-background font-sans whitespace-normal">

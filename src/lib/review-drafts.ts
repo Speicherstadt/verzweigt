@@ -1,8 +1,8 @@
-import { lastHunkLine, lineInPatch } from "./diff.ts";
+import { lastHunkLine, lineInPatch, patchLines } from "./diff.ts";
 import type { ReviewThread } from "./types.ts";
 
-/** Ein Zeilenkommentar, der mit dem nächsten Review abgeschickt wird */
-export type Draft = { id: string; path: string; side: "old" | "new"; line: number; body: string };
+/** Ein Zeilenkommentar, der mit dem nächsten Review abgeschickt wird; `text` ist der Inhalt der Zeile beim Anlegen */
+export type Draft = { id: string; path: string; side: "old" | "new"; line: number; text: string; body: string };
 
 export type LineNotes = { threads: ReviewThread[]; drafts: Draft[] };
 
@@ -43,18 +43,29 @@ export function notesForFile(
 export const draftKey = (owner: string, repo: string, number: number) => `verzweigt:review:${owner}/${repo}#${number}`;
 
 /**
- * Trennt Entwürfe, deren Zeile es im aktuellen Diff gibt, von den übrigen (nach einem Push verschwunden). Nur die
- * ersten gehen mit dem Review hinaus; die übrigen zeigt die Seite zum Verwerfen an.
+ * Legt Entwürfe an ihre Zeile im aktuellen Diff. Nach einem Push kann sich die Nummer verschoben haben: Steht an ihr
+ * nicht mehr derselbe Inhalt, wandert der Entwurf zu der einzigen Zeile mit diesem Inhalt; gibt es keine oder mehrere,
+ * bleibt er übrig (`stray`) und geht nicht mit dem Review hinaus, damit er nicht an fremdem Code landet.
  */
 export function placeDrafts(
   files: { paths: { old: string; new: string }; patch: string }[],
   drafts: Draft[],
 ): { placed: Draft[]; stray: Draft[] } {
-  const fits = (draft: Draft) =>
-    files.some(
-      (file) => file.paths[draft.side] === draft.path && lineInPatch(file.patch, draft.side, draft.line) !== null,
-    );
-  return { placed: drafts.filter(fits), stray: drafts.filter((draft) => !fits(draft)) };
+  const placed: Draft[] = [];
+  const stray: Draft[] = [];
+  for (const draft of drafts) {
+    const file = files.find((candidate) => candidate.paths[draft.side] === draft.path);
+    const line = file ? lineOf(file.patch, draft) : null;
+    if (line === null) stray.push(draft);
+    else placed.push(line === draft.line ? draft : { ...draft, line });
+  }
+  return { placed, stray };
+}
+
+function lineOf(patch: string, draft: Draft): number | null {
+  if (lineInPatch(patch, draft.side, draft.line) === draft.text) return draft.line;
+  const matches = patchLines(patch, draft.side).filter(([, text]) => text === draft.text);
+  return matches.length === 1 ? (matches[0]?.[0] ?? null) : null;
 }
 
 /** Gelesene Entwürfe; was nicht passt (alt, verändert), fällt weg */
@@ -69,6 +80,7 @@ export function parseDrafts(text: string | null): Draft[] {
         (item.side === "old" || item.side === "new") &&
         Number.isInteger(item.line) &&
         item.line > 0 &&
+        typeof item.text === "string" &&
         typeof item.body === "string",
     );
   } catch {

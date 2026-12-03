@@ -74,6 +74,17 @@ describe("mergeFailure", () => {
     expect(mergeFailure(409, "head out of date")).toBe("outdated");
     expect(mergeFailure(500, "")).toBe("unknown");
   });
+
+  it("erkennt Konflikte beim Merge selbst (409 mit ErrRebaseConflicts/ErrMergeConflicts als JSON)", () => {
+    // Echte Antwort von Forgejo 17.0.2 auf POST …/merge mit Do "rebase": Der Pull Request war mergeable (der
+    // Drei-Wege-Test ist sauber), aber ein einzelner Commit lässt sich nicht rebasen. MergePullRequest in
+    // routers/api/v1/repo/pull.go schickt dann ctx.JSON(http.StatusConflict, conflictError), ohne `message`.
+    const rebase =
+      '{"Style":"rebase","CommitSHA":"136bda99d8678838d899be63b7ae54c57a281fb3","StdOut":"Auto-merging notes/rb.txt\\nCONFLICT (content): Merge conflict in notes/rb.txt\\n","StdErr":"Rebasing (1/2)\\rerror: could not apply 136bda9... c1\\n","Err":{"Stderr":null}}';
+    expect(mergeFailure(409, rebase)).toBe("conflict");
+    const merge = '{"Style":"merge","StdOut":"CONFLICT (content): Merge conflict in a.txt\\n","StdErr":"","Err":{}}';
+    expect(mergeFailure(409, merge)).toBe("conflict");
+  });
 });
 
 describe("Timeline eines Pull Requests", () => {
