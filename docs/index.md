@@ -31,7 +31,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
 - **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
-  and tags in a searchable picker; READMEs rendered like in Forgejo. Press `t` on any page of a repository to find
+  and tags in a searchable picker; a list of branches to create a branch from a branch, tag or commit and to
+  delete one (not the default or a protected branch); READMEs rendered like in Forgejo. Press `t` on any page of a repository to find
   a file, `w` to switch branch or tag and `?` for the list of shortcuts; single-key shortcuts can be turned off under
   Preferences.
 - **Follow history**: commits grouped by day, for the repository, a folder or a file; split and unified diffs that
@@ -48,9 +49,9 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   repositories whose review is requested from you, that you opened, or all open ones, limited to one owner if you
   like, and worked through with the keyboard (`j`/`k` to move, `Enter` to open, `o` to open in Forgejo, `?` for
   help); conversation with reviews and checks, commits, files with comments on lines and replies;
-  submit a review that comments, approves or requests changes, or approve with one click from the header; merge in
-  the styles the repository allows, right away or automatically once the checks pass (auto-merge, which you can
-  cancel); update a branch that is behind its target by merge or, where the repository allows it, rebase.
+  submit a review that comments, approves or requests changes, or approve with one click from the header; request
+  reviews and withdraw requests; merge in the styles the repository allows, right away or automatically once the
+  checks pass (auto-merge, which you can cancel), and delete the branch afterwards; update a branch that is behind its target by merge or, where the repository allows it, rebase.
 - **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
   while a run is in progress; re-run a run or a single job, or cancel it.
 - **Manage a repository** as its admin: description, website, visibility and template; which features are on; merge

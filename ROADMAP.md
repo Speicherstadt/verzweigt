@@ -12,7 +12,7 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 - Seiten für Organisationen und Benutzer mit ihren Repos
 - Repo-Übersicht mit Dateiliste, letztem Commit, README und Seitenleiste „Über“ und „Letzte Commits“
 - Datei-Browser mit Highlighting, verlinkbaren Zeilen, Rohansicht, Download und Kopieren
-- Auswahl von Branch und Tag
+- Auswahl von Branch und Tag; Branches anlegen und löschen (mit Login), umgesetzt
 - Commit-Liste, auch für eine Datei oder einen Ordner
 - Commit-Ansicht mit Diff (Split und Unified, virtualisiert)
 - Releases mit Markdown-Notizen und Anhängen
@@ -41,7 +41,8 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 - Review-Kommentare an Zeilen
 - Reviews absenden (kommentieren, zustimmen, Änderungen anfordern, Entwurf)
 - Antworten in Threads, Diskussionen als erledigt markieren (ab Forgejo v18)
-- Merge-Varianten (Merge, Rebase, Squash, Fast-forward)
+- Merge-Varianten (Merge, Rebase, Squash, Fast-forward), Branch danach löschen
+- Reviews anfordern und Anfragen zurücknehmen, umgesetzt für Personen; Teams nennt `GET …/reviewers` nicht
 - Hinweise auf Konflikte
 
 ## Phase 4: Betrieb

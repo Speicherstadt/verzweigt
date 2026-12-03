@@ -76,6 +76,8 @@ Tests für Webhooks, Mirrors und Actions-Einstellungen legen eigene private Repo
 am Ende wieder. Die Kontoseiten (`e2e/settings-account.spec.ts`) ändern nie alice: Jeder Test legt eine eigene Person
 an, meldet sich als sie an (`signIn` in `e2e/auth.ts`) und löscht sie am Ende. Der GPG-Schlüssel des Tests gehört zur
 Adresse `gpg-e2e@example.org`; wer sie aus einem abgebrochenen Lauf noch hat, wird vorher gelöscht.
+Branches, Löschen beim Merge und Review-Anfragen (`e2e/branches.spec.ts`) prüfen die Tests je in einem eigenen
+Repo von alice, das sie am Ende löschen; `acme/showcase` lesen sie nur.
 Die Liste der Pull Requests prüfen die Tests in `acme/review-queue` (`e2e/seed-queue.ts`): je ein offener Pull
 Request pro Zustand (bereit mit und ohne Prüfung, Prüfung rot, Konflikt, Entwurf, Review von alice angefragt,
 Änderungen angefordert); die Tests lesen es nur. Große Diffs prüfen die Tests in `acme/large-diff`
