@@ -65,7 +65,10 @@ test.describe("ohne Anmeldung", () => {
       // Lauf #1 steht auf der letzten Seite; die Gesamtzahl kommt aus der API, weil andere Tests Läufe anlegen
       const { total_count } = await admin<{ total_count: number }>("GET", `${RUNS}?limit=1`);
       await page.goto(`${REPO}/actions?page=${Math.ceil(total_count / 20)}`);
-      const first = runs.getByRole("listitem").filter({ hasText: /#1(?!\d)/ }).filter({ hasText: ACTIONS.hello });
+      const first = runs
+        .getByRole("listitem")
+        .filter({ hasText: /#1(?!\d)/ })
+        .filter({ hasText: ACTIONS.hello });
       await expect(first.getByRole("link", { name: ACTIONS.firstRunTitle })).toBeVisible();
       await expect(first).toContainText("push");
       await expect(first).toContainText("main");
