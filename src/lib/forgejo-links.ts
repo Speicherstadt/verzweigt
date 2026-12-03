@@ -4,7 +4,7 @@ import { encodePath, type RefKind } from "./paths.ts";
 /**
  * Abbildung zwischen den Seiten von Verzweigt und denen des Forgejo-UI, an einer Stelle (ARCHITECTURE.md,
  * Abgrenzung). Die Pfade folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/src/branch/…,
- * /commit/{sha}, /commits/branch/…, /branches, /releases, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
+ * /commit/{sha}, /commits/branch/…, /branches, /releases, /releases/new, /releases/edit/{tag}, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
  * /milestones, /pulls, /pulls/{index}/commits und /files, /compare/{base}...{head}, /actions und /actions/runs/{index}/jobs/{job},
  * /settings mit /settings/collaboration, /settings/branches, /settings/tags, /settings/hooks, /settings/keys und
  * /settings/actions; /org/{org}/settings/…, /org/{org}/members, /org/{org}/teams/{team} und /user/settings/…; für die Angemeldete / als Dashboard, /issues,
@@ -24,7 +24,8 @@ export type Page =
   | { kind: "commits"; owner: string; repo: string; ref: string; refKind: RefKind; path: string }
   | { kind: "commit"; owner: string; repo: string; sha: string }
   | { kind: "compare"; owner: string; repo: string; base: string; head: string }
-  | { kind: "releases" | "branches"; owner: string; repo: string }
+  | { kind: "releases" | "branches" | "new-release"; owner: string; repo: string }
+  | { kind: "edit-release"; owner: string; repo: string; tag: string }
   | { kind: "actions"; owner: string; repo: string; workflow?: string; status?: RunStatus }
   | { kind: "action-run"; owner: string; repo: string; number: number; job?: number }
   /** `section` ist der Pfad unter /settings, leer für die allgemeinen Einstellungen */
@@ -107,6 +108,10 @@ export function forgejoUrl(forgejo: string, page: Page): string {
     case "releases":
     case "branches":
       return `${forgejo}${repoBase(page.owner, page.repo)}/${page.kind}`;
+    case "new-release":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/releases/new`;
+    case "edit-release":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/releases/edit/${encodePath(page.tag)}`;
     case "actions":
       return `${forgejo}${repoBase(page.owner, page.repo)}/actions${actionsQuery(page.workflow, page.status)}`;
     case "action-run":

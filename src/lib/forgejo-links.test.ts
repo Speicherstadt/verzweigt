@@ -13,6 +13,10 @@ describe("forgejoUrl", () => {
     expect(forgejoUrl(F, { kind: "issues", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/issues`);
     expect(forgejoUrl(F, { kind: "new-issue", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/issues/new`);
     expect(forgejoUrl(F, { kind: "milestones", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/milestones`);
+    expect(forgejoUrl(F, { kind: "new-release", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/releases/new`);
+    expect(forgejoUrl(F, { kind: "edit-release", owner: "acme", repo: "app", tag: "release/v1 beta" })).toBe(
+      `${F}/acme/app/releases/edit/release/v1%20beta`,
+    );
     expect(forgejoUrl(F, { kind: "issue", owner: "acme", repo: "app", number: 7 })).toBe(`${F}/acme/app/issues/7`);
     expect(forgejoUrl(F, { kind: "owner", owner: "acme" })).toBe(`${F}/acme`);
     expect(forgejoUrl(F, { kind: "repo", owner: "acme", repo: "app" })).toBe(`${F}/acme/app`);

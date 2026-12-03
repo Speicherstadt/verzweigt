@@ -70,7 +70,7 @@ function useTabs(repo: Repo) {
     commits: Boolean(matchRoute({ to: `${base}/commits/$`, fuzzy: true }) || matchRoute({ to: `${base}/commit/$sha` })),
     issues: Boolean(matchRoute({ to: `${base}/issues`, fuzzy: true }) || matchRoute({ to: `${base}/milestones` })),
     pulls: Boolean(matchRoute({ to: `${base}/pulls`, fuzzy: true })),
-    releases: Boolean(matchRoute({ to: `${base}/releases` })),
+    releases: Boolean(matchRoute({ to: `${base}/releases`, fuzzy: true })),
     actions: Boolean(matchRoute({ to: `${base}/actions`, fuzzy: true })),
     settings: Boolean(matchRoute({ to: `${base}/settings`, fuzzy: true })),
   };

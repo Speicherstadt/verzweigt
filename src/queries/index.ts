@@ -25,7 +25,7 @@ import { getOrgMembers, getOrgProfile, getOrgRole, getOrgTeam, getOrgTeams } fro
 import { getPullCommits, getPullFiles, getPullPage, listPulls } from "~/server/fns/pulls.ts";
 import { getReactions } from "~/server/fns/reactions.ts";
 import { listRefs } from "~/server/fns/refs.ts";
-import { getReleases } from "~/server/fns/releases.ts";
+import { getRelease, getReleases } from "~/server/fns/releases.ts";
 import { getRepoSocial } from "~/server/fns/repo-social.ts";
 import { getOwner, getRepo, type RepoSearch, searchRepos } from "~/server/fns/repos.ts";
 import { listReviewerCandidates } from "~/server/fns/review-requests.ts";
@@ -132,6 +132,12 @@ export const releasesQuery = ({ owner, repo, page }: RepoKey & { page: number })
   queryOptions({
     queryKey: ["releases", owner, repo, page],
     queryFn: () => getReleases({ data: { owner, repo, page } }),
+  });
+
+export const releaseQuery = ({ owner, repo, id }: RepoKey & { id: number }) =>
+  queryOptions({
+    queryKey: ["release", owner, repo, id],
+    queryFn: () => getRelease({ data: { owner, repo, id } }),
   });
 
 export const dashboardQuery = ({ page }: { page: number }) =>

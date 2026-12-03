@@ -17,6 +17,7 @@ import { FILES } from "./seed-files.ts";
  * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"
  * "/acme/showcase/compare/${splat}" (Basis...Kopf im Splat, "/acme/showcase/compare/main...develop")
  * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1" "/acme/pipelines/actions/dispatch"; angemeldet "/explore" "/issues" "/pulls" "/notifications"
+ * "/acme/showcase/releases/new" "/acme/showcase/releases/1/edit" (die ID des Releases v1.0.0, unten nachgeschlagen)
  * "/acme/showcase/issues/new" "/acme/governance/settings" "/acme/governance/settings/collaboration"
  * "/acme/governance/settings/branches" "/acme/governance/settings/tags" "/acme/governance/settings/keys"
  * "/acme/governance/settings/hooks" "/acme/governance/settings/mirrors" "/acme/governance/settings/actions"
@@ -71,6 +72,21 @@ test.describe("Artefakte eines Laufs", () => {
         await page.goto(`/${SEED.org}/${ACTIONS.repo}/actions/runs/${number}`);
         await expect(page.getByRole("region", { name: "Artifacts" })).toBeVisible({ timeout: 1_000 });
       }).toPass({ timeout: 60_000 });
+      await page.waitForLoadState("networkidle");
+      expect(await violations(page)).toEqual([]);
+    });
+  }
+});
+
+/** Release bearbeiten mit Anhängen: v1.0.0 aus dem Seeden, die ID schlägt die Prüfung nach; geändert wird nichts */
+test.describe("Release bearbeiten", () => {
+  test.use({ storageState: ALICE_STATE });
+  for (const scheme of ["light", "dark"] as const) {
+    test(`axe ${scheme}: Release bearbeiten`, async ({ page }) => {
+      const release = await api()<{ id: number }>("GET", `/repos/${SEED.org}/${SEED.repo}/releases/tags/v1.0.0`);
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(`/${SEED.org}/${SEED.repo}/releases/${release.id}/edit`);
+      await expect(page.getByRole("region", { name: "Assets" })).toBeVisible();
       await page.waitForLoadState("networkidle");
       expect(await violations(page)).toEqual([]);
     });
