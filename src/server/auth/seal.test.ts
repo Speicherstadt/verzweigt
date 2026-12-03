@@ -24,7 +24,8 @@ describe("seal", () => {
   it("lehnt veränderte und kaputte Werte ab", async () => {
     const sealed = await seal({ token: "abc" }, SECRET, "session");
     const [version, iv, data] = sealed.split(".");
-    const flipped = `${data?.slice(0, -2)}${data?.endsWith("A") ? "B" : "A"}${data?.slice(-1)}`;
+    // Das vorletzte Zeichen ersetzen, durch eines, das es sicher nicht schon ist
+    const flipped = `${data?.slice(0, -2)}${data?.at(-2) === "A" ? "B" : "A"}${data?.slice(-1)}`;
     expect(await unseal(`${version}.${iv}.${flipped}`, SECRET, "session")).toBeNull();
     for (const broken of [undefined, "", "v1", "v2.a.b", "v1.!!.??", `${sealed}.extra`])
       expect(await unseal(broken, SECRET, "session")).toBeNull();
