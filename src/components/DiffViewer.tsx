@@ -11,6 +11,7 @@ import type { DiffFile } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { getLocale } from "~/paraglide/runtime.js";
 import { type DiffOrigin, filePatchQuery } from "~/queries/index.ts";
+import { STATUS_LABEL, STATUS_STYLE } from "./diff-status.ts";
 import { Badge } from "./ui/badge.tsx";
 import { Button } from "./ui/button.tsx";
 import { useDark } from "./use-dark.ts";
@@ -23,20 +24,6 @@ export type DiffAnnotations<T> = Pick<
   DiffViewProps<T>,
   "extendData" | "renderExtendLine" | "diffViewAddWidget" | "renderWidgetLine"
 >;
-
-const STATUS_STYLE: Record<DiffFile["status"], string> = {
-  added: "bg-added text-added-foreground",
-  deleted: "bg-deleted text-deleted-foreground",
-  modified: "bg-muted text-muted-foreground",
-  renamed: "bg-warning text-warning-foreground",
-};
-
-const STATUS_LABEL: Record<DiffFile["status"], () => string> = {
-  added: m.diff_added,
-  deleted: m.diff_deleted,
-  modified: m.diff_modified,
-  renamed: m.diff_renamed,
-};
 
 /**
  * Alle Dateien eines Commits oder Pull Requests. Die Liste der Dateien ist virtualisiert; schwere Dateien sind

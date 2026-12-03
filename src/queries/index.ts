@@ -12,6 +12,7 @@ import { getActionsSettings } from "~/server/fns/actions-settings.ts";
 import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { listBranches } from "~/server/fns/branches.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
+import { getCompare } from "~/server/fns/compare.ts";
 import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getFilePatch } from "~/server/fns/diff.ts";
 import { getBlob, getFileIndex, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
@@ -109,6 +110,13 @@ export const commitsQuery = ({ owner, repo, splat, page }: SplatKey & { page: nu
   queryOptions({
     queryKey: ["commits", owner, repo, splat, page],
     queryFn: () => getCommits({ data: { owner, repo, splat, page } }),
+  });
+
+/** Commits und Dateien zwischen zwei Refs; null, wenn einer fehlt */
+export const compareQuery = ({ owner, repo, base, head }: RepoKey & { base: string; head: string }) =>
+  queryOptions({
+    queryKey: ["compare", owner, repo, base, head],
+    queryFn: () => getCompare({ data: { owner, repo, base, head } }),
   });
 
 export const commitQuery = ({ owner, repo, sha }: RepoKey & { sha: string }) =>

@@ -137,6 +137,20 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
   Funktionen (`src/lib/pull-filters.ts`); die Tastatur (`j`/`k`/`Enter`/`o`/`?`) steckt in
   `src/components/use-list-keys.ts` ([Tastenkürzel](#tastenkürzel)). Gemergtes und Geschlossenes fällt heraus, denn Verzweigt
   speichert nichts.
+- **Anlegen** (`/$owner/$repo/compare/{base}...{head}`, URL wie in Forgejo, `routers/web/web.go`; Splat wie
+  `CompareDiff` in `routers/web/repo/compare.go` zerlegt von `parseBasehead` in `src/lib/compare.ts`): Basis und Kopf
+  wählt die Auswahl der Branches (`RefMenu` in `src/components/RefPicker.tsx`), Commits und Dateien kommen aus
+  `GET …/compare/{basehead}` (`loadCompare` in `src/server/compare.ts`). Die API liefert dort keinen Patch, nur die
+  Dateien je Commit; `netFiles` fasst sie zusammen (angelegt und wieder gelöscht fällt heraus). Den Diff zeigt der
+  Pull Request nach dem Anlegen ([Grenzen der API](ROADMAP.md#grenzen-der-api)). Das Formular schickt Titel und
+  Beschreibung an `POST …/pulls` (`createPull` in `src/server/fns/compare.ts`); einen schon offenen Pull Request für
+  denselben Kopf meldet Forgejo mit 409 und nennt dessen Nummer in der Meldung (`createPullFailure`). Labels,
+  Personen und Reviewer setzt man danach in der Seitenleiste; Reviewer kennt `CreatePullRequestOption` nicht. Köpfe
+  aus Forks (`owner:branch`) bietet die Seite nicht an: Auswahl, Links auf Dateien und Commits gehören zum Basis-Repo.
+  Einstiege: „Neuer Pull Request“ in der Liste und „Vergleichen“ je Branch.
+- **Titel und Beschreibung bearbeiten** wie bei Issues (`editIssue`, `PATCH …/issues/{index}`): Forgejo nimmt den
+  Aufruf auch für Pull Requests an und prüft dann das Schreibrecht für Pull Requests (`EditIssue` in
+  `routers/api/v1/repo/issue.go`, `CanWriteIssuesOrPulls(issue.IsPull)`).
 - Die Ansicht holt den Pull Request, seine Reviews mit den Zeilenkommentaren und den kombinierten Status des
   Head-Commits (`src/server/fns/pulls.ts`); die Timeline teilt sie mit den Issues (`src/server/issue-page.ts`).
 - **Zeilenkommentare:** `position` der API ist die Zeile in dem Commit, den Forgejo per Blame findet

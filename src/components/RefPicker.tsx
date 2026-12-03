@@ -41,25 +41,62 @@ export function RefPicker({
 }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const { data } = useQuery({ ...refsQuery({ owner, repo }), enabled: open });
   const { showRef } = useRepoKeys();
   useEffect(() => {
     showRef(current.ref);
     return () => showRef(null);
   }, [current.ref, showRef]);
   useShortcuts({ w: () => setOpen(true) });
-  const Icon = current.kind === "tag" ? Tag : current.kind === "commit" ? GitCommitHorizontal : GitBranch;
-  const label = current.kind === "commit" ? shortSha(current.ref) : current.ref;
-  const go = (ref: string) => {
-    setOpen(false);
-    void navigate({ to: ROUTES[target], params: { owner, repo, _splat: joinSplat(ref, path) } });
-  };
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <RefMenu
+      owner={owner}
+      repo={repo}
+      current={current}
+      label={m.ref_switch()}
+      open={open}
+      onOpenChange={setOpen}
+      onPick={(ref) => {
+        setOpen(false);
+        void navigate({ to: ROUTES[target], params: { owner, repo, _splat: joinSplat(ref, path) } });
+      }}
+    />
+  );
+}
+
+/**
+ * Die Liste der Branches und Tags hinter einem Knopf, ohne Navigation: `onPick` bekommt den Namen. Auch für Basis und
+ * Kopf eines Vergleichs (src/components/pull/CompareRefs.tsx); `branchesOnly` lässt die Tags weg.
+ */
+export function RefMenu({
+  owner,
+  repo,
+  current,
+  label,
+  open,
+  onOpenChange,
+  onPick,
+  branchesOnly = false,
+}: {
+  owner: string;
+  repo: string;
+  current: Pick<RefInfo, "ref" | "kind">;
+  /** Name des Knopfs für Screenreader, vor dem gewählten Ref */
+  label: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onPick: (ref: string) => void;
+  branchesOnly?: boolean;
+}) {
+  const { data } = useQuery({ ...refsQuery({ owner, repo }), enabled: open });
+  const Icon = current.kind === "tag" ? Tag : current.kind === "commit" ? GitCommitHorizontal : GitBranch;
+  const display = current.kind === "commit" ? shortSha(current.ref) : current.ref;
+  const tags = branchesOnly ? [] : (data?.tags ?? []);
+  return (
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="max-w-56" aria-label={`${m.ref_switch()}: ${label}`}>
+        <Button variant="outline" size="sm" className="max-w-56" aria-label={`${label}: ${display}`}>
           <Icon aria-hidden="true" />
-          <span className="truncate font-mono text-[12.5px]">{label}</span>
+          <span className="truncate font-mono text-[12.5px]">{display}</span>
           <ChevronDown aria-hidden="true" />
         </Button>
       </PopoverTrigger>
@@ -75,7 +112,7 @@ export function RefPicker({
             {data && data.branches.length > 0 ? (
               <CommandGroup heading={m.ref_branches()}>
                 {data.branches.map((branch) => (
-                  <CommandItem key={`b:${branch}`} value={`branch ${branch}`} onSelect={() => go(branch)}>
+                  <CommandItem key={`b:${branch}`} value={`branch ${branch}`} onSelect={() => onPick(branch)}>
                     <GitBranch aria-hidden="true" />
                     <span className="flex-1 truncate font-mono text-[12.5px]">{branch}</span>
                     {branch === current.ref ? <Check aria-hidden="true" /> : null}
@@ -83,10 +120,10 @@ export function RefPicker({
                 ))}
               </CommandGroup>
             ) : null}
-            {data && data.tags.length > 0 ? (
+            {tags.length > 0 ? (
               <CommandGroup heading={m.ref_tags()}>
-                {data.tags.map((tag) => (
-                  <CommandItem key={`t:${tag}`} value={`tag ${tag}`} onSelect={() => go(tag)}>
+                {tags.map((tag) => (
+                  <CommandItem key={`t:${tag}`} value={`tag ${tag}`} onSelect={() => onPick(tag)}>
                     <Tag aria-hidden="true" />
                     <span className="flex-1 truncate font-mono text-[12.5px]">{tag}</span>
                     {tag === current.ref ? <Check aria-hidden="true" /> : null}

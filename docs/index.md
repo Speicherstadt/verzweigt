@@ -48,7 +48,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   in, what waits for your review; an inbox at Pull requests in the sidebar with the pull requests of all
   repositories whose review is requested from you, that you opened, or all open ones, limited to one owner if you
   like, and worked through with the keyboard (`j`/`k` to move, `Enter` to open, `o` to open in Forgejo, `?` for
-  help); conversation with reviews and checks, commits, files with comments on lines and replies;
+  help); open a pull request from a comparison of two branches (its commits and changed files) and edit its title
+  and description; conversation with reviews and checks, commits, files with comments on lines and replies;
   submit a review that comments, approves or requests changes, or approve with one click from the header; request
   reviews and withdraw requests; merge in the styles the repository allows, right away or automatically once the
   checks pass (auto-merge, which you can cancel), and delete the branch afterwards; update a branch that is behind its target by merge or, where the repository allows it, rebase.

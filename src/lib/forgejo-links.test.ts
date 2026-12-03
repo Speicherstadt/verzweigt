@@ -30,6 +30,9 @@ describe("forgejoUrl", () => {
     );
     expect(forgejoUrl(F, { kind: "releases", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/releases`);
     expect(forgejoUrl(F, { kind: "branches", owner: "acme", repo: "app" })).toBe(`${F}/acme/app/branches`);
+    expect(forgejoUrl(F, { kind: "compare", owner: "acme", repo: "app", base: "main", head: "feat/a b" })).toBe(
+      `${F}/acme/app/compare/main...feat/a%20b`,
+    );
   });
 
   it("maps the actions list with its filters and a run with its job", () => {

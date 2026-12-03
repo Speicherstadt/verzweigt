@@ -16,13 +16,15 @@ const PAGES = [
 
 /**
  * Seiten nur mit Anmeldung, als alice: die Inbox mit allen offenen Pull Requests in acme, „Agenten verbinden“, ihr
- * Profil in den Einstellungen und ein Team der Organisation workshop (e2e/seed-orgs.ts)
+ * Profil in den Einstellungen, ein Team der Organisation workshop (e2e/seed-orgs.ts) und der Vergleich mit dem
+ * Formular für einen neuen Pull Request
  */
 const SIGNED_IN = [
   { name: "inbox", path: "/pulls?group=all&owner=acme" },
   { name: "agents", path: "/user/settings/agents" },
   { name: "account", path: "/user/settings" },
   { name: "team", path: "/org/workshop/settings/teams/reviewers" },
+  { name: "compare", path: "/acme/showcase/compare/main...develop" },
 ];
 
 test.skip(!process.env.SCREENSHOTS, "nur mit SCREENSHOTS=1");

@@ -1,17 +1,18 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
-import { ListFilter } from "lucide-react";
+import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
+import { GitPullRequestCreate, ListFilter } from "lucide-react";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { activeFilters } from "~/components/IssueBits.tsx";
 import { IssueList } from "~/components/IssueList.tsx";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
 import { PullQuickFilters } from "~/components/pull/PullQuickFilters.tsx";
 import { PullRowStatus } from "~/components/pull/PullRowStatus.tsx";
+import { buttonVariants } from "~/components/ui/button.tsx";
 import { PULL_SEARCH_DEFAULTS, type PullSearch, pullSearchSchema, toIssueFilters } from "~/lib/issue-search.ts";
 import { matchesPullFilter } from "~/lib/pull-filters.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
-import { pullListQuery, viewerQuery } from "~/queries/index.ts";
+import { pullListQuery, repoQuery, viewerQuery } from "~/queries/index.ts";
 
 /** Die Filter für listPulls; die Schnellfilter wirken im Browser auf die geladene Seite */
 const listFilters = (search: PullSearch) => {
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/$owner/$repo/pulls/")({
 
 /**
  * Pull Requests eines Repos mit Prüfungen, Konflikt, Entwurf, Reviews und Größe je Zeile, dazu die Schnellfilter
- * „bereit“, „kaputt“ und „wartet auf mich“ über offenen Pull Requests; neue legt man in Forgejo an.
+ * „bereit“, „kaputt“ und „wartet auf mich“ über offenen Pull Requests; „Neuer Pull Request“ führt zum Vergleich.
  */
 function PullsPage() {
   const params = Route.useParams();
@@ -38,6 +39,7 @@ function PullsPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const { data } = useSuspenseQuery(pullListQuery({ ...params, ...listFilters(search) }));
   const { data: viewer } = useQuery(viewerQuery());
+  const { data: repo } = useSuspenseQuery(repoQuery(params));
   const go = (next: Partial<typeof search>) => navigate({ search: { ...search, ...next } });
   const signedIn = Boolean(viewer);
   // Ready und kaputt gibt es nur offen, „wartet auf mich“ nur angemeldet
@@ -46,6 +48,18 @@ function PullsPage() {
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <h2 className="sr-only">{m.repo_tab_pulls()}</h2>
+      {viewer && !repo.archived && !repo.empty ? (
+        <div className="flex justify-end">
+          <Link
+            to="/$owner/$repo/compare/$"
+            params={{ ...params, _splat: "" }}
+            className={buttonVariants({ size: "sm" })}
+          >
+            <GitPullRequestCreate aria-hidden="true" />
+            {m.pull_new()}
+          </Link>
+        </div>
+      ) : null}
       <IssuesBrowser
         data={data}
         counts={data.counts}
