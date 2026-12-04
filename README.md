@@ -1,13 +1,15 @@
 <div align="center">
 
-<h1>Verzweigt: the modern web interface for Forgejo and Codeberg</h1>
+<h1>Verzweigt</h1>
+
+**A fast, modern web interface for Forgejo and Codeberg**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repo-dark.png">
   <img src="docs/screenshots/repo-light.png" alt="Verzweigt, a modern Forgejo web UI, showing a repository: file list, last commit, README and a sidebar with recent commits" width="900">
 </picture>
 
-**Code, issues, pull requests and Actions – fast, clean and keyboard-driven, in front of any Forgejo**<br>
+Code, issues, pull requests and Actions in one clean, keyboard-driven interface, in front of any Forgejo.<br>
 One container, built only on the Forgejo API. No database, no plugin, no fork. Made in Europe.
 
 ![Status: Beta](https://img.shields.io/badge/Status-Beta-orange)
@@ -19,12 +21,11 @@ One container, built only on the Forgejo API. No database, no plugin, no fork. M
 
 [Why?](#why-verzweigt) •
 [Features](#features) •
+[Screenshots](#screenshots) •
 [Quick start](#quick-start) •
 [FAQ](#faq) •
 [Documentation](https://speicherstadt.org/verzweigt/) •
 [Development](#development)
-
-🖼️ **[Tour in pictures](#screenshots)** • 🚀 **[Running in one minute](#quick-start)**: `docker run` against Codeberg
 
 <sub>🇩🇪 Verzweigt ist eine moderne Weboberfläche für Forgejo und Codeberg: Code, Issues, Pull Requests und Forgejo Actions in einer schnellen, aufgeräumten Oberfläche, hell und dunkel, auf Deutsch und Englisch. Ein Container vor deiner Forgejo-Instanz, nur über die Forgejo-API, ohne Datenbank und ohne Änderung an Forgejo.</sub>
 
@@ -37,7 +38,7 @@ One container, built only on the Forgejo API. No database, no plugin, no fork. M
 ## Why Verzweigt?
 
 *Verzweigt* is German for “branched”. Forgejo is a great forge: lightweight, community-run and easy to host. Its web
-interface, though, is server-rendered templates with a look from another decade. Verzweigt puts a modern interface in
+interface, though, is built from server-rendered templates and shows its age. Verzweigt puts a modern interface in
 front of it, the kind you know from GitHub, without forking or patching Forgejo.
 
 **Who is it for?** Teams and companies that host their own Forgejo and want their developers to enjoy it, people on
@@ -95,7 +96,7 @@ a health check and [hardened defaults](https://speicherstadt.org/verzweigt/secur
   </tr>
   <tr>
     <td width="50%"><a href="docs/screenshots/agents-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/agents-dark.png"><img src="docs/screenshots/agents-light.png" alt="Connect agents page with the recommended token permissions, a skill for agents with a shell and an MCP configuration"></picture></a><br><sub><b>Agents</b>: token, skill and MCP configuration for coding agents</sub></td>
-    <td width="50%"><a href="docs/screenshots/team-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/team-dark.png"><img src="docs/screenshots/team-light.png" alt="Team of an organization with its members, repositories and access per area"></picture></a><br><sub><b>Teams</b>: members, repositories and access of an organisation's team</sub></td>
+    <td width="50%"><a href="docs/screenshots/team-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/team-dark.png"><img src="docs/screenshots/team-light.png" alt="Team of an organisation with its members, repositories and access per area"></picture></a><br><sub><b>Teams</b>: members, repositories and access of an organisation's team</sub></td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/screenshots/repo-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repo-dark.png"><img src="docs/screenshots/repo-light.png" alt="Repository overview with file list, README and recent commits"></picture></a><br><sub><b>Repository</b>: files, README and the latest commits at a glance</sub></td>
