@@ -14,14 +14,14 @@ One container, built only on the Forgejo API. No database, no plugin, no fork. M
 [![CI](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Speicherstadt/verzweigt?logo=github&label=release)](https://github.com/Speicherstadt/verzweigt/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
-[![Docs](https://img.shields.io/badge/Docs-speicherstadt.github.io-4f46e5?logo=zensical&logoColor=white)](https://speicherstadt.github.io/verzweigt/)
+[![Docs](https://img.shields.io/badge/Docs-speicherstadt.org-4f46e5?logo=zensical&logoColor=white)](https://speicherstadt.org/verzweigt/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/tristanteu/verzweigt?logo=docker&logoColor=white)](https://hub.docker.com/r/tristanteu/verzweigt)
 
 [Why?](#why-verzweigt) •
 [Features](#features) •
 [Quick start](#quick-start) •
 [FAQ](#faq) •
-[Documentation](https://speicherstadt.github.io/verzweigt/) •
+[Documentation](https://speicherstadt.org/verzweigt/) •
 [Development](#development)
 
 🖼️ **[Tour in pictures](#screenshots)** • 🚀 **[Running in one minute](#quick-start)**: `docker run` against Codeberg
@@ -51,30 +51,30 @@ who does not want to give up a polished interface.
 - **Made for review work**: a pull request inbox across all repositories, quick filters “Ready”, “Broken” and
   “Waiting for me”, and shortcuts for everything (`⌘K`, `t`, `w`, `j`/`k`).
 - **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy,
-  sanitised Markdown and raw files in a sandbox ([Security](https://speicherstadt.github.io/verzweigt/security.html)).
+  sanitised Markdown and raw files in a sandbox ([Security](https://speicherstadt.org/verzweigt/security.html)).
 - **Nothing to operate**: one container, a few environment variables, no state to back up.
 
 ## Features
 
-In brief per area; the details are in the [documentation](https://speicherstadt.github.io/verzweigt/). Browse without
-an account, or [sign in with Forgejo](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in) for
+In brief per area; the details are in the [documentation](https://speicherstadt.org/verzweigt/). Browse without
+an account, or [sign in with Forgejo](https://speicherstadt.org/verzweigt/configuration.html#sign-in) for
 everything else.
 
 | Area | What Verzweigt does |
 |---|---|
 | 🧭 Explore | Repository search across the instance, pages for organisations and users, recently viewed repositories, a command palette (`⌘K` / `Ctrl+K`) |
 | 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges, raw view and download; branch and tag picker, create and delete branches; jump to any file with `t` |
-| 📝 Markdown | READMEs, release notes and comments rendered like in Forgejo, with relative links, images and alerts; optionally [rendered by Forgejo itself](https://speicherstadt.github.io/verzweigt/configuration.html#markdown-rendering) |
+| 📝 Markdown | READMEs, release notes and comments rendered like in Forgejo, with relative links, images and alerts; optionally [rendered by Forgejo itself](https://speicherstadt.org/verzweigt/configuration.html#markdown-rendering) |
 | 🔀 Pull requests | Checks, conflicts, review state and size per row; an inbox across all repositories worked through with the keyboard; line comments and reviews, one-click approve; merge, rebase, squash or fast-forward, now or automatically when checks pass |
 | 🐞 Issues | Filters by label and milestone, your issues across repositories, comments with Markdown preview, reactions, labels and milestones |
 | 🕓 History | Commits grouped by day, for a folder or a file too; split and unified diffs that stay fast for huge changes; releases with notes and assets, created and edited in place |
 | ⚙️ Forgejo Actions | Workflow runs, jobs and live logs; re-run, cancel and run by hand with inputs; artifacts, secrets, variables and runners |
 | 🛠️ Settings | Repository settings, collaborators and teams, branch and tag protection, deploy keys, webhooks and mirrors; organisations with members and teams; your account with SSH and GPG keys and OAuth2 apps |
 | 🤖 Coding agents | A page to connect Claude Code and other agents: a Forgejo token with the right permissions, a ready-made skill and an MCP configuration for your instance |
-| 🎨 Interface | Light, dark or system, English and German, [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens, accessible and checked with axe in both modes and at phone width |
+| 🎨 Interface | Light, dark or system, English and German, [themes](https://speicherstadt.org/verzweigt/themes.html) as CSS tokens, accessible and checked with axe in both modes and at phone width |
 
-Also: one container for amd64 and arm64, [Docker Compose and Podman Quadlet](https://speicherstadt.github.io/verzweigt/installation.html),
-a health check and [hardened defaults](https://speicherstadt.github.io/verzweigt/security.html).
+Also: one container for amd64 and arm64, [Docker Compose and Podman Quadlet](https://speicherstadt.org/verzweigt/installation.html),
+a health check and [hardened defaults](https://speicherstadt.org/verzweigt/security.html).
 
 ## Screenshots
 
@@ -122,15 +122,15 @@ docker run -p 3000:3000 -e FORGEJO_URL=https://codeberg.org tristanteu/verzweigt
 Then open http://localhost:3000. For a permanent setup, pick the way that suits your server:
 
 - **Docker Compose:** [`deploy/compose.yml`](deploy/compose.yml), behind a reverse proxy for HTTPS
-  ([Installation](https://speicherstadt.github.io/verzweigt/installation.html#docker-compose)).
+  ([Installation](https://speicherstadt.org/verzweigt/installation.html#docker-compose)).
 - **Podman Quadlet:** [`deploy/verzweigt.container`](deploy/verzweigt.container)
-  ([Installation](https://speicherstadt.github.io/verzweigt/installation.html#podman-quadlet)).
+  ([Installation](https://speicherstadt.org/verzweigt/installation.html#podman-quadlet)).
 - **By an agent:** give Claude Code or another coding agent this repository and SSH access to your server and say:
   “Set up Verzweigt in front of my Forgejo, following the
-  [installation guide](https://speicherstadt.github.io/verzweigt/installation.html).”
+  [installation guide](https://speicherstadt.org/verzweigt/installation.html).”
 
 To let people sign in, register Verzweigt as an OAuth2 application in Forgejo and set four environment variables
-([Sign-in](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)); every setting is in [Configuration](https://speicherstadt.github.io/verzweigt/configuration.html).
+([Sign-in](https://speicherstadt.org/verzweigt/configuration.html#sign-in)); every setting is in [Configuration](https://speicherstadt.org/verzweigt/configuration.html).
 
 ## FAQ
 
@@ -159,7 +159,7 @@ browser. There is nothing to back up and nothing to migrate.
 <summary><b>Can I log in, open issues or review pull requests?</b></summary>
 
 Yes: sign in with your Forgejo account once the instance has an OAuth2 application for Verzweigt
-([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). You can then work on issues
+([Configuration](https://speicherstadt.org/verzweigt/configuration.html#sign-in)). You can then work on issues
 and pull requests, run and re-run Forgejo Actions, and, with the rights for it, manage repositories, organisations and
 your account. What the API cannot do yet ([roadmap](ROADMAP.md)) stays one click away: every page links to the same
 page in Forgejo.
@@ -185,7 +185,7 @@ your instance. Verzweigt never sees the token.
 Verzweigt shows content anyone can push, so it treats every file as untrusted: the browser only talks to Verzweigt,
 scripts run only with the nonce of the request, raw files are served in a sandbox and HTML only as plain text,
 Markdown passes a sanitiser, and paths cannot leave the repository. Details in
-[Security](https://speicherstadt.github.io/verzweigt/security.html). There is no independent audit yet, but the code
+[Security](https://speicherstadt.org/verzweigt/security.html). There is no independent audit yet, but the code
 is open for anyone to check. Please report problems privately via
 [security advisories](https://github.com/Speicherstadt/verzweigt/security/advisories/new).
 </details>
@@ -200,11 +200,11 @@ proves, and a human merges. How that works is in [Contributing](docs/mitwirken.m
 
 ## Documentation
 
-Everything in detail, with search: **https://speicherstadt.github.io/verzweigt/**. To get started
-[Installation](https://speicherstadt.github.io/verzweigt/installation.html) and
-[Configuration](https://speicherstadt.github.io/verzweigt/configuration.html), for your own look
-[Themes](https://speicherstadt.github.io/verzweigt/themes.html), for the background
-[Security](https://speicherstadt.github.io/verzweigt/security.html), the [architecture](ARCHITECTURE.md) and the
+Everything in detail, with search: **https://speicherstadt.org/verzweigt/**. To get started
+[Installation](https://speicherstadt.org/verzweigt/installation.html) and
+[Configuration](https://speicherstadt.org/verzweigt/configuration.html), for your own look
+[Themes](https://speicherstadt.org/verzweigt/themes.html), for the background
+[Security](https://speicherstadt.org/verzweigt/security.html), the [architecture](ARCHITECTURE.md) and the
 [roadmap](ROADMAP.md).
 
 ## Development
