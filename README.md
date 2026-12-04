@@ -48,10 +48,10 @@ who does not want to give up a polished interface.
   instance, and Forgejo's own interface keeps working next to it.
 - **Fast, even for big repositories**: rendered on the server, data prefetched on hover, virtualised lists for
   folders with thousands of files and diffs with hundreds of changed files.
-- **Made for reviewing agents' work**: when coding agents open pull requests faster than you can read them, an inbox
-  across all repositories, the quick filters “Ready”, “Broken” and “Waiting for me”, one-click approve, auto-merge when
-  checks pass and shortcuts for everything (`⌘K`, `t`, `w`, `j`/`k`) keep you moving. A page connects Claude Code and
-  other agents to your instance.
+- **Designed for high-volume review**: an inbox across all repositories, the quick filters “Ready”, “Broken” and
+  “Waiting for me”, one-click approval, auto-merge when checks pass and keyboard shortcuts for everything (`⌘K`, `t`,
+  `w`, `j`/`k`), for teams in which coding agents open many pull requests in parallel. A settings page connects
+  Claude Code and other agents to your instance.
 - **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy,
   sanitised Markdown and raw files in a sandbox ([Security](https://speicherstadt.org/verzweigt/security.html)).
 - **Nothing to operate**: one container, a few environment variables, no state to back up.
