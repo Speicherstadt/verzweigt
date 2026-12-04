@@ -6,13 +6,7 @@
  */
 import { adminToken, renderToken, startForgejo } from "./forgejo.ts";
 import { createOAuthApp } from "./oauth.ts";
-import {
-  FORGEJO_PORT,
-  NO_LOGIN_PORT,
-  NO_LOGIN_URL,
-  VERZWEIGT_PORT,
-  VERZWEIGT_URL,
-} from "./ports.ts";
+import { FORGEJO_PORT, NO_LOGIN_PORT, NO_LOGIN_URL, VERZWEIGT_PORT, VERZWEIGT_URL } from "./ports.ts";
 import { startRunner } from "./runner.ts";
 import { SEED, seed } from "./seed.ts";
 import { ACTIONS } from "./seed-actions.ts";

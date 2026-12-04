@@ -72,9 +72,7 @@ function OwnerPage() {
             ) : null}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {owner.isOrg ? <OrgSettingsLink org={owner.login} /> : null}
-        </div>
+        <div className="flex flex-wrap gap-2">{owner.isOrg ? <OrgSettingsLink org={owner.login} /> : null}</div>
       </header>
       <RepoBrowser
         title={m.owner_repositories()}
