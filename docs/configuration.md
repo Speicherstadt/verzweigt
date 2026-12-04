@@ -14,7 +14,7 @@ the page with an error naming the variable, never its value.
 | `SESSION_SECRET` | for sign-in | At least 32 random characters; encrypts the session cookie |
 | `FORGEJO_OAUTH_CLIENT_ID`, `FORGEJO_OAUTH_CLIENT_SECRET` | for sign-in | OAuth2 application in Forgejo (see below) |
 | `FORGEJO_RENDER_TOKEN` | no | Token with only the scope `read:misc`, so Forgejo renders Markdown itself (see below) |
-| `THEME` | no | `neutral` (default) or `speicherstadt`, see [Themes](themes.md) |
+| `THEME` | no | `neutral` (default and currently the only theme), see [Themes](themes.md) |
 | `PORT` | no | Port inside the container, default `3000` |
 
 ## Sign-in

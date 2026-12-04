@@ -17,7 +17,7 @@ const schema = z.object({
   // OAuth2-Anwendung in Forgejo für die Anmeldung; mit PUBLIC_URL und SESSION_SECRET zusammen, sonst bleibt sie aus
   FORGEJO_OAUTH_CLIENT_ID: z.string().min(1).optional(),
   FORGEJO_OAUTH_CLIENT_SECRET: z.string().min(1).optional(),
-  THEME: z.enum(["neutral", "speicherstadt"]).default("neutral"),
+  THEME: z.enum(["neutral"]).default("neutral"),
 });
 
 export type Config = z.infer<typeof schema>;

@@ -3,7 +3,6 @@
 @import "@fontsource-variable/geist-mono";
 @import "@git-diff-view/react/styles/diff-view-pure.css";
 @import "./themes/neutral.css";
-@import "./themes/speicherstadt.css";
 @import "./markdown.css";
 @import "./code.css";
 

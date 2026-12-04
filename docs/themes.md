@@ -1,16 +1,12 @@
 ---
-description: Verzweigt ships two themes, neutral and speicherstadt, each in light and dark mode. How they work and how to make your own.
+description: Verzweigt ships the theme neutral in light and dark mode. How themes work and how to make your own.
 ---
 
 # Themes
 
-`THEME` picks one of the shipped themes; Light, Dark or System is each visitor's choice under **Appearance** in
-the Preferences menu at the bottom of the sidebar.
-
-| Theme | Look |
-| --- | --- |
-| `neutral` (default) | Zinc greys like shadcn/ui, black or white accent |
-| `speicherstadt` | Brick accent on warm paper, dark blue at night |
+Verzweigt ships one theme, `neutral` (the default for `THEME`): zinc greys like shadcn/ui with a black or white accent.
+Light, Dark or System is each visitor's choice under **Appearance** in the Preferences menu at the bottom of the
+sidebar.
 
 ## Your own theme
 
@@ -19,5 +15,5 @@ tokens and the rules (contrast WCAG AA in both modes) are in
 [DESIGN.md](https://github.com/Speicherstadt/verzweigt/blob/main/DESIGN.md#tokens). Themes are part of the build, so a
 new theme means a fork or, better, a pull request: add the file, import it in `src/styles/app.css`, add its name to
 `THEME` in `src/server/config.ts`, its sidebar colour to `src/lib/theme-color.ts` (the browser bar on phones), and
-give it its own server in `e2e/server.ts` and project in `playwright.config.ts`
-(like `speicherstadt`), so the accessibility tests check it in light and dark.
+give it its own server in `e2e/server.ts` and project in `playwright.config.ts`, so the accessibility tests check it
+in light and dark.

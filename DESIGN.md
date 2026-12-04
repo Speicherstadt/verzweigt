@@ -27,8 +27,6 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 | `added*`, `deleted*`, `warning*` | Diffs und Zeilenzahlen, Hinweise (gedrosselt, archiviert, Vorabversion, gekürzter Diff, umbenannt, Konflikt, Entwurf eines Reviews); `added` auch für „offen“ (Issues, Pull Requests, Fortschritt der Meilensteine), für Zustimmung und erfolgreiche Prüfungen, `deleted` für einen geschlossenen Pull Request, angeforderte Änderungen und fehlgeschlagene Prüfungen, `deleted-foreground` für Fehlermeldungen nach einem Schreibvorgang |
 
 - **`neutral`** (Standard): Zink wie shadcn/ui, schwarzer bzw. weißer Akzent.
-- **`speicherstadt`**: Backstein auf warmem Papier; der helle Akzent ist `#b14a27` statt `#c4552f`: `#c4552f` auf
-  Weiß erreicht nur 4,48:1, unter WCAG AA.
 - **Ausnahme Labels:** Sie tragen die Farbe aus Forgejo als Inline-Style, die Schrift schwarz oder weiß nach Kontrast
   (`src/lib/label.ts`); Geschlossenes ist `muted`.
 - Hell, dunkel und „wie das System“ über `color-scheme` am `<html>`, ohne Inline-Skript (strikte CSP).
@@ -64,11 +62,8 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   `useShortcuts`, abschaltbar unter „Preferences“ (WCAG 2.1.4).
 - Kürzel, die einen Knopf ersetzen, zeigen ihn mit `<kbd>` im Knopf, ab `md` („Go to file“ mit `t` neben der
   Ref-Auswahl); auf dem Telefon bleibt der Knopf allein.
-- „In Forgejo öffnen“ einmal je Seite: im Repo-Kopf zeigt es auf die Unterseite (`useForgejoPage`), wo Forgejo dieselbe
-  hat (Ordner und Datei mit Ref, Verlauf, Commit, Releases, Issues, Pull Requests, Actions, Einstellungen); keine
-  Unterseite setzt einen zweiten. Ein Hinweis auf einen Schritt, der nur in Forgejo geht, verlinkt am Hinweis und nennt
-  den Schritt („In Forgejo lösen“, „Ganzes Log in Forgejo“, „In Forgejo bearbeiten“), damit sich die Links
-  unterscheiden.
+- Kein allgemeines „In Forgejo öffnen“ im Kopf einer Seite. Ein Hinweis auf einen Schritt, der nur in Forgejo geht,
+  verlinkt am Hinweis und nennt den Schritt („In Forgejo lösen“, „Ganzes Log in Forgejo“, „In Forgejo bearbeiten“).
 - Schreiben: Strg+Enter sendet, Esc bricht das Bearbeiten ab; ungespeicherter Text fragt vor dem Verlassen nach.
 - Befehlspalette (⌘K / Strg+K) und die Suche in der Seitenleiste sind derselbe Dialog.
 - Stand eines Pull Requests in der Liste als Zeile unter der Meta-Zeile: je Merkmal Symbol und sichtbarer Kurztext
@@ -92,7 +87,7 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   den Namen des Repos.
 - Werte, die Forgejo nur einmal zeigt (Token eines neuen Runners), stehen in einem Kasten mit `muted`-Fläche unter dem
   Kopf der Karte, als Ausschnitt in Geist Mono, der umbricht statt zu scrollen. Secrets zeigen nie einen Wert, nur den
-  Namen; was über die API nicht geht, ersetzt ein Hinweis in einer Karte mit „In Forgejo öffnen“.
+  Namen; was über die API nicht geht, ersetzt ein Hinweis in einer Karte mit „In Forgejo bearbeiten“.
 - Badges für Sichtbarkeit, Mirror (im Repo-Kopf im Akzent), Fork und Archiviert (`warning`); ein Mirror oder Fork
   nennt seine Quelle als Link.
 
@@ -108,7 +103,7 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 Jede Seite hat alle: laden (`PageSkeleton`, gleiche Form wie die Seite, damit nichts springt), leer (`EmptyState`
 mit Icon, einem Satz und, wo es passt, dem Weg weiter), Fehler (`ErrorState`: nicht gefunden, privat, Forgejo nicht
 erreichbar, gedrosselt; ohne interne Details), zu groß oder binär (Download statt Anzeige). Was Verzweigt noch nicht
-kann, verlinkt mit „In Forgejo öffnen“ auf dieselbe Seite in Forgejo.
+kann, bleibt im Forgejo-UI.
 
 ## Bewusst nicht
 
