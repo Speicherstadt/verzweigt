@@ -102,8 +102,7 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 
 Jede Seite hat alle: laden (`PageSkeleton`, gleiche Form wie die Seite, damit nichts springt), leer (`EmptyState`
 mit Icon, einem Satz und, wo es passt, dem Weg weiter), Fehler (`ErrorState`: nicht gefunden, privat, Forgejo nicht
-erreichbar, gedrosselt; ohne interne Details), zu groß oder binär (Download statt Anzeige). Was Verzweigt noch nicht
-kann, bleibt im Forgejo-UI.
+erreichbar, gedrosselt; ohne interne Details), zu groß oder binär (Download statt Anzeige).
 
 ## Bewusst nicht
 
