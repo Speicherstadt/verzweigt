@@ -1,6 +1,6 @@
 {
-  "$kommentar": "Einstellungen für die Werkbank (https://github.com/Speicherstadt/werkbank); die Standards stehen in werkzeug/konfiguration.ts. Ein Board gibt es noch nicht, daher fehlen board.yml und uebernehmen.yml.",
-  "board": null,
+  "$kommentar": "Einstellungen für die Werkbank (https://github.com/Speicherstadt/werkbank); die Standards stehen in werkzeug/konfiguration.ts.",
+  "board": { "owner": "Speicherstadt", "nummer": 13 },
   "anleitung": "https://github.com/Speicherstadt/verzweigt/blob/main/docs/mitwirken.md#wenn-eine-pruefung-anschlaegt",
   "uebernehmen": "https://github.com/Speicherstadt/verzweigt/blob/main/docs/mitwirken.md#etwas-uebernehmen",
   "konventionen": "docs/entwicklung.md, Konventionen",

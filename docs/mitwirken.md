@@ -25,7 +25,12 @@ Vor jedem Push dieselben Prüfungen wie in der CI; die Befehle stehen im Skill [
 
 ## Etwas übernehmen
 
-Ein Board gibt es noch nicht. Wer mitbauen will, sucht sich ein offenes [Issue](https://github.com/Speicherstadt/verzweigt/issues) aus, und schreibt im Issue, dass er oder sie es übernimmt, gern mit einem kurzen Plan. Ein Vorschlag ohne Issue bekommt zuerst ein Issue. Gebaut wird wie im Folgenden beschrieben, mit `Umgesetzt #…` in der Beschreibung und vor „Ready for review“ mit der [Selbstprüfung](#beitraege-annehmen).
+Wer mitbauen will, sucht sich eine Aufgabe im [Board](https://github.com/orgs/Speicherstadt/projects/13) aus:
+
+1. **Aussuchen:** eine Karte aus „Geplant“, am liebsten weit oben, denn die Reihenfolge ist die Priorität. Für den Einstieg eignen sich Issues mit dem Label `einstieg`. Ein Vorschlag ohne Issue bekommt zuerst ein Issue.
+2. **Übernehmen:** im Issue eine Zeile `/übernehmen` kommentieren, gern mit einem kurzen Plan darunter. Der Workflow „Übernehmen“ weist dir das Issue zu, schiebt die Karte nach „In Arbeit“ und bestätigt es im Issue; Schreibrecht brauchst du dafür nicht. Er lehnt mit Begründung ab, wenn das Issue schon vergeben ist, noch keine Karte hat oder schon umgesetzt ist.
+3. **Nachfragen und Freigeben:** Kommt 14 Tage lang weder ein Pull Request mit `Refs` oder `Umgesetzt` noch ein Kommentar von dir, fragt der Workflow im Issue nach; kommt danach sieben Tage nichts, hebt er die Zuweisung auf, und die Karte geht zurück nach „Geplant“. Wer aufhören will, kommentiert `/freigeben`.
+4. **Bauen:** wie im Folgenden beschrieben, mit `Umgesetzt #…` in der Beschreibung und vor „Ready for review“ mit der [Selbstprüfung](#beitraege-annehmen).
 
 <a id="branches"></a>
 
@@ -43,7 +48,7 @@ Ein Board gibt es noch nicht. Wer mitbauen will, sucht sich ein offenes [Issue](
 
 ### Vom Issue zum Release
 
-Eine fertige Version (kein Release Candidate) schließt die Issues mit `Umgesetzt #…` mit Link auf das Release (Job `issues-schliessen` in `.github/workflows/release.yml`).
+Das Board zieht die Karte mit, nie zurück: Issue zugewiesen oder Pull Request mit `Refs`/`Umgesetzt` geöffnet → „In Arbeit“; mit `Umgesetzt` gemergt → „Im nächsten Release“; eine fertige Version (kein Release Candidate) schließt das Issue mit Link auf das Release (Job `issues-schliessen` in `.github/workflows/release.yml`) → „Erledigt“. Was die Automatik nicht sieht, erledigt der Skill `board-pflegen`.
 
 <a id="ki-werkzeuge"></a>
 
@@ -85,7 +90,7 @@ Titel, Issue-Verweise und Abhängigkeiten sagen in der Meldung selbst, was zu tu
 
 Ein Issue behandelt ein Thema und passt auf ein bis zwei Bildschirme. Fragen, bestätigte Fehler und konkrete Wünsche gehören in Issues, solange es keine Discussions gibt. Größere Vorhaben und Issues von Agenten gliedern sich in **Anlass**, **Stand** (auf dem aktuellen `main` geprüft, mit Links), **Vorschlag** (mit Grenzen), **Akzeptanzkriterien** (drei bis sechs prüfbare Punkte als `- [ ]`) und **Bezug** (verwandte Issues, Quellen). Agenten legen Issues nur auf Anweisung an; die Schritte stehen im Skill `issue-schreiben`.
 
-Labels (werden mit dem Board angelegt): der Typ (`fehler`, `wunsch`, `frage`, `technik`, `doku`) und `einstieg` für Kleines und Abgegrenztes. Themen: `dateien`, `commits`, `diff`, `releases`, `design`, `betrieb`.
+Labels: der Typ (`fehler`, `wunsch`, `frage`, `technik`, `doku`) und `einstieg` für Kleines und Abgegrenztes. Themen: `dateien`, `commits`, `diff`, `releases`, `design`, `betrieb`.
 
 <a id="beitraege-annehmen"></a>
 
