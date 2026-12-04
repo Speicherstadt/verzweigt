@@ -1,6 +1,6 @@
 {
   "name": "verzweigt",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A modern, fast web UI for any Forgejo instance, working only through the Forgejo API",
   "license": "AGPL-3.0-only",
   "private": true,
