@@ -1,6 +1,6 @@
 # Roadmap
 
-Jede Phase ist in sich nutzbar. Was eine Phase noch nicht kann, verlinkt auf dieselbe Seite in Forgejo.
+Jede Phase ist in sich nutzbar. Was eine Phase noch nicht kann, bleibt im Forgejo-UI.
 
 Gebaut wird nur, was die API der Forgejo-Version in `e2e/forgejo-version.ts` kann, denn dagegen laufen die Tests.
 Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). Sie prüfen dann die Version der Instanz
@@ -23,7 +23,7 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 
 ## Phase 2: Login und Issues
 
-Umgesetzt; Zuständige, Sperren und Abhängigkeiten setzt Verzweigt noch nicht, dafür „In Forgejo öffnen“.
+Umgesetzt; Zuständige, Sperren und Abhängigkeiten setzt Verzweigt noch nicht, das geht im Forgejo-UI.
 
 - Anmelden mit OAuth2 über Forgejo, Sitzung im verschlüsselten Cookie
 - Private Repos
@@ -210,6 +210,6 @@ geht über die API, außer:
   (braucht Login mit Passwort, `reqBasicOrRevProxyAuth` in `routers/api/v1/api.go`), Zwei-Faktor, Passkeys und
   Passwort. Die Einstellungen der Instanz liest die API nur (`/settings/…`); sie stehen in `app.ini`.
 
-Was fehlt, verlinkt Verzweigt auf dieselbe Seite in Forgejo. Eine Lücke schließt ein Beitrag zur API von Forgejo,
+Was fehlt, bleibt im Forgejo-UI. Eine Lücke schließt ein Beitrag zur API von Forgejo,
 kein eigener Dienst neben Forgejo: Der müsste an den Rechten vorbei in die Datenbank schreiben, bräche mit jedem
 Schema und liefe nicht vor fremden Instanzen wie Codeberg ([Ziel](ARCHITECTURE.md#ziel)).

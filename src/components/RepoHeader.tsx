@@ -1,21 +1,16 @@
-import { Link, useLocation, useMatches, useMatchRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Archive, BookMarked, GitFork, Globe, Lock } from "lucide-react";
-import { RUN_STATUSES, type RunStatus } from "~/lib/action-types.ts";
-import type { Page } from "~/lib/forgejo-links.ts";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { CloneButton } from "./CloneButton.tsx";
-import { OpenInForgejo } from "./OpenInForgejo.tsx";
 import { RepoSocialButtons } from "./RepoSocialButtons.tsx";
 import { RepoTabs } from "./RepoTabs.tsx";
-import { SETTINGS_SECTIONS } from "./settings/sections.ts";
 import { TransferNotice } from "./settings/TransferNotice.tsx";
 import { Badge } from "./ui/badge.tsx";
 
 /** Kopf eines Repos wie in der Vorlage: Pfad, Kennzeichen, Kennzahlen, Klonen, Tabs */
 export function RepoHeader({ repo }: { repo: Repo }) {
   const params = { owner: repo.owner, repo: repo.name };
-  const forgejoPage = useForgejoPage(params);
   return (
     <header className="flex flex-col gap-4 border-b border-border px-6 pt-6 md:px-9">
       <div className="flex flex-wrap items-center gap-3">
@@ -34,7 +29,6 @@ export function RepoHeader({ repo }: { repo: Repo }) {
         <RepoBadges repo={repo} />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <RepoSocialButtons repo={repo} />
-          <OpenInForgejo page={forgejoPage} />
           {repo.empty ? null : <CloneButton https={repo.cloneUrl} ssh={repo.sshUrl} />}
         </div>
       </div>
@@ -97,52 +91,4 @@ function RepoBadges({ repo }: { repo: Repo }) {
       ) : null}
     </span>
   );
-}
-
-/**
- * „In Forgejo öffnen“ steht einmal je Seite, hier im Kopf, und zeigt auf die Unterseite, auf der man ist, wo Forgejo
- * dieselbe hat. Ordner, Dateien, Verlauf und Commit kennen Ref, Art des Refs und SHA erst nach dem Laden; ihr Loader
- * gibt die Seite deshalb in seinen Daten als `forgejoPage` mit.
- */
-function useForgejoPage(params: { owner: string; repo: string }): Page {
-  const matchRoute = useMatchRoute();
-  const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
-  const loaded = useMatches({ select: (matches) => matches.map(forgejoPageOf).findLast(Boolean) });
-  if (loaded) return loaded;
-  const issue = matchRoute({ to: "/$owner/$repo/issues/$number" });
-  if (issue && /^\d+$/.test(issue.number)) return { kind: "issue", ...params, number: Number(issue.number) };
-  if (matchRoute({ to: "/$owner/$repo/issues/new" })) return { kind: "new-issue", ...params };
-  if (matchRoute({ to: "/$owner/$repo/issues" })) return { kind: "issues", ...params };
-  if (matchRoute({ to: "/$owner/$repo/milestones" })) return { kind: "milestones", ...params };
-  if (matchRoute({ to: "/$owner/$repo/releases/new" })) return { kind: "new-release", ...params };
-  if (matchRoute({ to: "/$owner/$repo/releases" })) return { kind: "releases", ...params };
-  if (matchRoute({ to: "/$owner/$repo/branches" })) return { kind: "branches", ...params };
-  const pull = matchRoute({ to: "/$owner/$repo/pulls/$number", fuzzy: true });
-  if (pull && /^\d+$/.test(pull.number)) {
-    const number = Number(pull.number);
-    if (matchRoute({ to: "/$owner/$repo/pulls/$number/files" }))
-      return { kind: "pull", ...params, number, tab: "files" };
-    if (matchRoute({ to: "/$owner/$repo/pulls/$number/commits" }))
-      return { kind: "pull", ...params, number, tab: "commits" };
-    return { kind: "pull", ...params, number };
-  }
-  if (matchRoute({ to: "/$owner/$repo/pulls" })) return { kind: "pulls", ...params };
-  const run = matchRoute({ to: "/$owner/$repo/actions/runs/$run" });
-  if (run && /^\d+$/.test(run.run)) {
-    const job = typeof search.job === "number" ? search.job : undefined;
-    return { kind: "action-run", ...params, number: Number(run.run), job };
-  }
-  const settings = SETTINGS_SECTIONS.find((section) => matchRoute({ to: section.to }));
-  if (settings) return { kind: "settings", ...params, section: settings.forgejo };
-  if (matchRoute({ to: "/$owner/$repo/actions" })) {
-    const workflow = typeof search.workflow === "string" ? search.workflow : undefined;
-    const status = RUN_STATUSES.find((value: RunStatus) => value === search.status);
-    return { kind: "actions", ...params, workflow, status };
-  }
-  return { kind: "repo", ...params };
-}
-
-function forgejoPageOf(match: { loaderData?: unknown }): Page | undefined {
-  const data = match.loaderData;
-  return data && typeof data === "object" && "forgejoPage" in data ? (data.forgejoPage as Page) : undefined;
 }

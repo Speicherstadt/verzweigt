@@ -49,10 +49,6 @@ test.describe("als Owner", () => {
     await page.goto(`/${org}`);
     await page.getByRole("main").getByRole("link", { name: "Settings", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/org/${org}/settings$`));
-    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-      "href",
-      new RegExp(`/org/${org}/settings$`),
-    );
     await expect(nav(page).getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page");
 
     const profile = region(page, "Profile");
@@ -101,10 +97,6 @@ test.describe("als Owner", () => {
     const mate = await createUser(admin, "teammate");
     await page.goto(`/org/${org}/settings/teams`);
     await expect(nav(page).getByRole("link", { name: "Teams" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-      "href",
-      new RegExp(`/org/${org}/teams$`),
-    );
     await expect(region(page, "Teams").getByRole("listitem").filter({ hasText: "Owners" })).toContainText("Owner");
 
     const form = region(page, "New team");
@@ -116,10 +108,6 @@ test.describe("als Owner", () => {
     await form.getByLabel("Team name").fill("devs");
     await form.getByRole("button", { name: "Create team" }).click();
     await expect(page).toHaveURL(new RegExp(`/org/${org}/settings/teams/devs$`));
-    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-      "href",
-      new RegExp(`/org/${org}/teams/devs$`),
-    );
     await expect(nav(page).getByRole("link", { name: "Teams" })).toHaveAttribute("aria-current", "page");
     const id = await teamId(org, "devs");
     expect(await admin("GET", `/teams/${id}`)).toMatchObject({
@@ -181,10 +169,6 @@ test.describe("als Owner", () => {
     await page.goto(`/org/${org}/settings`);
     await nav(page).getByRole("link", { name: "Webhooks" }).click();
     await expect(page).toHaveURL(new RegExp(`/org/${org}/settings/hooks$`));
-    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-      "href",
-      new RegExp(`/org/${org}/settings/hooks$`),
-    );
     const panel = region(page, "Webhooks");
     await expect(panel).toContainText("in any repository of the organization");
     await expect(panel.getByText("No webhooks yet")).toBeVisible();
@@ -260,10 +244,6 @@ test.describe("als Owner", () => {
     });
     await admin("PUT", `/teams/${team.id}/members/${login}`);
     await page.goto(`/org/${org}/settings/members`);
-    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-      "href",
-      new RegExp(`/org/${org}/members$`),
-    );
     const members = region(page, "Members");
     const alice = members.getByRole("listitem").filter({ hasText: SEED.user });
     await expect(alice).toContainText("Owner");

@@ -41,10 +41,6 @@ test.describe("als alice", () => {
     await expect(
       page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "General" }),
     ).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-      "href",
-      new RegExp(`/${SEED.user}/${name}/settings$`),
-    );
 
     const about = region(page, "Repository");
     await about.getByLabel("Description").fill("Settings from Verzweigt");

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { THEMED_URL, VERZWEIGT_URL } from "./e2e/ports.ts";
+import { VERZWEIGT_URL } from "./e2e/ports.ts";
 
 /**
  * E2E gegen ein echtes Forgejo im Container (e2e/server.ts), ohne Mocks. Der Server ist der gebaute (bun run build),
@@ -23,13 +23,7 @@ export default defineConfig({
     // Meldet alice einmal an (e2e/auth.setup.ts); Tests mit Anmeldung laden den gespeicherten Zustand
     { name: "setup", testMatch: "auth.setup.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
-    // axe zusätzlich im zweiten Theme und in Telefon-Breite (kollabierte Felder, Touch-Ziele)
-    {
-      name: "speicherstadt",
-      testMatch: "accessibility.spec.ts",
-      use: { ...devices["Desktop Chrome"], baseURL: THEMED_URL },
-      dependencies: ["setup"],
-    },
+    // axe zusätzlich in Telefon-Breite (kollabierte Felder, Touch-Ziele)
     {
       name: "phone",
       testMatch: "accessibility.spec.ts",

@@ -102,7 +102,7 @@ pull request page reloads every few seconds; while it cannot be merged, for up t
 Forgejo may still be checking for conflicts.
 
 Leaving an organization or a team stays in Forgejo.
-Every page links to the same page in Forgejo.
+Steps that only Forgejo can do (resolving a conflict, the full log of a job, editing some settings) link to Forgejo.
 
 ## How it works
 

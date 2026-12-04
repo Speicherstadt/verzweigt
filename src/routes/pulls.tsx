@@ -6,7 +6,6 @@ import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { IssueList } from "~/components/IssueList.tsx";
 import { KeyboardHelp, listKeys } from "~/components/KeyboardHelp.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { PullQuickFilters } from "~/components/pull/PullQuickFilters.tsx";
 import { PullRowStatus } from "~/components/pull/PullRowStatus.tsx";
@@ -119,7 +118,6 @@ function InboxPage() {
         <h1 className="text-xl font-semibold">{m.nav_pulls()}</h1>
         <div className="ml-auto flex flex-wrap gap-2">
           <KeyboardHelp keys={listKeys()} open={help} setOpen={setHelp} button />
-          <OpenInForgejo page={{ kind: "my-pulls" }} />
         </div>
       </div>
       <InboxNav search={search} owners={owners} />

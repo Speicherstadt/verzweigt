@@ -5,7 +5,6 @@ import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { EditReleaseForm } from "~/components/releases/EditReleaseForm.tsx";
 import { ReleaseAssets } from "~/components/releases/ReleaseAssets.tsx";
-import type { Page } from "~/lib/forgejo-links.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { releaseQuery, repoQuery } from "~/queries/index.ts";
@@ -17,7 +16,7 @@ const releaseId = (value: string) => (/^[1-9]\d{0,15}$/.test(value) ? Number(val
 
 /**
  * Ein Release bearbeiten und seine Anhänge verwalten; nach dem Anlegen landet man hier (`created`). Forgejo hat die
- * Seite unter /releases/edit/{tag} (routers/web/web.go); „In Forgejo öffnen“ führt dorthin.
+ * Seite unter /releases/edit/{tag} (routers/web/web.go).
  */
 export const Route = createFileRoute("/$owner/$repo/releases/$release/edit")({
   validateSearch: searchSchema,
@@ -26,8 +25,7 @@ export const Route = createFileRoute("/$owner/$repo/releases/$release/edit")({
     const id = releaseId(params.release);
     if (id === null) throw notFound();
     const release = await context.queryClient.ensureQueryData(releaseQuery({ ...params, id }));
-    const forgejoPage: Page = { kind: "edit-release", owner: params.owner, repo: params.repo, tag: release.tag };
-    return { forgejoPage, title: release.name || release.tag };
+    return { title: release.name || release.tag };
   },
   head: ({ params, loaderData }) =>
     pageTitle(m.release_edit_named({ name: loaderData?.title ?? "" }), `${params.owner}/${params.repo}`),

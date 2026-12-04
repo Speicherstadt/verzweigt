@@ -2,7 +2,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
@@ -45,7 +44,6 @@ function MyIssuesPage() {
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold">{m.nav_issues()}</h1>
-        <OpenInForgejo page={{ kind: "my-issues" }} className="ml-auto" />
       </div>
       <nav aria-label={m.nav_issues()} className="flex flex-wrap gap-1">
         {MY_ISSUE_FILTERS.map((filter) => (

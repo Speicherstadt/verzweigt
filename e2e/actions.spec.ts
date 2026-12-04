@@ -60,10 +60,6 @@ test.describe("ohne Anmeldung", () => {
       await page.getByLabel("Status").selectOption("success");
       await expect(page).toHaveURL(/status=success/);
       await expect(page.getByText("No runs match these filters.")).toBeVisible();
-      await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-        "href",
-        /\/acme\/pipelines\/actions\?workflow=waiting\.yml&status=1$/,
-      );
 
       // Lauf #1 steht auf der letzten Seite; die Gesamtzahl kommt aus der API, weil andere Tests Läufe anlegen. Nach
       // Titel und Nummer: Der Auto-Merge (e2e/auto-merge.spec.ts) merged Pull Request #1 und startet hello.yml mit
@@ -103,10 +99,6 @@ test.describe("ohne Anmeldung", () => {
     await expect(page).toHaveURL(/job=1/);
     await expect(page.getByRole("region", { name: `Log of ${ACTIONS.followUp}` })).toContainText("done");
     await expect(page.getByText(`Needs ${ACTIONS.job}`)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-      "href",
-      /\/acme\/pipelines\/actions\/runs\/1\/jobs\/1$/,
-    );
     // Ohne Anmeldung kein Neu starten
     await expect(page.getByRole("button", { name: /Re-run/ })).toHaveCount(0);
   });

@@ -11,8 +11,8 @@ describe("themeColorMeta", () => {
   });
 
   test("fester Modus: nur dessen Farbe", () => {
-    expect(themeColorMeta("speicherstadt", "dark")).toEqual([{ name: "theme-color", content: "#0c1119" }]);
-    expect(themeColorMeta("speicherstadt", "light")).toEqual([{ name: "theme-color", content: "#f1ebe1" }]);
+    expect(themeColorMeta("neutral", "dark")).toEqual([{ name: "theme-color", content: "#0f0f11" }]);
+    expect(themeColorMeta("neutral", "light")).toEqual([{ name: "theme-color", content: "#fafafa" }]);
   });
 
   test.each(Object.entries(THEME_BAR))("Werte von %s stimmen mit --sidebar im Theme überein", (theme, colors) => {

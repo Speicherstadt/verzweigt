@@ -8,7 +8,6 @@ import type { AppInfo } from "./types.ts";
  */
 export const THEME_BAR: Record<AppInfo["theme"], { light: string; dark: string }> = {
   neutral: { light: "#fafafa", dark: "#0f0f11" },
-  speicherstadt: { light: "#f1ebe1", dark: "#0c1119" },
 };
 
 /** Meta-Tags für theme-color: bei „wie das System“ je Modus über `media`, sonst nur der gewählte */

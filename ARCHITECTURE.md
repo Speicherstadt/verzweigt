@@ -43,7 +43,7 @@ Browser ──HTML, JSON──▶ Verzweigt (TanStack Start, Bun) ──REST─�
   | `PUBLIC_URL` | für die Anmeldung | Öffentliche URL von Verzweigt: Redirect-URI, `Secure` am Cookie, Prüfung von `Origin` |
   | `SESSION_SECRET` | für die Anmeldung | Mindestens 32 Zeichen; Schlüssel für das verschlüsselte Sitzungs-Cookie |
   | `FORGEJO_RENDER_TOKEN` | nein | Token nur mit `read:misc` für `POST /markdown`; ohne rendert Verzweigt selbst (marked). Nie im Browser |
-  | `THEME` | nein | `neutral` (Standard) oder `speicherstadt` |
+  | `THEME` | nein | `neutral` (Standard und bisher einziges Theme) |
   | `FORGEJO_OAUTH_CLIENT_ID`, `FORGEJO_OAUTH_CLIENT_SECRET` | für die Anmeldung | OAuth2-Anwendung in Forgejo; fehlt eine der vier Variablen, bleibt Verzweigt anonym (`loginConfig`) |
 
 ### API-Client
@@ -289,8 +289,7 @@ Anhänge laufen wie Rohdateien und Artefakte nur über Verzweigt (`src/server/re
 
 - **Nur für Admins.** Der Bereich `/$owner/$repo/settings` prüft im Layout (`settings/route.tsx`) die Anmeldung und
   `permissions.admin` des Repos (`canAdmin`); sonst 404 wie in Forgejo (`RequireRepoAdmin`). Die Unterseiten stehen an
-  einer Stelle (`SETTINGS_SECTIONS` in `src/components/settings/sections.ts`): Navigation, Reihenfolge und „In Forgejo
-  öffnen“. Eine neue Unterseite ist ein Eintrag dort und eine Route daneben.
+  einer Stelle (`SETTINGS_SECTIONS` in `src/components/settings/sections.ts`): Navigation und Reihenfolge. Eine neue Unterseite ist ein Eintrag dort und eine Route daneben.
 - **Allgemein** schreibt über `PATCH /repos/{owner}/{repo}`, ein Formular je Abschnitt. Jedes schickt nur die Felder,
   die sich geändert haben (`changedOptions` in `src/lib/repo-settings.ts`): `has_issues: true` ohne `external_tracker`
   schaltete sonst einen externen Tracker auf den eingebauten um (`updateRepoUnits` in `routers/api/v1/repo/repo.go`).
@@ -383,8 +382,7 @@ Anhänge laufen wie Rohdateien und Artefakte nur über Verzweigt (`src/server/re
 - **Webhooks** unter `/org/$org/settings/hooks` mit denselben Komponenten wie am Repo (`HookScope`); Ereignisse und
   Branch-Filter sind dieselben (`addHook` in `routers/api/v1/utils/hook.go`). Eine Test-Zustellung hat die API für
   Organisationen nicht (`routers/api/v1/org/hook.go`), der Knopf fehlt dort (`canTestHooks`).
-- **Mitglieder** liegen in Forgejo unter `/org/{org}/members`, nicht in den Einstellungen; „In Forgejo öffnen“ zeigt
-  dorthin. Ob jemand öffentlich Mitglied ist, sagt nur `/public_members`; die Liste zeigt Administratoren der Instanz
+- **Mitglieder** liegen in Forgejo unter `/org/{org}/members`, nicht in den Einstellungen. Ob jemand öffentlich Mitglied ist, sagt nur `/public_members`; die Liste zeigt Administratoren der Instanz
   alle, für sie fragt Verzweigt je Person. Sichtbar schalten kann jede Person nur sich selbst, entfernen nur Owner.
   Owner erkennt Verzweigt an den Mitgliedern des Teams „Owners“, die nur Owner sehen.
 - **Teams** unter `/org/$org/settings/teams/$team` mit dem Namen wie im Forgejo-UI; die API kennt nur IDs, Verzweigt
@@ -426,21 +424,20 @@ Anhänge laufen wie Rohdateien und Artefakte nur über Verzweigt (`src/server/re
 ### Theming
 
 Alle Farben, Radien, Schatten und Schriften sind CSS-Variablen in `src/styles/themes/`. Ein Theme ist eine Datei mit
-Tokens für hell und dunkel; Tailwind liest sie über `@theme inline`. Mitgeliefert werden:
-
-- `neutral` (Standard): Zink-Grautöne, schwarzer Akzent, wie shadcn/ui.
-- `speicherstadt` als Beispiel: Backstein auf warmem Papier; die Werte stehen in
-  `src/styles/themes/speicherstadt.css`, die Regeln in [`DESIGN.md`](DESIGN.md#tokens).
+Tokens für hell und dunkel; Tailwind liest sie über `@theme inline`. Mitgeliefert wird `neutral`: Zink-Grautöne,
+schwarzer Akzent, wie shadcn/ui; die Regeln für weitere Themes stehen in [`DESIGN.md`](DESIGN.md#tokens).
 
 Ausgewählt wird per `THEME`. Hell oder dunkel folgt dem System und lässt sich umschalten (Cookie, damit SSR die
 richtige Variante ausliefert).
 
 ### Abgrenzung
 
-Was Verzweigt (noch) nicht kann, verlinkt auf dieselbe Seite im Forgejo-UI. Jede Seite hat „In Forgejo öffnen“
-genau einmal; in einem Repo steht es im Kopf (`useForgejoPage` in `src/components/RepoHeader.tsx`), und Seiten, die
-Ref oder SHA erst beim Laden kennen, geben das Ziel aus ihrem Loader als `forgejoPage` mit.
-Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgejo-links.ts`).
+Was Verzweigt (noch) nicht kann, bleibt im Forgejo-UI. Einen allgemeinen Link „In Forgejo öffnen“ je Seite gibt es
+nicht mehr: Vor einer Instanz, deren UI nicht öffentlich ist (etwa ein Spiegel, auf dem Verzweigt unter der Adresse
+von Forgejo läuft), führte er ins Leere. Ein Hinweis auf einen Schritt, der allein in Forgejo geht, verlinkt
+dorthin und nennt ihn (`OpenInForgejo` mit `label`: „In Forgejo lösen“, „Ganzes Log in Forgejo“, „In Forgejo
+bearbeiten“). Daneben bleiben „Forgejo öffnen“ in der Seitenleiste (Startseite der Instanz, `Sidebar.tsx`) und das
+Kürzel `o` in der Inbox (`src/routes/pulls.tsx`). Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgejo-links.ts`).
 
 ### Sicherheit
 

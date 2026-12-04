@@ -18,10 +18,6 @@ const TOKEN_PATTERNS = [/\b[0-9a-f]{40}\b/, /eyJ[\w-]+\.[\w-]+\.[\w-]+/];
 test("zeigt Skill und MCP-Konfiguration mit der URL der Instanz", async ({ page }) => {
   await page.goto("/user/settings/agents");
   await expect(page.getByRole("heading", { name: "Connect agents" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-    "href",
-    `${FORGEJO_URL}/user/settings/applications`,
-  );
 
   const skill = panel(page, "2. Skill for agents with a shell");
   await expect(skill.locator("pre")).toContainText(`${FORGEJO_URL}/api/v1`);

@@ -51,7 +51,6 @@ async function signedInUser(page: Page, prefix: string, path: string): Promise<s
 
 test("Profil speichern, Avatar hochladen und entfernen", async ({ page }) => {
   const login = await signedInUser(page, "profile", "/user/settings");
-  await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute("href", /\/user\/settings$/);
   await expect(
     page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Profile" }),
   ).toHaveAttribute("aria-current", "page");
@@ -133,10 +132,6 @@ test("E-Mails, SSH- und GPG-Schlüssel hinzufügen und löschen", async ({ page 
   await gpg.getByLabel("Public key").fill("");
 
   await page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Emails" }).click();
-  await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-    "href",
-    /\/user\/settings\/account$/,
-  );
   const emails = region(page, "Emails");
   const primary = emails.getByRole("listitem").filter({ hasText: `${login}@example.org` });
   await expect(primary).toContainText("Primary");

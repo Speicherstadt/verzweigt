@@ -3,7 +3,6 @@ import { z } from "zod";
 import { m } from "~/paraglide/messages.js";
 import { appInfoQuery, repoSearchQuery } from "~/queries/index.ts";
 import { REPO_SORTS } from "~/server/fns/repos.ts";
-import { OpenInForgejo } from "./OpenInForgejo.tsx";
 import { RepoBrowser } from "./RepoBrowser.tsx";
 
 export const exploreSearchSchema = z.object({
@@ -27,7 +26,6 @@ export function ExplorePage({ search, path }: { search: ExploreSearch; path: "/"
           <h1 className="text-2xl font-semibold tracking-tight">{m.explore_title()}</h1>
           <p className="mt-1 text-muted-foreground">{m.explore_subtitle({ instance: app.instance })}</p>
         </div>
-        <OpenInForgejo page={{ kind: "explore" }} className="ml-auto" />
       </div>
       <RepoBrowser
         title={m.explore_repositories()}

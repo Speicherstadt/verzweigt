@@ -5,7 +5,6 @@ import { m } from "~/paraglide/messages.js";
 import { dashboardQuery, viewerQuery } from "~/queries/index.ts";
 import { ActivityList } from "./ActivityList.tsx";
 import { Avatar } from "./Avatar.tsx";
-import { OpenInForgejo } from "./OpenInForgejo.tsx";
 import { Pagination } from "./Pagination.tsx";
 
 function SideList({ title, children }: { title: string; children: React.ReactNode }) {
@@ -32,7 +31,6 @@ export function DashboardPage({ page }: { page: number }) {
             {m.dashboard_subtitle({ name: viewer?.fullName || viewer?.login || "" })}
           </p>
         </div>
-        <OpenInForgejo page={{ kind: "dashboard" }} className="ml-auto" />
       </div>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section aria-labelledby="activity-heading" className="flex flex-col">

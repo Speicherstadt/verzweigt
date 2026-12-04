@@ -134,7 +134,7 @@ export type Release = {
 
 export type AppInfo = {
   forgejoUrl: string;
-  theme: "neutral" | "speicherstadt";
+  theme: "neutral";
   instance: string;
   version: string;
   /** Die Anmeldung ist eingerichtet (config.ts, loginConfig) */

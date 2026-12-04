@@ -29,7 +29,6 @@ function UserSettingsLayout() {
       }
       sections={USER_SETTINGS_SECTIONS}
       params={{}}
-      forgejoPage={(section) => ({ kind: "user-settings", section })}
     >
       <Outlet />
     </SettingsFrame>

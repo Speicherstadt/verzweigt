@@ -13,7 +13,6 @@ import {
 import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { mutationErrorText } from "~/components/mutation-error.ts";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
 import { Button } from "~/components/ui/button.tsx";
@@ -67,7 +66,6 @@ function NotificationsPage() {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold">{m.nav_notifications()}</h1>
         <span className="flex-1" />
-        <OpenInForgejo page={{ kind: "notifications" }} />
         <Button
           variant="outline"
           size="sm"

@@ -8,7 +8,6 @@ import { CompareFiles } from "~/components/pull/CompareFiles.tsx";
 import { CompareRefs } from "~/components/pull/CompareRefs.tsx";
 import { NewPullForm } from "~/components/pull/NewPullForm.tsx";
 import { type CompareInfo, isForkHead, parseBasehead } from "~/lib/compare.ts";
-import type { Page } from "~/lib/forgejo-links.ts";
 import { commitTitle } from "~/lib/format.ts";
 import { pageTitle } from "~/lib/title.ts";
 import type { Repo, Viewer } from "~/lib/types.ts";
@@ -28,8 +27,6 @@ export const Route = createFileRoute("/$owner/$repo/compare/$")({
     const repo = await context.queryClient.ensureQueryData(repoQuery(params));
     const { base, head } = parseBasehead(params._splat ?? "", repo.defaultBranch);
     if (comparable(base, head)) await context.queryClient.ensureQueryData(compareQuery({ ...params, base, head }));
-    const forgejoPage: Page = { kind: "compare", owner: params.owner, repo: params.repo, base, head };
-    return { forgejoPage };
   },
   head: ({ params }) => pageTitle(m.compare_title(), `${params.owner}/${params.repo}`),
   component: ComparePage,
