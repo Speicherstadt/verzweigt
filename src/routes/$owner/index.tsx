@@ -3,7 +3,6 @@ import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router
 import { Building2, Globe, MapPin, Settings, User, Users } from "lucide-react";
 import { z } from "zod";
 import { Avatar } from "~/components/Avatar.tsx";
-import { OpenInForgejo } from "~/components/OpenInForgejo.tsx";
 import { RepoBrowser } from "~/components/RepoBrowser.tsx";
 import { Badge } from "~/components/ui/badge.tsx";
 import { buttonVariants } from "~/components/ui/button.tsx";
@@ -75,7 +74,6 @@ function OwnerPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {owner.isOrg ? <OrgSettingsLink org={owner.login} /> : null}
-          <OpenInForgejo page={{ kind: "owner", owner: owner.login }} />
         </div>
       </header>
       <RepoBrowser

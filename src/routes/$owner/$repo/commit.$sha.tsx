@@ -5,7 +5,6 @@ import { Avatar } from "~/components/Avatar.tsx";
 import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { DiffViewer } from "~/components/DiffViewer.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
-import type { Page } from "~/lib/forgejo-links.ts";
 import { commitBody, commitTitle, shortSha } from "~/lib/format.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
@@ -18,8 +17,7 @@ export const Route = createFileRoute("/$owner/$repo/commit/$sha")({
   search: { middlewares: [stripSearchParams({ view: "unified" as const })] },
   loader: async ({ context, params }) => {
     const commit = await context.queryClient.ensureQueryData(commitQuery(params));
-    const forgejoPage: Page = { kind: "commit", owner: params.owner, repo: params.repo, sha: commit.sha };
-    return { title: commitTitle(commit.message), forgejoPage };
+    return { title: commitTitle(commit.message) };
   },
   head: ({ loaderData, params }) =>
     pageTitle(loaderData?.title, loaderData ? `${params.owner}/${params.repo}` : undefined),

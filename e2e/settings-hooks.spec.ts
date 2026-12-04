@@ -27,10 +27,6 @@ test("Webhooks: anlegen mit Auswahl, testen, bearbeiten, löschen", async ({ pag
   const hooks = () => admin<ApiHook[]>("GET", `/repos/${SEED.user}/${name}/hooks`);
   const url = `https://example.org/hooks/${name}`;
   await page.goto(`/${SEED.user}/${name}/settings/hooks`);
-  await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-    "href",
-    new RegExp(`/${name}/settings/hooks$`),
-  );
   const panel = region(page, "Webhooks");
   await expect(panel.getByText("No webhooks yet")).toBeVisible();
 

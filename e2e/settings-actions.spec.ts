@@ -27,10 +27,6 @@ test("Repo: Secret anlegen, ersetzen, löschen; Variable anlegen, umbenennen, l�
   const name = await aliceRepo(admin, "actions");
   const base = `/repos/${SEED.user}/${name}/actions`;
   await page.goto(`/${SEED.user}/${name}/settings/actions`);
-  await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-    "href",
-    new RegExp(`/${name}/settings/actions$`),
-  );
 
   const secrets = region(page, "Secrets");
   await expect(secrets.getByText("No secrets yet")).toBeVisible();
@@ -132,10 +128,6 @@ test("Organisation: nur für Owner, Secret anlegen und löschen", async ({ page 
   await page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Actions" }).click();
   await expect(page).toHaveURL(new RegExp(`/org/${org}/settings/actions$`));
   await expect(page.getByRole("heading", { name: "Organization settings" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open in Forgejo" })).toHaveAttribute(
-    "href",
-    new RegExp(`/org/${org}/settings/actions$`),
-  );
 
   const secrets = region(page, "Secrets");
   await secrets.getByLabel("Name").fill("registry_password");

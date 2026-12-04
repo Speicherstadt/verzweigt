@@ -2,23 +2,22 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { cn } from "~/lib/cn.ts";
 import { forgejoUrl, type Page } from "~/lib/forgejo-links.ts";
-import { m } from "~/paraglide/messages.js";
 import { appInfoQuery } from "~/queries/index.ts";
 import { buttonVariants } from "./ui/button.tsx";
 
 /**
- * „In Forgejo öffnen“: dieselbe Seite im Forgejo-UI, einmal auf jeder Seite (ARCHITECTURE.md, Abgrenzung). Ein Hinweis
- * auf einen Schritt, der nur in Forgejo geht, nennt ihn mit `label`, damit der Link vom Seitenlink zu unterscheiden ist.
+ * Link zu einem Schritt, der nur im Forgejo-UI geht (ARCHITECTURE.md, Abgrenzung); `label` nennt den Schritt („In
+ * Forgejo lösen“, „Ganzes Log in Forgejo“, „In Forgejo bearbeiten“).
  */
 export function OpenInForgejo({
   page,
   className,
-  label = m.open_in_forgejo(),
+  label,
   "aria-label": ariaLabel,
 }: {
   page: Page;
   className?: string;
-  label?: string;
+  label: string;
   "aria-label"?: string;
 }) {
   const { data: app } = useSuspenseQuery(appInfoQuery());

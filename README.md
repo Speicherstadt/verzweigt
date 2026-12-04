@@ -31,8 +31,8 @@ One container, built only on the Forgejo API. No database, no plugin, no fork. M
 </div>
 
 > [!NOTE]
-> **Beta:** Verzweigt is young and grows quickly. It stores nothing itself, so an update cannot lose data, and every
-> page links to the same page in Forgejo for what Verzweigt does not cover yet ([roadmap](ROADMAP.md)).
+> **Beta:** Verzweigt is young and grows quickly. It stores nothing itself, so an update cannot lose data. What it does
+> not cover yet ([roadmap](ROADMAP.md)) you do in Forgejo's own interface, which keeps working next to it.
 
 ## Why Verzweigt?
 
@@ -161,8 +161,8 @@ browser. There is nothing to back up and nothing to migrate.
 Yes: sign in with your Forgejo account once the instance has an OAuth2 application for Verzweigt
 ([Configuration](https://speicherstadt.org/verzweigt/configuration.html#sign-in)). You can then work on issues
 and pull requests, run and re-run Forgejo Actions, and, with the rights for it, manage repositories, organisations and
-your account. What the API cannot do yet ([roadmap](ROADMAP.md)) stays one click away: every page links to the same
-page in Forgejo.
+your account. What the API cannot do yet ([roadmap](ROADMAP.md)) stays in Forgejo's own interface; where a step
+needs it (resolving a conflict, the full log of a job), Verzweigt links there.
 </details>
 
 <details>

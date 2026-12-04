@@ -5,7 +5,6 @@ import { z } from "zod";
 import { DispatchForm } from "~/components/actions/DispatchForm.tsx";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { SelectField } from "~/components/ui/field.tsx";
-import type { Page } from "~/lib/forgejo-links.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { dispatchWorkflowsQuery, repoQuery } from "~/queries/index.ts";
@@ -14,16 +13,13 @@ const searchSchema = z.object({ workflow: z.string().max(255).optional().catch(u
 
 /**
  * Einen Workflow von Hand starten (workflow_dispatch). Forgejo hat dafür keine eigene Seite, das Formular steht dort
- * über der Liste der Läufe eines Workflows (templates/repo/actions/dispatch.tmpl); „In Forgejo öffnen“ führt dorthin.
+ * über der Liste der Läufe eines Workflows (templates/repo/actions/dispatch.tmpl).
  */
 export const Route = createFileRoute("/$owner/$repo/actions/dispatch")({
   validateSearch: searchSchema,
-  loaderDeps: ({ search }) => search,
-  loader: async ({ context, params, deps }) => {
+  loader: async ({ context, params }) => {
     const repo = await context.queryClient.ensureQueryData(repoQuery(params));
     if (repo.canPush && !repo.archived) await context.queryClient.ensureQueryData(dispatchWorkflowsQuery(params));
-    const forgejoPage: Page = { kind: "actions", owner: params.owner, repo: params.repo, workflow: deps.workflow };
-    return { forgejoPage };
   },
   head: ({ params }) => pageTitle(m.actions_dispatch(), `${params.owner}/${params.repo}`),
   component: DispatchPage,

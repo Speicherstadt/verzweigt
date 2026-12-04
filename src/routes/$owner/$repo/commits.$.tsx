@@ -5,7 +5,6 @@ import { Breadcrumbs } from "~/components/Breadcrumbs.tsx";
 import { CommitList } from "~/components/CommitList.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RefPicker } from "~/components/RefPicker.tsx";
-import type { Page } from "~/lib/forgejo-links.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { commitsQuery, repoQuery } from "~/queries/index.ts";
@@ -20,16 +19,7 @@ export const Route = createFileRoute("/$owner/$repo/commits/$")({
   loader: async ({ context, params, deps }) => {
     const repo = await context.queryClient.ensureQueryData(repoQuery(params));
     const splat = params._splat || repo.defaultBranch;
-    const data = await context.queryClient.ensureQueryData(commitsQuery({ ...params, splat, page: deps.page }));
-    const forgejoPage: Page = {
-      kind: "commits",
-      owner: params.owner,
-      repo: params.repo,
-      ref: data.ref.ref,
-      refKind: data.ref.kind,
-      path: data.path,
-    };
-    return { forgejoPage };
+    await context.queryClient.ensureQueryData(commitsQuery({ ...params, splat, page: deps.page }));
   },
   head: ({ params }) => pageTitle(m.repo_tab_commits(), `${params.owner}/${params.repo}`),
   component: CommitsPage,

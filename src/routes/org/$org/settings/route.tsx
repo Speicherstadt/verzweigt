@@ -1,9 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound, Outlet, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, Outlet } from "@tanstack/react-router";
 import { Avatar } from "~/components/Avatar.tsx";
 import { SettingsFrame } from "~/components/settings/SettingsFrame.tsx";
 import { ORG_SETTINGS_SECTIONS } from "~/components/settings/sections.ts";
-import type { Page } from "~/lib/forgejo-links.ts";
 import { m } from "~/paraglide/messages.js";
 import { orgRoleQuery, ownerQuery } from "~/queries/index.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
@@ -22,16 +21,8 @@ export const Route = createFileRoute("/org/$org/settings")({
   component: OrgSettingsLayout,
 });
 
-/** Die Seite in Forgejo: Mitglieder und Teams liegen dort neben den Einstellungen, ein Team unter seinem Namen */
-function forgejoPage(org: string, section: string, team: string | undefined): Page {
-  if (section === "members") return { kind: "org-members", org };
-  if (section === "teams") return { kind: "org-teams", org, team };
-  return { kind: "org-settings", org, section };
-}
-
 function OrgSettingsLayout() {
   const { org } = Route.useParams();
-  const { team } = useParams({ strict: false });
   const { data: owner } = useSuspenseQuery(ownerQuery(org));
   const { data: role } = useSuspenseQuery(orgRoleQuery(org));
   const sections =
@@ -57,7 +48,6 @@ function OrgSettingsLayout() {
       }
       sections={sections}
       params={{ org }}
-      forgejoPage={(section) => forgejoPage(owner.login, section, team)}
     >
       <Outlet />
     </SettingsFrame>
