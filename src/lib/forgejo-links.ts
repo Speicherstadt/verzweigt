@@ -5,7 +5,7 @@ import { encodePath, type RefKind } from "./paths.ts";
  * Abbildung zwischen den Seiten von Verzweigt und denen des Forgejo-UI, an einer Stelle (ARCHITECTURE.md,
  * Abgrenzung). Die Pfade folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/src/branch/…,
  * /commit/{sha}, /commits/branch/…, /branches, /releases, /releases/new, /releases/edit/{tag}, /raw/…, /media/…, /issues, /issues/{index}, /issues/new,
- * /milestones, /pulls, /pulls/{index}/commits und /files, /compare/{base}...{head}, /actions und /actions/runs/{index}/jobs/{job},
+ * /milestones, /labels, /pulls, /pulls/{index}/commits und /files, /compare/{base}...{head}, /actions und /actions/runs/{index}/jobs/{job},
  * /settings mit /settings/collaboration, /settings/branches, /settings/tags, /settings/hooks, /settings/keys und
  * /settings/actions; /org/{org}/settings/…, /org/{org}/members, /org/{org}/teams/{team} und /user/settings/…; für die Angemeldete / als Dashboard, /issues,
  * /pulls und /notifications).
@@ -14,7 +14,7 @@ import { encodePath, type RefKind } from "./paths.ts";
 export type Page =
   | { kind: "explore" }
   | { kind: "dashboard" | "my-issues" | "my-pulls" | "notifications" }
-  | { kind: "issues" | "new-issue" | "milestones"; owner: string; repo: string }
+  | { kind: "issues" | "new-issue" | "milestones" | "labels"; owner: string; repo: string }
   | { kind: "issue"; owner: string; repo: string; number: number }
   | { kind: "pulls"; owner: string; repo: string }
   | { kind: "pull"; owner: string; repo: string; number: number; tab?: "commits" | "files" }
@@ -82,7 +82,8 @@ export function forgejoUrl(forgejo: string, page: Page): string {
     case "new-issue":
       return `${forgejo}${repoBase(page.owner, page.repo)}/issues/new`;
     case "milestones":
-      return `${forgejo}${repoBase(page.owner, page.repo)}/milestones`;
+    case "labels":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/${page.kind}`;
     case "issue":
       return `${forgejo}${repoBase(page.owner, page.repo)}/issues/${page.number}`;
     case "pulls":

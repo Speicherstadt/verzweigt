@@ -89,6 +89,14 @@ export const ORG_SETTINGS_SECTIONS = [
   { key: "members", to: "/org/$org/settings/members", forgejo: "members", label: m.org_members, icon: UserRound },
   { key: "teams", to: "/org/$org/settings/teams", forgejo: "teams", label: m.settings_teams, icon: Users },
   {
+    key: "labels",
+    to: "/org/$org/settings/labels",
+    forgejo: "labels",
+    label: m.labels_title,
+    icon: Tag,
+    ownerOnly: true,
+  },
+  {
     key: "hooks",
     to: "/org/$org/settings/hooks",
     forgejo: "hooks",
