@@ -434,9 +434,10 @@ richtige Variante ausliefert).
 
 Was Verzweigt (noch) nicht kann, bleibt im Forgejo-UI. Einen allgemeinen Link „In Forgejo öffnen“ je Seite gibt es
 nicht mehr: Vor einer Instanz, deren UI nicht öffentlich ist (etwa ein Spiegel, auf dem Verzweigt unter der Adresse
-von Forgejo läuft), führte er ins Leere. Nur ein Hinweis auf einen Schritt, der allein in Forgejo geht, verlinkt
+von Forgejo läuft), führte er ins Leere. Ein Hinweis auf einen Schritt, der allein in Forgejo geht, verlinkt
 dorthin und nennt ihn (`OpenInForgejo` mit `label`: „In Forgejo lösen“, „Ganzes Log in Forgejo“, „In Forgejo
-bearbeiten“). Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgejo-links.ts`).
+bearbeiten“). Daneben bleiben „Forgejo öffnen“ in der Seitenleiste (Startseite der Instanz, `Sidebar.tsx`) und das
+Kürzel `o` in der Inbox (`src/routes/pulls.tsx`). Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgejo-links.ts`).
 
 ### Sicherheit
 
