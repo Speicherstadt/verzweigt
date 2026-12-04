@@ -42,14 +42,17 @@ front of it, the kind you know from GitHub, without forking or patching Forgejo.
 
 **Who is it for?** Teams and companies that host their own Forgejo and want their developers to enjoy it, people on
 [Codeberg](https://codeberg.org) who want a faster way through their repositories, and anyone moving away from GitHub
-who does not want to give up a polished interface.
+who does not want to give up a polished interface, and teams that review more and more pull requests from coding
+agents.
 
 - **Works with any Forgejo**: it only talks to the public API, so it runs in front of Codeberg or your own
   instance, and Forgejo's own interface keeps working next to it.
 - **Fast, even for big repositories**: rendered on the server, data prefetched on hover, virtualised lists for
   folders with thousands of files and diffs with hundreds of changed files.
-- **Made for review work**: a pull request inbox across all repositories, quick filters “Ready”, “Broken” and
-  “Waiting for me”, and shortcuts for everything (`⌘K`, `t`, `w`, `j`/`k`).
+- **Made for review work, even at agent speed**: when coding agents open pull requests faster than you can read
+  them, an inbox across all repositories, quick filters “Ready”, “Broken” and “Waiting for me”, one-click approve,
+  auto-merge when checks pass and shortcuts for everything (`⌘K`, `t`, `w`, `j`/`k`) keep you moving. A settings
+  page connects Claude Code and other agents to your instance.
 - **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy,
   sanitised Markdown and raw files in a sandbox ([Security](https://speicherstadt.org/verzweigt/security.html)).
 - **Nothing to operate**: one container, a few environment variables, no state to back up.
