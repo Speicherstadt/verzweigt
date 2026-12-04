@@ -6,7 +6,14 @@
   "pages": {
     "routeTree": "src/routeTree.gen.ts",
     "specs": ["e2e/accessibility.spec.ts"],
-    "ignore": ["^/api/", "^/auth/", "/raw/\\$$", "/actions/artifacts/\\$artifact$", "^/healthz$"]
+    "ignore": [
+      "^/api/",
+      "^/auth/",
+      "/raw/\\$$",
+      "/actions/artifacts/\\$artifact$",
+      "/releases/\\$release/(upload|assets/\\$asset)$",
+      "^/healthz$"
+    ]
   },
   "i18n": {
     "project": "project.inlang",

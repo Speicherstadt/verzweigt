@@ -37,7 +37,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   Preferences.
 - **Follow history**: commits grouped by day, for the repository, a folder or a file; split and unified diffs that
   stay fast for large changes (generated files collapsed, large files loaded on expand and drawn in chunks);
-  releases with notes and attachments.
+  releases with notes and attachments. With write access, create a release from a new or existing tag (as a draft or
+  published), edit and delete it, and upload, rename and delete its assets; downloads go through Verzweigt.
 - **Find anything** with the command palette (⌘K / Ctrl+K).
 - **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories, a dashboard,
   notifications, stars and watching.

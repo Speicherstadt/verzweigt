@@ -7,8 +7,8 @@ description: How Verzweigt keeps visitors and your Forgejo safe - no browser acc
 Verzweigt shows content that anyone can push to a repository, so it treats every file, README and release note as
 untrusted.
 
-- **The browser never talks to Forgejo**, except to sign in on Forgejo's own page. Pages, raw files (`/owner/repo/raw/…`) and avatars (`/api/avatar`) all come
-  from Verzweigt; avatars only from the configured instance. Images that a README embeds from other sites (badges) load
+- **The browser never talks to Forgejo**, except to sign in on Forgejo's own page. Pages, raw files (`/owner/repo/raw/…`), release assets
+  (`/owner/repo/releases/…/assets/…`, always as a download) and avatars (`/api/avatar`) all come from Verzweigt; avatars only from the configured instance. Images that a README embeds from other sites (badges) load
   directly from there.
 - **Strict Content Security Policy.** Scripts run only with the nonce of the request; no inline handlers, no frames
   (`frame-ancestors 'none'`), no plugins.

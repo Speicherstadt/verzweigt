@@ -15,7 +15,8 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 - Auswahl von Branch und Tag; Branches anlegen und löschen (mit Login), umgesetzt
 - Commit-Liste, auch für eine Datei oder einen Ordner
 - Commit-Ansicht mit Diff (Split und Unified, virtualisiert)
-- Releases mit Markdown-Notizen und Anhängen
+- Releases mit Markdown-Notizen und Anhängen; anlegen, bearbeiten und löschen, Anhänge hochladen, umbenennen und
+  löschen (mit Schreibrecht, Phase 7, Punkt 6)
 - Mirror-Repos mit Kennzeichnung und Link zur Quelle
 - Befehlspalette (⌘K / Strg+K) für Navigation und Repo-Suche
 - Hell und dunkel, Deutsch und Englisch, Themes
@@ -107,7 +108,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 3. Reaktionen an Issues und Kommentaren, Kommentare löschen (umgesetzt, siehe Phase 2)
 4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen (umgesetzt, siehe Phase 6)
 5. Actions: Artefakte, Workflow von Hand starten (umgesetzt, siehe Phase 4)
-6. Releases anlegen, bearbeiten und löschen, mit Anhängen
+6. Releases anlegen, bearbeiten und löschen, mit Anhängen (umgesetzt, siehe Phase 1 und Grenzen der API)
 7. Labels und Meilensteine verwalten, im Repo und in der Organisation
 8. Issues: sperren, anpinnen, Abhängigkeiten, Frist; Anhänge hochladen; Vorlagen
 9. Dateien im Browser bearbeiten
@@ -160,6 +161,13 @@ geht über die API, außer:
   `services/pull/update.go`); Verzweigt bietet Rebase nur für Branches im selben Repo an.
 - **Review als Entwurf** (`PENDING`) braucht wie `REQUEST_CHANGES` einen Text, sonst 422 („requires a body“,
   `routers/api/v1/repo/pull_review.go`); `APPROVED` geht ohne Text, `COMMENT` mit Zeilenkommentaren allein.
+- **Releases:** Leere Felder übergeht `PATCH …/releases/{id}` (`len(form.Note) > 0` in `EditRelease`,
+  `routers/api/v1/repo/release.go`); Notizen leeren geht nur über ein Leerzeichen, das Verzweigt dann schickt. Ein
+  ungültiger Tag-Name ergibt beim Anlegen 500 statt eines Grundes, Verzweigt prüft ihn vorher selbst; Fehler beim
+  Bearbeiten (etwa ein geschützter Tag beim Veröffentlichen eines Entwurfs) kommen immer als 500. Die Datei eines
+  Anhangs liefert nur das Web-UI (`/{owner}/{repo}/attachments/{uuid}`, das auch Tokens annimmt), und die Grenze
+  `[attachment] MAX_SIZE` prüft die API bei Anhängen nicht; Verzweigt setzt sie selbst. Tag und Ziel bleiben beim
+  Bearbeiten, wie im UI von Forgejo; Anhänge als externe Links zeigt Verzweigt, legt sie aber nicht an.
 - **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
 - **Eigenes Konto:** Passwort, Benutzername, Zwei-Faktor, WebAuthn, OpenID, Konto löschen, Hauptadresse wechseln und
   Bestätigungsmails gibt es nur im Web-UI (`/user/settings/account` und `/security` in `routers/web/web.go`), Tokens

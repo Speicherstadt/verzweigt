@@ -108,7 +108,15 @@ export type CommitDetail = CommitSummary & {
   committerName: string;
 } & LoadedDiff;
 
-export type ReleaseAsset = { name: string; size: number; downloads: number; url: string };
+/** Ein Anhang; `url` führt über Verzweigt, bei einem externen Anhang (Link statt Datei) zu dessen Adresse */
+export type ReleaseAsset = {
+  id: number;
+  name: string;
+  size: number;
+  downloads: number;
+  url: string;
+  external: boolean;
+};
 
 export type Release = {
   id: number;

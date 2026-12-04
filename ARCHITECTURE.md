@@ -228,6 +228,29 @@ Schreibrecht an, nicht für den Standard-Branch und geschützte Branches, die Fo
 dabei offene Pull Requests von und in diesen Branch (`CloseBranchPulls` in `services/pull/pull.go`). Ablehnungen bildet
 `branchFailure` in `src/server/branches.ts` auf eigene Texte ab.
 
+### Releases
+
+`/$owner/$repo/releases` listet die Releases (`GET …/releases`, 10 je Seite); Entwürfe gibt Forgejo nur an, wer auf
+Releases schreiben darf (`IncludeDrafts` in `ListReleases`). Mit Schreibrecht (`permissions.push`, wie bei Branches
+und Actions; nicht in archivierten oder leeren Repos) gibt es „New release“, je Release „Edit“ und „Delete“
+(`src/server/fns/releases.ts`). Anlegen nimmt einen vorhandenen Tag oder legt einen neuen am Ziel an, bei einem
+Entwurf erst beim Veröffentlichen (`createTag` in `services/release/release.go`); danach geht es zur Seite
+`/releases/{id}/edit`, wo Titel, Notizen und Vorabversion geändert, ein Entwurf veröffentlicht und die Anhänge
+verwaltet werden. Löschen lässt den Tag stehen. Ablehnungen bildet `releaseFailure` in `src/server/releases.ts` ab.
+
+Anhänge laufen wie Rohdateien und Artefakte nur über Verzweigt (`src/server/release-assets.ts`):
+
+- **Laden** `/$owner/$repo/releases/{id}/assets/{asset}`: Die API liefert nur die Angaben (mit Prüfung von Recht und
+  Entwurf, `checkReleaseAccess`), die Datei holt Verzweigt mit dem Token aus `/{owner}/{repo}/attachments/{uuid}`
+  im Web-UI, das Tokens annimmt (`buildMixedAuthGroup` in `routers/web/web.go`), und reicht sie gestreamt als
+  `application/octet-stream` mit `Content-Disposition: attachment`, `RAW_CSP` und `nosniff` weiter. Externe Anhänge
+  verlinkt die Seite direkt.
+- **Hochladen** `POST /$owner/$repo/releases/{id}/upload?name=…`: Der Browser schickt die Datei als Körper (kein
+  Formular). Verzweigt verlangt `Content-Length`, prüft die Grenze und reicht die Datei Stück für Stück als
+  `multipart/form-data` an `POST …/releases/{id}/assets` weiter, ohne sie zu puffern; weicht die Länge ab, bricht der
+  Strom ab. Die Grenze ist `[attachment] MAX_SIZE` aus `GET /settings/attachment`, dieselbe wie im UI von Forgejo:
+  Die API prüft sie bei Anhängen nicht. Fremde Seiten lehnt `isForeignWrite` ab wie jede schreibende Anfrage.
+
 ### Actions
 
 - **Läufe** holt `GET /actions/runs` (Filter nach Zustand und Workflow, `src/server/fns/actions.ts`); die Workflows
@@ -424,7 +447,7 @@ Die Abbildung der Routen auf Forgejo-URLs steht an einer Stelle (`src/lib/forgej
 - Strikte Content-Security-Policy mit Nonce für die Skripte von SSR und Hydration, `default-src 'self'`,
   `frame-ancestors 'none'`, keine Inline-Handler.
 - Keine externen Ressourcen: Die Schrift Geist ist selbst gehostet (`@fontsource-variable/geist`), Bilder aus Forgejo
-  laufen über `/$owner/$repo/raw/…` von Verzweigt, Avatare über `/api/avatar` (nur Pfade der konfigurierten Instanz).
+  laufen über `/$owner/$repo/raw/…` von Verzweigt, Anhänge von Releases über `/$owner/$repo/releases/{id}/assets/…`, Avatare über `/api/avatar` (nur Pfade der konfigurierten Instanz).
 - Markdown-HTML immer gesäubert, Rohdateien mit `Content-Disposition` und `X-Content-Type-Options: nosniff`, einer CSP mit
   `sandbox`; HTML und andere ausführbare Typen gehen als Text hinaus, SVG als Bild (Skripte darin sperrt die Sandbox).
 - Fehlerseiten ohne interne Details: Die Ursache steht im Server-Log, die Seite sagt nur 404, privat oder „Forgejo
