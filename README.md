@@ -1,22 +1,21 @@
 <div align="center">
 
-<h1>Verzweigt: Forgejo, with a modern face.</h1>
+<h1>Verzweigt: the modern web interface for Forgejo and Codeberg</h1>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repo-dark.png">
-  <img src="docs/screenshots/repo-light.png" alt="Verzweigt showing a Forgejo repository: file list, last commit, README and a sidebar with recent commits" width="900">
+  <img src="docs/screenshots/repo-light.png" alt="Verzweigt, a modern Forgejo web UI, showing a repository: file list, last commit, README and a sidebar with recent commits" width="900">
 </picture>
 
-**A fast, modern web interface for any Forgejo instance, Codeberg or self-hosted, built only on the Forgejo API.**
+**Code, issues, pull requests and Actions – fast, clean and keyboard-driven, in front of any Forgejo**<br>
+One container, built only on the Forgejo API. No database, no plugin, no fork. Made in Europe.
 
-Browse repositories, code, commits, diffs and releases in a clean interface, light and dark, in English and German.
-One container in front of your Forgejo: no database, no plugin, nothing to change on the forge.
-
+![Status: Beta](https://img.shields.io/badge/Status-Beta-orange)
 [![CI](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Speicherstadt/verzweigt?logo=github&label=release)](https://github.com/Speicherstadt/verzweigt/releases/latest)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-speicherstadt.github.io-4f46e5)](https://speicherstadt.github.io/verzweigt/)
-[![Docker pulls](https://img.shields.io/docker/pulls/tristanteu/verzweigt?logo=docker&logoColor=white)](https://hub.docker.com/r/tristanteu/verzweigt)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
+[![Docs](https://img.shields.io/badge/Docs-speicherstadt.github.io-4f46e5?logo=zensical&logoColor=white)](https://speicherstadt.github.io/verzweigt/)
+[![Docker Pulls](https://img.shields.io/docker/pulls/tristanteu/verzweigt?logo=docker&logoColor=white)](https://hub.docker.com/r/tristanteu/verzweigt)
 
 [Why?](#why-verzweigt) •
 [Features](#features) •
@@ -25,89 +24,113 @@ One container in front of your Forgejo: no database, no plugin, nothing to chang
 [Documentation](https://speicherstadt.github.io/verzweigt/) •
 [Development](#development)
 
+🖼️ **[Tour in pictures](#screenshots)** • 🚀 **[Running in one minute](#quick-start)**: `docker run` against Codeberg
+
+<sub>🇩🇪 Verzweigt ist eine moderne Weboberfläche für Forgejo und Codeberg: Code, Issues, Pull Requests und Forgejo Actions in einer schnellen, aufgeräumten Oberfläche, hell und dunkel, auf Deutsch und Englisch. Ein Container vor deiner Forgejo-Instanz, nur über die Forgejo-API, ohne Datenbank und ohne Änderung an Forgejo.</sub>
+
 </div>
+
+> [!NOTE]
+> **Beta:** Verzweigt is young and grows quickly. It stores nothing itself, so an update cannot lose data, and every
+> page links to the same page in Forgejo for what Verzweigt does not cover yet ([roadmap](ROADMAP.md)).
 
 ## Why Verzweigt?
 
-**Forgejo is a great forge. Its interface deserves to feel like one.**
+*Verzweigt* is German for “branched”. Forgejo is a great forge: lightweight, community-run and easy to host. Its web
+interface, though, is server-rendered templates with a look from another decade. Verzweigt puts a modern interface in
+front of it, the kind you know from GitHub, without forking or patching Forgejo.
 
-Forgejo is lightweight, community-run and easy to host, but its web interface is server-rendered templates with a
-look from another decade. Verzweigt puts a modern interface in front of it, without forking or patching Forgejo.
+**Who is it for?** Teams and companies that host their own Forgejo and want their developers to enjoy it, people on
+[Codeberg](https://codeberg.org) who want a faster way through their repositories, and anyone moving away from GitHub
+who does not want to give up a polished interface.
 
-- **Works with any Forgejo**: it only talks to the public API, so it runs in front of Codeberg or your own instance,
-  and Forgejo's own interface keeps working next to it.
-- **Fast**: rendered on the server, data prefetched on hover, virtualised lists for folders with thousands of files and
-  diffs with hundreds of changed files; large and generated files in a diff load when expanded and draw in chunks.
-- **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy, sanitised Markdown, raw
-  files in a sandbox ([Security](https://speicherstadt.github.io/verzweigt/security.html)).
+- **Works with any Forgejo**: it only talks to the public API, so it runs in front of Codeberg or your own
+  instance, and Forgejo's own interface keeps working next to it.
+- **Fast, even for big repositories**: rendered on the server, data prefetched on hover, virtualised lists for
+  folders with thousands of files and diffs with hundreds of changed files.
+- **Made for review work**: a pull request inbox across all repositories, quick filters “Ready”, “Broken” and
+  “Waiting for me”, and shortcuts for everything (`⌘K`, `t`, `w`, `j`/`k`).
+- **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy,
+  sanitised Markdown and raw files in a sandbox ([Security](https://speicherstadt.github.io/verzweigt/security.html)).
 - **Nothing to operate**: one container, a few environment variables, no state to back up.
 
 ## Features
 
-Browse without an account, or sign in with Forgejo for private repositories, issues, pull requests and running your
-repositories ([phases 1 to 4 of the roadmap](ROADMAP.md)); every page links to the same page in Forgejo for everything
-else.
+In brief per area; the details are in the [documentation](https://speicherstadt.github.io/verzweigt/). Browse without
+an account, or [sign in with Forgejo](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in) for
+everything else.
 
 | Area | What Verzweigt does |
 |---|---|
-| 🧭 Explore | Repository search across the instance with sorting, pages for organisations and users, recently viewed repositories, command palette (⌘K / Ctrl+K) |
-| 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges (`#L10-L20`), raw view, download and copy; branches and tags in a searchable picker; a list of branches where you create a branch from a branch, tag or commit and delete one (not the default or a protected branch); go to any file of the repository with `t` and switch branch with `w` (`?` lists the shortcuts, which can be turned off); mirrors and forks with their source |
-| 📝 Markdown | READMEs, release notes, issues and comments rendered like in Forgejo, relative links and images resolved, alerts (`> [!NOTE]`) as boxes; with a [render token](https://speicherstadt.github.io/verzweigt/configuration.html#markdown-rendering) by Forgejo itself |
-| 🔑 Sign-in | [Sign in with Forgejo](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in) (OAuth2), private repositories, a dashboard with activity, your repositories and organisations, notifications, stars and watching |
-| 🐞 Issues | Lists with open/closed, search and filters by label and milestone; your issues across repositories; open, comment with Markdown preview, edit, delete, close and reopen; reactions on issues, pull requests and comments; labels and milestones; milestone progress |
-| 🔀 Pull requests | Lists with the same filters, each row with checks, conflict, draft, review state (approved, changes requested, your review requested) and size; quick filters “Ready”, “Broken” and “Waiting for me” on the loaded page; an inbox across all repositories (review requested, created by you, all open, per owner) to work through with `j`, `k`, `Enter` and `o`; open new ones from a comparison of two branches (commits and changed files, “New pull request” in the list or “Compare” per branch); edit title and description; conversation with reviews and checks, commits and files; comments on lines with replies, reviews that comment, approve or request changes, or approve with one click from the header; request reviews and withdraw requests; merge, rebase, squash or fast-forward, as the repository allows, now or automatically once the required checks pass (and cancel that again), deleting the branch afterwards if you like; update a branch that is behind its target by merge or rebase; conflicts and drafts marked |
-| ⚙️ Actions | Workflow runs with filters by workflow and status; jobs with their steps and logs (colours kept, live while running); re-run a run or a single job, cancel a run; run a workflow by hand on a branch with its inputs; download and delete artifacts |
-| 🛠️ Settings | For repository admins: description, visibility, features, merge styles and default branch; rename, transfer (accept or decline incoming ones), archive; collaborators and teams, deploy keys, branch and tag protection; webhooks with test delivery; push mirrors and the interval of pull mirrors, synced on demand |
-| 👤 Account | Your profile, privacy and avatar; email addresses; SSH and GPG keys (GPG verified by signature, also later); OAuth2 applications, with the client secret shown once; blocked users |
-| 🏢 Organizations | For owners: profile, visibility and avatar; rename and delete (confirmed by typing the name); members; teams with administrator or per-area access, all repositories, their members and repositories; webhooks. Members see members and their teams and show or hide their own membership |
-| 🤖 Agents | A page under your settings to connect coding agents: a Forgejo token form with the recommended permissions filled in, a skill (`SKILL.md`) for agents with a shell and an MCP configuration for clients without one, both for your instance; Verzweigt never sees the token |
-| 🔑 Secrets and runners | Actions secrets (names only, values never shown), variables and runners for a repository, an organization or yourself: add, replace, rename, delete; register a runner and get its configuration |
-| 🕓 History | Commits grouped by day for the repository, a folder or a file; split and unified diffs, collapsible and virtualised for large changes, with lockfiles and generated files collapsed, large files loaded on expand and drawn 1,000 lines at a time, and diffs over 8 MB still listing their files; releases with notes and attachments; with write access create, edit, publish and delete releases and upload, rename and delete their assets (downloads always through Verzweigt) |
-| 🎨 Interface | Light, dark or system; English and German; [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens; checked with axe in both modes and at phone width |
-| 🔒 Operation | One container for amd64 and arm64, [Compose and Podman Quadlet](https://speicherstadt.github.io/verzweigt/installation.html), health check, [hardened defaults](https://speicherstadt.github.io/verzweigt/security.html) |
+| 🧭 Explore | Repository search across the instance, pages for organisations and users, recently viewed repositories, a command palette (`⌘K` / `Ctrl+K`) |
+| 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges, raw view and download; branch and tag picker, create and delete branches; jump to any file with `t` |
+| 📝 Markdown | READMEs, release notes and comments rendered like in Forgejo, with relative links, images and alerts; optionally [rendered by Forgejo itself](https://speicherstadt.github.io/verzweigt/configuration.html#markdown-rendering) |
+| 🔀 Pull requests | Checks, conflicts, review state and size per row; an inbox across all repositories worked through with the keyboard; line comments and reviews, one-click approve; merge, rebase, squash or fast-forward, now or automatically when checks pass |
+| 🐞 Issues | Filters by label and milestone, your issues across repositories, comments with Markdown preview, reactions, labels and milestones |
+| 🕓 History | Commits grouped by day, for a folder or a file too; split and unified diffs that stay fast for huge changes; releases with notes and assets, created and edited in place |
+| ⚙️ Forgejo Actions | Workflow runs, jobs and live logs; re-run, cancel and run by hand with inputs; artifacts, secrets, variables and runners |
+| 🛠️ Settings | Repository settings, collaborators and teams, branch and tag protection, deploy keys, webhooks and mirrors; organisations with members and teams; your account with SSH and GPG keys and OAuth2 apps |
+| 🤖 Coding agents | A page to connect Claude Code and other agents: a Forgejo token with the right permissions, a ready-made skill and an MCP configuration for your instance |
+| 🎨 Interface | Light, dark or system, English and German, [themes](https://speicherstadt.github.io/verzweigt/themes.html) as CSS tokens, accessible and checked with axe in both modes and at phone width |
+
+Also: one container for amd64 and arm64, [Docker Compose and Podman Quadlet](https://speicherstadt.github.io/verzweigt/installation.html),
+a health check and [hardened defaults](https://speicherstadt.github.io/verzweigt/security.html).
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/screenshots/explore-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/explore-dark.png"><img src="docs/screenshots/explore-light.png" alt="Explore page listing the repositories of a Forgejo instance with search and sorting"></picture></a><br><sub><b>Explore</b>: every repository of the instance, searchable and sorted</sub></td>
-    <td width="50%"><a href="docs/screenshots/repo-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repo-dark.png"><img src="docs/screenshots/repo-light.png" alt="Repository overview with file list, README and recent commits"></picture></a><br><sub><b>Repository</b>: files, README and the latest commits at a glance</sub></td>
+    <td width="50%"><a href="docs/screenshots/pulls-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/pulls-dark.png"><img src="docs/screenshots/pulls-light.png" alt="Pull request list with checks, conflicts, review state and the quick filters Ready, Broken and Waiting for me"></picture></a><br><sub><b>Pull requests</b>: checks, conflicts and reviews per row, with quick filters</sub></td>
+    <td width="50%"><a href="docs/screenshots/inbox-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Pull request inbox across repositories with groups, owner filter, quick filters and a keyboard shortcuts button"></picture></a><br><sub><b>Inbox</b>: open pull requests of every repository, worked through with the keyboard</sub></td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/screenshots/blob-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/blob-dark.png"><img src="docs/screenshots/blob-light.png" alt="Source file with syntax highlighting and line numbers"></picture></a><br><sub><b>Code</b>: highlighted on the server, every line linkable</sub></td>
     <td width="50%"><a href="docs/screenshots/commits-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/commits-dark.png"><img src="docs/screenshots/commits-light.png" alt="Commit history grouped by day"></picture></a><br><sub><b>History</b>: commits grouped by day, for a folder or a file too</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="docs/screenshots/pulls-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/pulls-dark.png"><img src="docs/screenshots/pulls-light.png" alt="Pull request list with checks, conflicts, review state and the quick filters Ready, Broken and Waiting for me"></picture></a><br><sub><b>Pull requests</b>: checks, conflicts and reviews per row, with quick filters</sub></td>
-    <td width="50%"><a href="docs/screenshots/inbox-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Pull request inbox across repositories with groups, owner filter, quick filters and a keyboard shortcuts button"></picture></a><br><sub><b>Inbox</b>: open pull requests of every repository, worked through with the keyboard</sub></td>
+    <td width="50%"><a href="docs/screenshots/compare-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compare-dark.png"><img src="docs/screenshots/compare-light.png" alt="Comparison of two branches with the form to open a pull request, its commits and changed files"></picture></a><br><sub><b>New pull request</b>: compare two branches, then open the pull request</sub></td>
+    <td width="50%"><a href="docs/screenshots/explore-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/explore-dark.png"><img src="docs/screenshots/explore-light.png" alt="Explore page listing the repositories of a Forgejo instance with search and sorting"></picture></a><br><sub><b>Explore</b>: every repository of the instance, searchable and sorted</sub></td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/screenshots/agents-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/agents-dark.png"><img src="docs/screenshots/agents-light.png" alt="Connect agents page with the recommended token permissions, a skill for agents with a shell and an MCP configuration"></picture></a><br><sub><b>Agents</b>: token, skill and MCP configuration for coding agents</sub></td>
-    <td width="50%"><a href="docs/screenshots/account-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/account-dark.png"><img src="docs/screenshots/account-light.png" alt="Account settings with profile, privacy and avatar, and the sections emails, SSH and GPG keys, OAuth apps and blocked users"></picture></a><br><sub><b>Account</b>: profile, keys, emails, OAuth apps and blocked users</sub></td>
+    <td width="50%"><a href="docs/screenshots/team-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/team-dark.png"><img src="docs/screenshots/team-light.png" alt="Team of an organization with its members, repositories and access per area"></picture></a><br><sub><b>Teams</b>: members, repositories and access of an organisation's team</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="docs/screenshots/team-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/team-dark.png"><img src="docs/screenshots/team-light.png" alt="Team of an organization with its members, repositories and access per area"></picture></a><br><sub><b>Teams</b>: members, repositories and access of an organization's team</sub></td>
-    <td width="50%"><a href="docs/screenshots/compare-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compare-dark.png"><img src="docs/screenshots/compare-light.png" alt="Comparison of two branches with the form to open a pull request, its commits and changed files"></picture></a><br><sub><b>New pull request</b>: compare two branches, then open the pull request</sub></td>
+    <td width="50%"><a href="docs/screenshots/repo-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/repo-dark.png"><img src="docs/screenshots/repo-light.png" alt="Repository overview with file list, README and recent commits"></picture></a><br><sub><b>Repository</b>: files, README and the latest commits at a glance</sub></td>
+    <td width="50%"><a href="docs/screenshots/account-light.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/account-dark.png"><img src="docs/screenshots/account-light.png" alt="Account settings with profile, privacy and avatar, and the sections emails, SSH and GPG keys, OAuth apps and blocked users"></picture></a><br><sub><b>Account</b>: profile, keys, emails, OAuth apps and blocked users</sub></td>
   </tr>
 </table>
 
 ## Verzweigt and the alternatives
 
-| | What it is | Where Verzweigt differs |
+| | What it is | What Verzweigt does differently |
 |---|---|---|
-| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | Verzweigt covers code, issues, pull requests, Actions and running repositories so far, faster to navigate and modern in look; Forgejo stays reachable |
-| [Gitea](https://about.gitea.com) | The project Forgejo forked from, with a similar interface | Verzweigt is a front end, not a forge; it is tested against Forgejo |
-| [GitHub](https://github.com) | Hosted forge with a polished interface | Verzweigt brings a similar experience to a forge you host yourself |
+| [Forgejo web UI](https://forgejo.org) | The built-in interface, complete and server-rendered | A modern, faster interface for daily work; Forgejo stays one click away for the rest |
+| [Codeberg](https://codeberg.org) | The largest public Forgejo instance, run by a non-profit | Runs in front of Codeberg without any change there: your account, your repositories, a new interface |
+| [Gitea](https://about.gitea.com) | The project Forgejo forked from, with a similar interface | A front end, not a forge; built and tested against Forgejo |
+| [GitLab](https://about.gitlab.com) | A complete DevOps platform, self-hosted or as a service | Keeps Forgejo's small footprint: one more small container, not a platform to run |
+| [GitHub](https://github.com) | Hosted forge with a polished interface | A similar experience on a forge you control, in Europe or in your own office |
 
 ## Quick start
+
+Try it against Codeberg in one minute, nothing to set up on the forge:
 
 ```bash
 docker run -p 3000:3000 -e FORGEJO_URL=https://codeberg.org tristanteu/verzweigt
 ```
 
-Open http://localhost:3000. For a permanent setup use [`deploy/compose.yml`](deploy/compose.yml) or the Podman
-Quadlet [`deploy/verzweigt.container`](deploy/verzweigt.container), behind a reverse proxy for HTTPS; the steps are in
-[Installation](https://speicherstadt.github.io/verzweigt/installation.html), every setting in [Configuration](https://speicherstadt.github.io/verzweigt/configuration.html).
+Then open http://localhost:3000. For a permanent setup, pick the way that suits your server:
+
+- **Docker Compose:** [`deploy/compose.yml`](deploy/compose.yml), behind a reverse proxy for HTTPS
+  ([Installation](https://speicherstadt.github.io/verzweigt/installation.html#docker-compose)).
+- **Podman Quadlet:** [`deploy/verzweigt.container`](deploy/verzweigt.container)
+  ([Installation](https://speicherstadt.github.io/verzweigt/installation.html#podman-quadlet)).
+- **By an agent:** give Claude Code or another coding agent this repository and SSH access to your server and say:
+  “Set up Verzweigt in front of my Forgejo, following the
+  [installation guide](https://speicherstadt.github.io/verzweigt/installation.html).”
+
+To let people sign in, register Verzweigt as an OAuth2 application in Forgejo and set four environment variables
+([Sign-in](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)); every setting is in [Configuration](https://speicherstadt.github.io/verzweigt/configuration.html).
 
 ## FAQ
 
@@ -119,14 +142,27 @@ next to it, for example on its own subdomain.
 </details>
 
 <details>
+<summary><b>What does it cost?</b></summary>
+
+Nothing: Verzweigt is free and open source (AGPL). It is a small container that fits next to Forgejo on the same
+server.
+</details>
+
+<details>
+<summary><b>Does Verzweigt store my code or my data?</b></summary>
+
+No. It has no database: everything comes live from the Forgejo API, and your session is an encrypted cookie in your
+browser. There is nothing to back up and nothing to migrate.
+</details>
+
+<details>
 <summary><b>Can I log in, open issues or review pull requests?</b></summary>
 
-Yes: sign in with your Forgejo account once the instance has an OAuth2 application for
-Verzweigt ([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). With write access
-you can also run workflows by hand, re-run and cancel Forgejo Actions runs and delete their artifacts, and as a repository admin change its settings, access, webhooks
-and mirrors. Secrets, variables and runners are there for repository and organization owners and for yourself. You
-manage your own account, and organization owners their profile, members, teams and webhooks, and rename or delete it. What the API cannot do
-([roadmap](ROADMAP.md)) stays one click away: every page links to the same page in Forgejo.
+Yes: sign in with your Forgejo account once the instance has an OAuth2 application for Verzweigt
+([Configuration](https://speicherstadt.github.io/verzweigt/configuration.html#sign-in)). You can then work on issues
+and pull requests, run and re-run Forgejo Actions, and, with the rights for it, manage repositories, organisations and
+your account. What the API cannot do yet ([roadmap](ROADMAP.md)) stays one click away: every page links to the same
+page in Forgejo.
 </details>
 
 <details>
@@ -136,13 +172,22 @@ It is built and tested against Forgejo only. Much of the API is shared with Gite
 </details>
 
 <details>
-<summary><b>Is it safe?</b></summary>
+<summary><b>Can Claude or other coding agents work with my repositories?</b></summary>
+
+Yes, through Forgejo: the page “Connect agents” in your settings prepares a Forgejo token with the recommended
+permissions, a skill (`SKILL.md`) for agents with a shell and an MCP configuration for clients without one, both for
+your instance. Verzweigt never sees the token.
+</details>
+
+<details>
+<summary><b>Is it secure?</b></summary>
 
 Verzweigt shows content anyone can push, so it treats every file as untrusted: the browser only talks to Verzweigt,
 scripts run only with the nonce of the request, raw files are served in a sandbox and HTML only as plain text,
-Markdown passes a sanitiser, and paths cannot leave the repository. Details in [Security](https://speicherstadt.github.io/verzweigt/security.html). There is
-no independent audit yet, but the code is open for anyone to check. Please report
-problems privately via [security advisories](https://github.com/Speicherstadt/verzweigt/security/advisories/new).
+Markdown passes a sanitiser, and paths cannot leave the repository. Details in
+[Security](https://speicherstadt.github.io/verzweigt/security.html). There is no independent audit yet, but the code
+is open for anyone to check. Please report problems privately via
+[security advisories](https://github.com/Speicherstadt/verzweigt/security/advisories/new).
 </details>
 
 <details>
@@ -155,34 +200,53 @@ proves, and a human merges. How that works is in [Contributing](docs/mitwirken.m
 
 ## Documentation
 
-Everything in detail, with search: **https://speicherstadt.github.io/verzweigt/**. To get started [Installation](https://speicherstadt.github.io/verzweigt/installation.html) and
-[Configuration](https://speicherstadt.github.io/verzweigt/configuration.html), for the background [Security](https://speicherstadt.github.io/verzweigt/security.html), the
-[architecture](ARCHITECTURE.md) and the [roadmap](ROADMAP.md).
+Everything in detail, with search: **https://speicherstadt.github.io/verzweigt/**. To get started
+[Installation](https://speicherstadt.github.io/verzweigt/installation.html) and
+[Configuration](https://speicherstadt.github.io/verzweigt/configuration.html), for your own look
+[Themes](https://speicherstadt.github.io/verzweigt/themes.html), for the background
+[Security](https://speicherstadt.github.io/verzweigt/security.html), the [architecture](ARCHITECTURE.md) and the
+[roadmap](ROADMAP.md).
 
 ## Development
 
-Requires Bun 1.4 and Docker (for the end-to-end tests).
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh)
+[![TanStack](https://img.shields.io/badge/TanStack-Start%20%7C%20Router%20%7C%20Query-ff4154?logo=reactquery&logoColor=white)](https://tanstack.com/start)
+[![React](https://img.shields.io/badge/React-149eca?logo=react&logoColor=white)](https://react.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06b6d4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Forgejo](https://img.shields.io/badge/Forgejo-API-fb923c?logo=forgejo&logoColor=white)](https://forgejo.org)
+
+Requirements: Bun in the version from `packageManager` in `package.json`, and Docker for the Forgejo with test data.
 
 ```bash
 git clone https://github.com/Speicherstadt/verzweigt && cd verzweigt
 bun install
-bun scripts/dev-forgejo.ts
+bun scripts/dev-forgejo.ts   # starts Forgejo with test data and prints the command for `bun run dev`
 ```
 
-The last command starts a Forgejo with test data and prints the command for `bun run dev`. Built with TanStack Start,
-React 19, Tailwind 4, Radix, Shiki and Paraglide. Building, checks and releases: [Development](docs/entwicklung.md),
-how a change gets in: [Contributing](docs/mitwirken.md) (both in German). Issues and pull requests are welcome; a good
-bug report names the Forgejo instance (or version) and the page URL.
+How the parts fit together is in the [architecture](ARCHITECTURE.md); building, checks and releases in
+[Development](docs/entwicklung.md) (German).
+
+## Contributing
+
+Bugs and ideas are welcome as [issues](https://github.com/Speicherstadt/verzweigt/issues/new); a good bug report names
+the Forgejo instance (or version) and the page URL. What has to pass before a pull request is in
+[Contributing](docs/mitwirken.md).
+
+Verzweigt is a German project: issues and pull requests are in German; issues in English are welcome too.
 
 ---
 
 <div align="center">
 
-⭐ Like Verzweigt? A [star on GitHub](https://github.com/Speicherstadt/verzweigt) helps others find it.<br>
-🐛 [Report a bug](https://github.com/Speicherstadt/verzweigt/issues/new) · 💡 [Request a feature](https://github.com/Speicherstadt/verzweigt/issues/new)
+⭐ **Like Verzweigt?** A [star on GitHub](https://github.com/Speicherstadt/verzweigt) helps others find it.
+
+[Report a bug](https://github.com/Speicherstadt/verzweigt/issues/new) &nbsp;·&nbsp; [Suggest an idea](https://github.com/Speicherstadt/verzweigt/issues/new)
+
+More open-source apps for your own server, for example for accounting, mail and office documents: **[speicherstadt.org](https://speicherstadt.org)**
 
 <sub>License: <a href="LICENSE">AGPL-3.0-only</a> · © Tristan Teufel and contributors<br>
-Changed versions you pass on or run for others must offer their source code under the AGPL; a commercial license without these obligations is available via <a href="https://teufel-it.de">teufel-it.de</a>.<br>
-Verzweigt is not affiliated with Forgejo, Codeberg, Gitea or GitHub.</sub>
+Anyone who distributes a modified version or runs it for others must offer its source code under the AGPL; a commercial license without these obligations is available via <a href="https://teufel-it.de">teufel-it.de</a>.<br>
+Verzweigt is not affiliated with Forgejo, Codeberg, Gitea, GitLab, GitHub or Anthropic; the names are trademarks of their owners.</sub>
 
 </div>
