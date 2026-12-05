@@ -32,7 +32,7 @@ export function DashboardPage({ page }: { page: number }) {
           </p>
         </div>
       </div>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <section aria-labelledby="activity-heading" className="flex flex-col">
           <h2 id="activity-heading" className="pb-3 font-semibold">
             {m.dashboard_activity()}

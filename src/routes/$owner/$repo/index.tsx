@@ -58,7 +58,7 @@ function Overview({ repo }: { repo: Repo }) {
   const readmeName = pickReadme(entries.filter((e) => e.type === "file").map((e) => e.name));
   const current = { ref: repo.defaultBranch, kind: "branch" as const, commit: latest.items[0]?.sha ?? "" };
   return (
-    <div className="grid gap-8 px-6 pt-6 pb-12 md:px-9 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 px-6 pt-6 pb-12 md:px-9 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="flex min-w-0 flex-col gap-5">
         <div className="flex items-center gap-3">
           <RefPicker owner={repo.owner} repo={repo.name} current={current} path="" target="tree" />

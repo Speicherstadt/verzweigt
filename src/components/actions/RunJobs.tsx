@@ -151,7 +151,7 @@ export function RunJobs({
   const job = page.jobs[selected];
   if (!job) return <p className="text-muted-foreground">{m.actions_jobs_empty()}</p>;
   return (
-    <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-5 lg:self-start">
         <JobNav owner={owner} repo={repo} page={page} selected={selected} />
         <RunArtifacts owner={owner} repo={repo} page={page} />
