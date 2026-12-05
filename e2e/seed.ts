@@ -29,6 +29,8 @@ export const SEED = {
   manyFiles: 250,
   changelogCommits: 60,
   bigDiffFiles: 30,
+  /** Titel ohne Umbruchstelle für die schmale Ansicht: Er darf die Seite auf dem Telefon nicht verbreitern */
+  longCommitTitle: "Settings: group the rarely used options under Advanced and show the daily rate only under Details",
 } as const;
 
 export type Api = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T>;
@@ -156,6 +158,11 @@ async function people(api: Api) {
     description: "Alice's configuration files",
     auto_init: true,
     readme: "Default",
+  });
+  await api("POST", `/repos/${SEED.user}/${SEED.userRepo}/contents`, {
+    message: SEED.longCommitTitle,
+    branch: "main",
+    files: [{ operation: "create", path: ".editorconfig", content: b64("root = true\n") }],
   });
 }
 

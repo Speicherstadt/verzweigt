@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { SEED } from "./seed.ts";
 
 /** Feinschliff der Oberfläche (#2): Klon-Popover, Bewegung, Farbe der Browserleiste */
 
@@ -20,6 +21,16 @@ test("Klon-Popover ragt auf dem Telefon nicht über den Rand", async ({ page }) 
   const box = await popover.boundingBox();
   expect(box?.x).toBeGreaterThanOrEqual(0);
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+});
+
+test("Repo-Übersicht ist auf dem Telefon nicht breiter als der Bildschirm", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`/${SEED.user}/${SEED.userRepo}`);
+  await expect(page.getByRole("heading", { name: "Latest commits" })).toBeVisible();
+  // Ein langer Commit-Titel in „Letzte Commits“ darf die Spalte des Rasters nicht über die Breite hinaus dehnen
+  await expect(page.getByRole("link", { name: SEED.longCommitTitle }).first()).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
 });
 
 for (const reducedMotion of ["reduce", "no-preference"] as const) {
