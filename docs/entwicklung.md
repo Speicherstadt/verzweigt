@@ -74,8 +74,8 @@ damit diese Daten gleich bleiben. Dazu kommen dort ein Webhook und ein Push-Mirr
 `alice/dotfiles`, bei alice selbst und in der Organisation `workshop`, deren Owner alice ist (`e2e/seed-operations.ts`),
 dort auch das Team `reviewers` mit alice (`e2e/seed-orgs.ts`). Die Tests für Organisationen (`e2e/settings-org.spec.ts`)
 legen je eine eigene Organisation und weitere Personen an und löschen sie am Ende.
-Der letzte Commit in `alice/dotfiles` hat einen langen Titel ohne Umbruch: Daran prüft `e2e/appearance.spec.ts`,
-dass die Repo-Übersicht auf dem Telefon nicht breiter als der Bildschirm wird.
+Der letzte Commit in `alice/dotfiles` hat einen langen Titel, den die Seitenleiste in einer Zeile kürzt: Daran prüft
+`e2e/appearance.spec.ts`, dass die Repo-Übersicht auf dem Telefon nicht breiter als der Bildschirm wird.
 Tests für Webhooks, Mirrors und Actions-Einstellungen legen eigene private Repos und Organisationen an und löschen sie
 am Ende wieder. Die Kontoseiten (`e2e/settings-account.spec.ts`) ändern nie alice: Jeder Test legt eine eigene Person
 an, meldet sich als sie an (`signIn` in `e2e/auth.ts`) und löscht sie am Ende. Der GPG-Schlüssel des Tests gehört zur

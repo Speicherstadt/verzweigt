@@ -29,7 +29,7 @@ export const SEED = {
   manyFiles: 250,
   changelogCommits: 60,
   bigDiffFiles: 30,
-  /** Titel ohne Umbruchstelle für die schmale Ansicht: Er darf die Seite auf dem Telefon nicht verbreitern */
+  /** Langer Titel, den die Seitenleiste in einer Zeile kürzt: Er darf die Seite auf dem Telefon nicht verbreitern */
   longCommitTitle: "Settings: group the rarely used options under Advanced and show the daily rate only under Details",
 } as const;
 
@@ -159,7 +159,14 @@ async function people(api: Api) {
     auto_init: true,
     readme: "Default",
   });
-  await api("POST", `/repos/${SEED.user}/${SEED.userRepo}/contents`, {
+}
+
+/** Letzter Commit von alice/dotfiles mit langem Titel; nur einmal, auch in einem schon geseedeten Forgejo */
+async function longCommit(api: Api) {
+  const repo = `/repos/${SEED.user}/${SEED.userRepo}`;
+  const root = await api<{ name: string }[]>("GET", `${repo}/contents`);
+  if (root.some((entry) => entry.name === ".editorconfig")) return;
+  await api("POST", `${repo}/contents`, {
     message: SEED.longCommitTitle,
     branch: "main",
     files: [{ operation: "create", path: ".editorconfig", content: b64("root = true\n") }],
@@ -334,6 +341,7 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
     await seedSettings(forgejo);
     await seedOperations(forgejo);
     await seedOrgs(forgejo);
+    await longCommit(api);
     const commits = await api<{ sha: string; commit: { message: string } }[]>(
       "GET",
       `/repos/${SEED.org}/${SEED.repo}/commits?limit=100&stat=false&files=false&verification=false&path=fixtures`,
@@ -355,5 +363,6 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   await seedSettings(forgejo);
   await seedOperations(forgejo);
   await seedOrgs(forgejo);
+  await longCommit(api);
   return { bigDiffSha };
 }
