@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
-  # Biome und die Prüfungen aus firsttris/workflows (checks: Dateigröße, Seiten in der axe-Spec, Texte, Ringe).
+  # Biome und die Prüfungen aus firsttris/workflows (checks: Dateigröße, Seiten in der axe-Spec, Texte, Ringe, let).
   # checks kommt aus einem flachen Klon statt als Abhängigkeit (CLAUDE.md, Abweichungen)
   lint:
     # Entwürfe bauen nicht; „Ready for review“ startet den Lauf
