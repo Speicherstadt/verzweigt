@@ -111,6 +111,9 @@ Prüfungen.
   `queryOptions` aus `src/queries/`. So rendert der Server die Seite, und der Router lädt beim Hover vor.
 - Listen ab 100 Einträgen (Commits ab 40, Diff-Dateien ab 20) virtualisiert `src/components/VirtualList.tsx`.
 - Farben nur als Tokens aus `src/styles/themes/`; ein neues Theme ist eine Datei mit denselben Tokens.
+- Kein `let` im Produktionscode (Tests ausgenommen): zuerst eine Funktion extrahieren, die den Wert zurückgibt, sonst
+  `const` mit Ausdrücken, map/filter/reduce oder Array.from. Mutation über Umwege, etwa ein leeres `{} as …`, das
+  später `Object.assign` oder Zuweisungen füllen, ersetzt `const` nicht.
 
 ## Doku-Website
 

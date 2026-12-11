@@ -74,7 +74,7 @@ Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch En
 | Funktion über der Grenze neu oder gewachsen, alte große Datei wächst deutlich, Doku-Seite zu lang | Hinweis |
 | Fachlich heikle Pfade (`heikel`): Merge erst nach „OK“ des Maintainers | Hinweis |
 | Pull Request von außen: Selbstprüfung und unabhängiges Review mitbringen | Hinweis |
-| CI: Biome und `checks` (Dateigröße, jede Seite in der axe-Spec, Texte nur über Paraglide, keine Ringe), Typecheck, Vitest, Playwright mit axe gegen echtes Forgejo, Bau und Start des Images | Fehler |
+| CI: Biome und `checks` (Dateigröße, jede Seite in der axe-Spec, Texte nur über Paraglide, keine Ringe, kein neues `let`), Typecheck, Vitest, Playwright mit axe gegen echtes Forgejo, Bau und Start des Images | Fehler |
 
 Vor dem Push meldet `bun <werkbank>/werkzeug/pr-regeln/pruefen.ts --titel "…" --beschreibung <datei>` dasselbe in unter einer Sekunde (Skill `beitrag`).
 

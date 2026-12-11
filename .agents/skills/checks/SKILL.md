@@ -21,7 +21,7 @@ bun install --frozen-lockfile --cwd .checks-tool
 
 ```sh
 bun run build       # erzeugt auch src/routeTree.gen.ts und src/paraglide, die Lint und Typecheck brauchen
-bun run lint        # Biome (ohne Warnungen) und checks: Dateigröße, Seiten in e2e/accessibility.spec.ts, Texte, Ringe
+bun run lint        # Biome (ohne Warnungen) und checks: Dateigröße, Seiten in e2e/accessibility.spec.ts, Texte, Ringe, let
 bun run typecheck
 bun run test        # Vitest, reine Funktionen
 bun run e2e         # baut und startet Forgejo im Container (Docker nötig), Testdaten per API, dann Playwright
@@ -39,5 +39,7 @@ bun run e2e         # baut und startet Forgejo im Container (Docker nötig), Tes
 ## Wenn etwas rot ist
 
 - `checks file-size`: Datei über ~400 Zeilen teilen, nicht die Grenze heben.
+- `checks let`: den Wert aus einer Funktion holen oder mit `const` berechnen (`docs/entwicklung.md`, Konventionen),
+  nicht in `.checks/let.txt` eintragen; nach dem Umbau alter Stellen `bun scripts/checks.ts let --clean`.
 - axe meldet etwas: an der Ursache beheben (Name, Kontrast, Rolle), nie die Regel abschalten.
 - Forgejo startet nicht: `docker logs verzweigt-e2e-forgejo`.

@@ -1,5 +1,5 @@
 /**
- * Startet die Prüfungen aus firsttris/workflows (checks: Dateigröße, Seiten in der axe-Spec, Texte, Ringe) aus einem
+ * Startet die Prüfungen aus firsttris/workflows (checks: Dateigröße, Seiten in der axe-Spec, Texte, Ringe, let) aus einem
  * flachen Klon in .checks-tool, statt sie als Abhängigkeit zu installieren: Das Paket kommt von GitHub, und nicht
  * jede Umgebung kann es laden (CLAUDE.md, Abweichungen). Einmal: git clone --depth 1 --branch v1
  * https://github.com/firsttris/workflows .checks-tool
