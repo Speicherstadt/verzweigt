@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { NewRepoForm } from "~/components/NewRepoForm.tsx";
 import { pageTitle } from "~/lib/title.ts";
@@ -17,11 +18,22 @@ export const Route = createFileRoute("/repo/create")({
 
 function NewRepoPage() {
   const { owner } = Route.useSearch();
+  const { data: options } = useSuspenseQuery(newRepoOptionsQuery());
   return (
     <div className="flex max-w-3xl flex-col gap-5 px-6 pt-7 pb-12 md:px-9">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">{m.repo_new()}</h1>
-        <p className="mt-1 text-muted-foreground">{m.repo_new_subtitle()}</p>
+        <p className="mt-1 text-muted-foreground">
+          {m.repo_new_subtitle()}
+          {options.canImport ? (
+            <>
+              {" "}
+              <Link to="/repo/migrate" className="text-foreground underline underline-offset-4">
+                {m.repo_new_to_import()}
+              </Link>
+            </>
+          ) : null}
+        </p>
       </div>
       <NewRepoForm preferred={owner} />
     </div>

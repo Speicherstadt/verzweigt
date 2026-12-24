@@ -4,7 +4,13 @@
 export type RepoOwner = { login: string; isOrg: boolean };
 
 /** Was das Formular zur Auswahl braucht; Lizenzen und .gitignore sind die Namen der Vorlagen von Forgejo */
-export type NewRepoOptions = { owners: RepoOwner[]; licenses: string[]; gitignores: string[] };
+export type NewRepoOptions = {
+  owners: RepoOwner[];
+  licenses: string[];
+  gitignores: string[];
+  /** Ob die Instanz den Import erlaubt ([repository] DISABLE_MIGRATIONS) */
+  canImport: boolean;
+};
 
 export type NewRepoInput = {
   owner: string;

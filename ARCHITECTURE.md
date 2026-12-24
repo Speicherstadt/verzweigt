@@ -348,6 +348,13 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
 Commit legt Forgejo weder Lizenz noch `.gitignore` ab, deshalb hängen beide am README. Die Höchstzahl an Repos meldet die
 API beim Anlegen nur als 500 ohne Text; die Meldung nennt sie deshalb als möglichen Grund.
 
+Der Import (`/repo/migrate`, `src/server/import-repo.ts`) nutzt `POST /repos/migrate` mit `service: git`, also nur Code,
+Branches und Tags. Forgejo antwortet erst nach dem Klonen. Damit kein Proxy die Anfrage des Browsers abbricht, läuft sie
+auf dem Server weiter (`src/server/import-jobs.ts`, im Speicher, je Person); nach acht Sekunden fragt die Seite nur noch
+nach dem Stand. Nach einem Neustart oder auf einem zweiten Server ist er unbekannt, dann verweist die Seite auf das Repo.
+Zugangsdaten gehen nur durch; die Meldung von git wird ein Grund (`importFailure`), weil sie die Adresse enthält.
+Scheitert das Klonen, lässt Forgejo ein leeres Repo stehen. Verzweigt löscht es nicht, es könnte ein anderes treffen.
+
 ### Branches
 
 `/$owner/$repo/branches` listet die Branches seitenweise (`GET …/branches`, 50 je Seite) mit letztem Commit,

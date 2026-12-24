@@ -43,6 +43,12 @@ export async function loadRepoOwners(viewer: Viewer): Promise<RepoOwner[]> {
   ];
 }
 
+/** Ob die Instanz den Import erlaubt; im Zweifel ja, Forgejo lehnt sonst selbst ab */
+export async function loadCanImport(): Promise<boolean> {
+  const settings = await call(() => forgejo().GET("/settings/repository"));
+  return !(settings.ok && settings.data.migrations_disabled);
+}
+
 /** Namen der Vorlagen; scheitert die Abfrage, bleibt die Auswahl leer, das Repo lässt sich trotzdem anlegen */
 export async function loadRepoTemplates(): Promise<{ licenses: string[]; gitignores: string[] }> {
   const [licenses, gitignores] = await Promise.all([

@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { NewRepoOptions, NewRepoResult } from "../../lib/new-repo.ts";
 import { currentSession } from "../auth/session.ts";
 import { forgejo } from "../forgejo/client.ts";
-import { loadRepoOwners, loadRepoTemplates, newRepoFailure, toCreateRepoOption } from "../new-repo.ts";
+import { loadCanImport, loadRepoOwners, loadRepoTemplates, newRepoFailure, toCreateRepoOption } from "../new-repo.ts";
 import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
@@ -26,8 +26,12 @@ export const newRepoSchema = z.object({
 export const getNewRepoOptions = createServerFn({ method: "GET" }).handler(async (): Promise<NewRepoOptions> => {
   const session = await currentSession();
   if (!session) return unwrap({ ok: false, error: "forbidden" });
-  const [owners, templates] = await Promise.all([loadRepoOwners(session.viewer), loadRepoTemplates()]);
-  return { owners, ...templates };
+  const [owners, templates, canImport] = await Promise.all([
+    loadRepoOwners(session.viewer),
+    loadRepoTemplates(),
+    loadCanImport(),
+  ]);
+  return { owners, ...templates, canImport };
 });
 
 export const createRepo = createServerFn({ method: "POST" })

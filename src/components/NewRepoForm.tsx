@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
-import type { NewRepoFailure, NewRepoInput } from "~/lib/new-repo.ts";
+import type { NewRepoFailure, NewRepoInput, RepoOwner } from "~/lib/new-repo.ts";
 import { m } from "~/paraglide/messages.js";
 import { newRepoOptionsQuery } from "~/queries/new-repo.ts";
 import { createRepo, newRepoSchema } from "~/server/fns/new-repo.ts";
@@ -10,7 +10,7 @@ import { mutationErrorText } from "./mutation-error.ts";
 import { Button } from "./ui/button.tsx";
 import { CheckboxField, SelectField, TextField } from "./ui/field.tsx";
 
-const FAILURE_TEXT: Record<NewRepoFailure, () => string> = {
+export const NEW_REPO_FAILURE_TEXT: Record<NewRepoFailure, () => string> = {
   name_taken: m.repo_new_failed_name_taken,
   name_invalid: m.settings_failed_name_invalid,
   forbidden: m.repo_new_failed_forbidden,
@@ -66,12 +66,12 @@ export function NewRepoForm({ preferred }: { preferred?: string }) {
   const nameError = invalid
     ? m.settings_name_invalid()
     : failure && isNameFailure(failure)
-      ? FAILURE_TEXT[failure]()
+      ? NEW_REPO_FAILURE_TEXT[failure]()
       : null;
   const error = create.error
     ? mutationErrorText(create.error)
     : failure && !isNameFailure(failure)
-      ? FAILURE_TEXT[failure]()
+      ? NEW_REPO_FAILURE_TEXT[failure]()
       : null;
 
   return (
@@ -80,28 +80,14 @@ export function NewRepoForm({ preferred }: { preferred?: string }) {
       noValidate
       className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-4 sm:p-5"
     >
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <SelectField
-          label={m.repo_new_owner()}
-          value={draft.owner}
-          onChange={(event) => set("owner", event.target.value)}
-        >
-          {options.owners.map(({ login }) => (
-            <option key={login}>{login}</option>
-          ))}
-        </SelectField>
-        <TextField
-          label={m.repo_new_name()}
-          value={draft.name}
-          maxLength={100}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-          error={nameError}
-          onChange={(event) => set("name", event.target.value)}
-        />
-      </div>
+      <OwnerAndName
+        owners={options.owners}
+        owner={draft.owner}
+        name={draft.name}
+        error={nameError}
+        onOwner={(owner) => set("owner", owner)}
+        onName={(name) => set("name", name)}
+      />
       <TextField
         label={m.settings_description()}
         value={draft.description}
@@ -124,6 +110,44 @@ export function NewRepoForm({ preferred }: { preferred?: string }) {
         </p>
       </div>
     </form>
+  );
+}
+
+/** Besitzer und Name, auch für den Import */
+export function OwnerAndName({
+  owners,
+  owner,
+  name,
+  error,
+  onOwner,
+  onName,
+}: {
+  owners: RepoOwner[];
+  owner: string;
+  name: string;
+  error: string | null;
+  onOwner: (owner: string) => void;
+  onName: (name: string) => void;
+}) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <SelectField label={m.repo_new_owner()} value={owner} onChange={({ target }) => onOwner(target.value)}>
+        {owners.map(({ login }) => (
+          <option key={login}>{login}</option>
+        ))}
+      </SelectField>
+      <TextField
+        label={m.repo_new_name()}
+        value={name}
+        maxLength={100}
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        required
+        error={error}
+        onChange={({ target }) => onName(target.value)}
+      />
+    </div>
   );
 }
 

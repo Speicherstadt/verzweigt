@@ -65,7 +65,7 @@ everything else.
 
 | Area | What Verzweigt does |
 |---|---|
-| 🧭 Explore | Repository search across the instance, pages for organisations and users, create a repository, recently viewed repositories, a command palette (`⌘K` / `Ctrl+K`) |
+| 🧭 Explore | Repository search across the instance, pages for organisations and users, create or import a repository, recently viewed repositories, a command palette (`⌘K` / `Ctrl+K`) |
 | 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges, permalinks, raw view and download; branch and tag picker, create and delete branches; jump to any file with `t`; edit, create and delete files in the browser, on the branch or as a pull request |
 | 📝 Markdown | READMEs, release notes and comments rendered like in Forgejo, with relative links, images and alerts; optionally [rendered by Forgejo itself](https://speicherstadt.org/verzweigt/configuration.html#markdown-rendering) |
 | 🔀 Pull requests | Checks, conflicts, review state and size per row, and at the top of each pull request; a dashboard that shows what waits for you; an inbox across all repositories worked through with the keyboard; line comments and reviews, files marked as viewed, one-click approve; merge, rebase, squash or fast-forward, now or automatically when checks pass |
