@@ -146,6 +146,8 @@ Filter und Sortierung stehen in der URL (`src/lib/issue-search.ts`) und gehen an
 (`resolveIssueQuery` in `src/server/issue-list.ts`). Einen unbekannten Meilenstein übergeht Forgejo, auf eine
 unbekannte Person antwortet es mit 404; in beiden Fällen bleibt die Liste leer. Ist nach einer Person gefiltert,
 kostet das eine zusätzliche Anfrage. Vorschläge für Namen kommen aus `GET …/assignees`, das die Anmeldung verlangt.
+Die Menüs für Label und Meilenstein (`IssueFilterMenus`) laden beim Öffnen die Labels von Repo und Organisation und je
+bis zu 50 offene und geschlossene Meilensteine. Nach einem Label mit Komma kann Forgejo nicht filtern.
 
 ### Reaktionen und Kommentare
 

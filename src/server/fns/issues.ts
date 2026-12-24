@@ -6,6 +6,7 @@ import { MILESTONE_TITLE_MAX } from "../../lib/milestones.ts";
 import type { IssuePage, IssueSummary, Milestone, Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
+import { type IssueFilterOptions, loadIssueFilters } from "../issue-filters.ts";
 import { countIssues, fetchIssues, ISSUE_LIMIT, resolveIssueQuery } from "../issue-list.ts";
 import { loadIssuePage } from "../issue-page.ts";
 import { toIssueSummary, toMilestone } from "../issues.ts";
@@ -45,6 +46,11 @@ export const listIssues = createServerFn({ method: "GET" })
     const { data: issues, total } = unwrapPage(list);
     return { items: issues.map(toIssueSummary), total, page: data.page, limit: ISSUE_LIMIT, counts };
   });
+
+/** Labels und Meilensteine, nach denen sich die Listen eines Repos filtern lassen */
+export const getIssueFilters = createServerFn({ method: "GET" })
+  .validator(repoSchema)
+  .handler(({ data }): Promise<IssueFilterOptions> => loadIssueFilters(data.owner, data.repo));
 
 /** Ein Issue mit Timeline, gerendertem Text und dem, was die Seitenleiste zum Bearbeiten braucht */
 export const getIssuePage = createServerFn({ method: "GET" })
