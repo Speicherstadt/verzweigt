@@ -354,6 +354,8 @@ Anhänge laufen wie Rohdateien und Artefakte nur über Verzweigt (`src/server/re
   `POST /user/avatar`, im Browser vorher auf Format und 1 MiB geprüft wie im Forgejo-UI (`AvatarForm`, auch für
   Organisationen). Name und Avatar stehen auch in der Sitzung: Nach dem Speichern liest Verzweigt `GET /user` neu und
   ersetzt die Person im Cookie (`replaceViewer` in `src/server/auth/session.ts`).
+- **SSH-Schlüssel** zeigt und löscht Verzweigt; neue nimmt Forgejo ab 17.0.5 nur im Web-UI an, dorthin führt ein Link
+  ([Grenzen der API](ROADMAP.md#grenzen-der-api)).
 - **GPG-Schlüssel** nimmt Forgejo ohne Signatur nur, wenn eine Adresse bestätigt zum Konto gehört; sonst zeigt das
   Formular das Token aus `GET /user/gpg_key_token` mit dem Befehl zum Signieren (`AddGPGKey` in
   `models/asymkey/gpg_key_add.go`). Ein so zugeordneter Schlüssel ist noch nicht bestätigt; „Bestätigen“ in seiner Zeile
