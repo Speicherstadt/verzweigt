@@ -7,9 +7,10 @@ import { m } from "~/paraglide/messages.js";
 import { newRepoOptionsQuery } from "~/queries/new-repo.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
 
-/** Adresse wie in Forgejo (routers/web/web.go); `repo` ist dort als Name reserviert. `owner` wählt den Besitzer vor */
+/** `owner` wählt den Besitzer vor */
 const searchSchema = searchParams({ owner: optionalText({ max: 100 }) });
 
+/** Adresse wie in Forgejo (routers/web/web.go); `repo` ist dort als Name reserviert. */
 export const Route = createFileRoute("/repo/create")({
   validateSearch: searchSchema,
   beforeLoad: ({ context, location }) => requireViewer(context.queryClient, location.href),

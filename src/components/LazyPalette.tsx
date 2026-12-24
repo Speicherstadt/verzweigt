@@ -26,11 +26,11 @@ export function LazyPalette() {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         setOpen(!open);
-      }
+      } else if (event.key === "Escape" && open && !Palette) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
+  }, [Palette, open, setOpen]);
 
   useEffect(() => {
     if (Palette) return;

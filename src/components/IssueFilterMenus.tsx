@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Check, Milestone as MilestoneIcon, Tag } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { canFilterByLabel, type IssueSearch } from "~/lib/issue-search.ts";
+import type { IssueSearch } from "~/lib/issue-search.ts";
 import { m } from "~/paraglide/messages.js";
 import { issueFiltersQuery } from "~/queries/issue-filters.ts";
 import { LabelBadge } from "./IssueBits.tsx";
@@ -9,6 +9,8 @@ import { mutationErrorText } from "./mutation-error.ts";
 import { Button } from "./ui/button.tsx";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "./ui/command.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover.tsx";
+
+const BLOCKED_TEXT = { comma: m.issues_filter_label_comma, twice: m.issues_filter_label_twice };
 
 type Filters = Pick<IssueSearch, "label" | "milestone">;
 
@@ -39,18 +41,17 @@ export function IssueFilterMenus({
     <>
       <FilterMenu {...menu("label")} icon={<Tag aria-hidden="true" />} label={m.issues_filter_label()}>
         {data?.labels.map((label) => (
-          // Forgejo trennt Labels an Kommas (canFilterByLabel)
           <CommandItem
             key={label.id}
             value={label.name}
             keywords={[label.description]}
-            disabled={!canFilterByLabel(label.name)}
+            disabled={label.blocked !== null}
             onSelect={() => pick("label", label.name)}
           >
             <span className="flex min-w-0 flex-1">
               <LabelBadge label={label} />
             </span>
-            {canFilterByLabel(label.name) ? null : <span className="text-xs">{m.issues_filter_label_comma()}</span>}
+            {label.blocked ? <span className="text-xs">{BLOCKED_TEXT[label.blocked]()}</span> : null}
             <Chosen when={label.name === search.label} />
           </CommandItem>
         ))}
@@ -102,16 +103,17 @@ function FilterMenu({
           {label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-72" aria-label={label}>
+      <PopoverContent className="w-72" collisionPadding={16} aria-label={label}>
         <Command>
           <CommandInput placeholder={m.issues_filter_search()} aria-label={m.issues_filter_search()} />
-          <CommandList>
+          {/* Außerhalb der Liste: In einer listbox dürfen nur Einträge stehen */}
+          {loading ? (
+            <p role={error ? "alert" : "status"} className="px-3 py-6 text-center text-muted-foreground">
+              {error ? mutationErrorText(error) : m.loading()}
+            </p>
+          ) : null}
+          <CommandList label={label}>
             {!loading ? <CommandEmpty>{m.issues_filter_none()}</CommandEmpty> : null}
-            {loading ? (
-              <p role={error ? "alert" : "status"} className="px-3 py-6 text-center text-muted-foreground">
-                {error ? mutationErrorText(error) : m.loading()}
-              </p>
-            ) : null}
             {children}
           </CommandList>
         </Command>

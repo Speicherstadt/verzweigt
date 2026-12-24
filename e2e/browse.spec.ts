@@ -220,6 +220,25 @@ test("Befehlspalette öffnet beim zweiten Mal, wenn das Laden zuerst scheitert",
   }).toPass();
 });
 
+test("Esc nimmt das Öffnen der Befehlspalette zurück, solange sie lädt", async ({ page }) => {
+  const gate = Promise.withResolvers<void>();
+  const chunk = /\/assets\/CommandPalette-[^/]*\.js$/;
+  await page.route(chunk, async (route) => {
+    await gate.promise;
+    await route.continue();
+  });
+  const asked = page.waitForRequest(chunk);
+  await page.goto("/");
+  await asked;
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.press("Escape");
+  const loaded = page.waitForResponse(chunk);
+  gate.resolve();
+  await loaded;
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByPlaceholder(/Search repositories/)).toHaveCount(0);
+});
+
 test("Strikte CSP mit Nonce", async ({ request }) => {
   const response = await request.get("/");
   const csp = response.headers()["content-security-policy"] ?? "";
