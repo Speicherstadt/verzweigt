@@ -340,6 +340,21 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   keinen Push-Kanal. Ob Forgejo noch prüft oder ein Konflikt besteht, sagt die API nicht; `mergeable: false` allein
   lädt deshalb höchstens eine Minute nach, neu nach jedem Commit im Branch oder im Ziel.
 
+### Zurücknehmen
+
+Die API kennt kein Revert. `revertPull` (`src/server/fns/revert.ts`) nimmt zurück, was der Merge am Ziel geändert hat,
+wie `git revert`. Forgejo nennt nur den letzten Commit des Merges und nicht die Variante; `mergedCommits`
+(`src/server/merged-commits.ts`) erkennt an Text und Zeit, ob es einer ist (Merge-Commit, Squash) oder mehrere (Rebase,
+Fast-forward). Der Diff des Pull Requests taugt dafür nicht: Er zählt mit, was am Ziel schon da war, etwa bei
+aufeinander aufbauenden Pull Requests. Nur der Inhalt von Binärdateien kommt aus ihm (`withBinaries`).
+
+Jeder Diff wird umgedreht (`src/lib/reverse-patch.ts`) und geht als eigener Commit an `POST …/diffpatch`, auf einen neuen
+Branch `revert-<Nummer>` am Ziel; daraus entsteht der Pull Request. Scheitert einer, verschwindet der Branch wieder. Gibt
+es den Branch schon, führt Verzweigt zum offenen Pull Request dazu oder nimmt `revert-<Nummer>-2`. Forgejo wendet
+Patches mit `--whitespace=fix` an und änderte wiederhergestellte Zeilen mit Leerzeichen am Ende, einsamem CRLF und
+Ähnlichem still. Solche Diffs, Submodule und Text ohne UTF-8 lehnt Verzweigt vorher ab und verweist auf die Seite des
+Commits in Forgejo.
+
 ### Neues Repo
 
 `/repo/create` wie in Forgejo (`src/server/new-repo.ts`): `POST /user/repos` für die Person selbst, sonst

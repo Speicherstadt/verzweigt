@@ -33,7 +33,7 @@ function diffPath(source: DiffSource): string {
 }
 
 /** Die Zeilen einer Antwort, während sie ankommt; bricht der Leser ab, endet auch der Download */
-async function* bodyLines(response: Response): AsyncGenerator<string> {
+export async function* bodyLines(response: Response): AsyncGenerator<string> {
   if (!response.body) return;
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = "";
