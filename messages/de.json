@@ -51,6 +51,8 @@
   "diff_tree_empty": "Keine Datei passt",
   "diff_tree_open": "Dateien",
   "diff_unified": "Einspaltig",
+  "diff_viewed": "Angesehen",
+  "diff_viewed_count": "{viewed} von {total} angesehen",
   "diff_view": "Darstellung des Diffs",
   "diff_generated": "erzeugt",
   "diff_lines_shown": "{shown} von {total} Zeilen angezeigt",

@@ -27,6 +27,9 @@ export type DiffAnnotations<T> = Pick<
   "extendData" | "renderExtendLine" | "diffViewAddWidget" | "renderWidgetLine"
 >;
 
+/** Welche Dateien als angesehen markiert sind (Pfade nach treePath) und wie man das ändert */
+export type ViewedFiles = { paths: ReadonlySet<string>; mark: (file: DiffFile, viewed: boolean) => void };
+
 /**
  * Alle Dateien eines Commits oder Pull Requests, daneben ihr Baum (DiffLayout). Die Liste der Dateien ist virtualisiert; schwere Dateien sind
  * eingeklappt, ihr Patch kommt erst beim Aufklappen (DiffFile.deferred), und eine Datei zeichnet ihre Zeilen in
@@ -38,21 +41,31 @@ export function DiffViewer<T>({
   files,
   mode,
   annotate,
+  viewed,
 }: {
   origin: DiffOrigin;
   files: DiffFile[];
   mode: DiffMode;
   /** Bekommt die Datei mit ihrem Patch, auch einem nachgeladenen */
   annotate?: (file: DiffFile) => DiffAnnotations<T>;
+  /** Häkchen je Datei, nur an Pull Requests; angesehene Dateien sind eingeklappt */
+  viewed?: ViewedFiles;
 }) {
   const list = useRef<VirtualListHandle>(null);
   // Hier statt in der Datei, damit der Baum aufklappen kann und die Virtualisierung den Stand nicht vergisst
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
   const setOpen = (file: DiffFile, open: boolean) => setToggled((current) => new Map(current).set(fileKey(file), open));
+  const isViewed = (file: DiffFile) => viewed?.paths.has(treePath(file)) ?? false;
+  const mark = (file: DiffFile, on: boolean) => {
+    // Ohne eigene Wahl folgt der Zustand dem Häkchen, auch wenn es nach einem Push wegfällt
+    setToggled((current) => new Map([...current].filter(([key]) => key !== fileKey(file))));
+    viewed?.mark(file, on);
+  };
   const jumpTo = useJump(list, files);
   return (
     <DiffLayout
       files={files}
+      viewed={viewed?.paths}
       wide={mode === "split"}
       onSelect={(file) => {
         setOpen(file, true);
@@ -72,9 +85,10 @@ export function DiffViewer<T>({
               origin={origin}
               file={file}
               mode={mode}
-              open={toggled.get(fileKey(file)) ?? !collapsedByDefault(file, index, files.length)}
+              open={toggled.get(fileKey(file)) ?? !(isViewed(file) || collapsedByDefault(file, index, files.length))}
               setOpen={(open) => setOpen(file, open)}
               annotate={annotate}
+              viewedToggle={viewed ? <ViewedToggle viewed={isViewed(file)} onChange={(on) => mark(file, on)} /> : null}
             />
           </div>
         )}
@@ -121,6 +135,7 @@ function FileDiff<T>({
   open,
   setOpen,
   annotate,
+  viewedToggle,
 }: {
   origin: DiffOrigin;
   file: DiffFile;
@@ -128,6 +143,7 @@ function FileDiff<T>({
   open: boolean;
   setOpen: (open: boolean) => void;
   annotate?: (file: DiffFile) => DiffAnnotations<T>;
+  viewedToggle: ReactNode;
 }) {
   const name = file.status === "renamed" ? `${file.oldName} → ${file.newName}` : file.newName || file.oldName;
   const id = bodyId(file);
@@ -172,6 +188,7 @@ function FileDiff<T>({
             <span className="text-deleted-foreground">−{file.deletions}</span>
           </span>
         ) : null}
+        {viewedToggle}
       </div>
       <div id={id} hidden={!open}>
         {open ? (
@@ -183,6 +200,21 @@ function FileDiff<T>({
         ) : null}
       </div>
     </section>
+  );
+}
+
+function ViewedToggle({ viewed, onChange }: { viewed: boolean; onChange: (viewed: boolean) => void }) {
+  return (
+    <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
+      <input
+        type="checkbox"
+        checked={viewed}
+        onChange={(event) => onChange(event.target.checked)}
+        className="size-3.5 accent-accent"
+      />
+      {/* Auf dem Telefon braucht der Dateiname den Platz */}
+      <span className="max-sm:sr-only">{m.diff_viewed()}</span>
+    </label>
   );
 }
 

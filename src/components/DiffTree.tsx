@@ -1,5 +1,6 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   FileDiff,
@@ -33,10 +34,13 @@ const STATUS_ICON: Record<DiffFile["status"], { icon: LucideIcon; className: str
 export function DiffTree({
   files,
   onSelect,
+  viewed,
   className,
 }: {
   files: DiffFile[];
   onSelect: (file: DiffFile) => void;
+  /** Pfade der als angesehen markierten Dateien */
+  viewed?: ReadonlySet<string>;
   /** Höhe des Bereichs, der scrollt */
   className?: string;
 }) {
@@ -80,7 +84,11 @@ export function DiffTree({
                 className="absolute inset-x-0 top-0"
                 style={{ height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
               >
-                <TreeButton row={row} onClick={() => (row.kind === "file" ? onSelect(row.file) : toggle(row.path))} />
+                <TreeButton
+                  row={row}
+                  viewed={viewed?.has(row.path) ?? false}
+                  onClick={() => (row.kind === "file" ? onSelect(row.file) : toggle(row.path))}
+                />
               </li>
             );
           })}
@@ -90,7 +98,7 @@ export function DiffTree({
   );
 }
 
-function TreeButton({ row, onClick }: { row: TreeRow; onClick: () => void }) {
+function TreeButton({ row, viewed, onClick }: { row: TreeRow; viewed: boolean; onClick: () => void }) {
   const Chevron = row.kind === "folder" && row.open ? ChevronDown : ChevronRight;
   return (
     <button
@@ -108,19 +116,25 @@ function TreeButton({ row, onClick }: { row: TreeRow; onClick: () => void }) {
           <span className="truncate text-muted-foreground">{row.name}</span>
         </>
       ) : (
-        <FileLabel row={row} />
+        <FileLabel row={row} viewed={viewed} />
       )}
     </button>
   );
 }
 
-function FileLabel({ row }: { row: TreeRow & { kind: "file" } }) {
+function FileLabel({ row, viewed }: { row: TreeRow & { kind: "file" }; viewed: boolean }) {
   const { icon: Icon, className } = STATUS_ICON[row.file.status];
   return (
     <>
       <Icon aria-hidden="true" className={cn("size-3.5 shrink-0", className)} />
-      <span className="truncate">{row.name}</span>
+      <span className={cn("truncate", viewed && "text-muted-foreground")}>{row.name}</span>
       <span className="sr-only">({STATUS_LABEL[row.file.status]()})</span>
+      {viewed ? (
+        <>
+          <Check aria-hidden="true" className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
+          <span className="sr-only">{m.diff_viewed()}</span>
+        </>
+      ) : null}
     </>
   );
 }

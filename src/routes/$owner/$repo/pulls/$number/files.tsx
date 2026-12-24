@@ -9,6 +9,7 @@ import { commentEditor, issuePermissions } from "~/components/issue/permissions.
 import { DraftForm, LineNotesView } from "~/components/pull/LineNotes.tsx";
 import { ReviewDialog } from "~/components/pull/ReviewDialog.tsx";
 import { useReviewDrafts } from "~/components/pull/use-review-drafts.ts";
+import { useViewedFiles } from "~/components/pull/use-viewed-files.ts";
 import { Button } from "~/components/ui/button.tsx";
 import { lineInPatch } from "~/lib/diff.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
@@ -44,6 +45,7 @@ function PullFiles() {
   const { data: diff } = useSuspenseQuery(pullFilesQuery({ ...params, number }));
   const { data: viewer } = useSuspenseQuery(viewerQuery());
   const drafts = useReviewDrafts(params.owner, params.repo, number);
+  const viewed = useViewedFiles(params.owner, params.repo, number, diff.files);
   const { isAuthor } = issuePermissions(page, viewer);
   const mayEdit = commentEditor(page, viewer);
   // Reviews nimmt Forgejo von jeder angemeldeten Person mit Leserecht, nicht im archivierten Repo
@@ -96,6 +98,11 @@ function PullFiles() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <DiffSummary stats={diff.stats} />
+        {viewed.paths.size > 0 ? (
+          <p role="status" className="text-muted-foreground">
+            {m.diff_viewed_count({ viewed: viewed.paths.size, total: diff.files.length })}
+          </p>
+        ) : null}
         <DiffViewSwitch view={view} />
         {canReview ? (
           <ReviewDialog
@@ -126,7 +133,7 @@ function PullFiles() {
         </p>
       ) : null}
       <DiffTruncated truncated={diff.truncated} omitted={diff.omitted} />
-      <DiffViewer origin={origin} files={diff.files} mode={view} annotate={annotate} />
+      <DiffViewer origin={origin} files={diff.files} mode={view} annotate={annotate} viewed={viewed} />
     </div>
   );
 }

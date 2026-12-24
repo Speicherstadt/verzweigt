@@ -75,7 +75,10 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 - **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting
   (Bundle-Größe, `CLAUDE.md`, Abweichungen). Die Dateiliste ist virtualisiert ab 20 Dateien. Daneben steht der
   Baum der Dateien (`DiffLayout`, `DiffTree`, Zeilen aus `src/lib/diff-tree.ts`), selbst virtualisiert; ein Klick
-  klappt die Datei auf und springt Bild für Bild hin, bis die gemessenen Höhen stehen (`useJump`). Für große Diffs
+  klappt die Datei auf und springt Bild für Bild hin, bis die gemessenen Höhen stehen (`useJump`). An Pull Requests lässt
+  sich jede Datei als angesehen markieren; die API von Forgejo kennt das nicht, deshalb merkt es sich der Browser
+  (`localStorage`, `src/lib/viewed-files.ts`) mit einem Abdruck des Patches vom Server (`patchDigest`). Passt der nach
+  einem Push nicht mehr, gilt die Datei wieder als offen. Für große Diffs
   (`src/server/diff.ts`, `src/lib/patch.ts`):
   - Bis 8 MB liest der Server den ganzen `.diff` und zerlegt ihn. Schwere Dateien, also erzeugte und solche mit mehr
     als 400 geänderten Zeilen, gehen nur mit Name und Zahlen an den Browser und sind eingeklappt; ihr Patch kommt beim

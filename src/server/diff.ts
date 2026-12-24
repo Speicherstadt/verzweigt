@@ -3,6 +3,7 @@ import { type GeneratedRule, isGenerated, parseGitattributes } from "../lib/gene
 import { pickFilePatch, readCapped } from "../lib/patch.ts";
 import type { DiffFile, LoadedDiff } from "../lib/types.ts";
 import { readRaw } from "./blob.ts";
+import { patchDigest } from "./diff-digest.ts";
 import { unwrap, unwrapPage } from "./fns/shared.ts";
 import { call, fetchRaw, forgejo } from "./forgejo/client.ts";
 import { toListedCommitFile, toListedPullFile } from "./forgejo/map.ts";
@@ -98,8 +99,9 @@ async function listCommitFiles(source: DiffSource & { sha: string }): Promise<Lo
   };
 }
 
-const markGenerated = (files: DiffFile[], rules: GeneratedRule[]) =>
-  files.map((file) => ({ ...file, generated: isGenerated(file.newName, rules) }));
+/** Erzeugt oder nicht, und der Abdruck, solange der Patch noch dabei ist (deferHeavy nimmt ihn heraus) */
+const annotateFiles = (files: DiffFile[], rules: GeneratedRule[], ref: string) =>
+  files.map((file) => ({ ...file, generated: isGenerated(file.newName, rules), digest: patchDigest(file, ref) }));
 
 /**
  * Lädt einen Diff von Forgejo und zerlegt ihn in Dateien; `ref` ist der Stand, dessen `.gitattributes` gilt (Kopf des
@@ -110,10 +112,10 @@ export async function loadDiff(source: DiffSource, ref: string): Promise<LoadedD
   const text = await readCapped(bodyLines(unwrap(response)), MAX_DIFF_BYTES);
   if (text === null) {
     const listed = "pull" in source ? await listPullFiles(source) : await listCommitFiles(source);
-    const files = markGenerated(listed.files, rules);
+    const files = annotateFiles(listed.files, rules, ref);
     return { stats: diffStats(files), ...listed, files };
   }
-  const files = markGenerated(parseDiff(text), rules);
+  const files = annotateFiles(parseDiff(text), rules, ref);
   return { files: deferHeavy(files), stats: diffStats(files), truncated: false, omitted: 0 };
 }
 

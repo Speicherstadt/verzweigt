@@ -15,11 +15,13 @@ export function DiffLayout({
   files,
   wide,
   onSelect,
+  viewed,
   children,
 }: {
   files: DiffFile[];
   wide: boolean;
   onSelect: (file: DiffFile) => void;
+  viewed?: ReadonlySet<string>;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -31,7 +33,7 @@ export function DiffLayout({
       className={cn("grid gap-4", wide ? "2xl:grid-cols-[260px_minmax(0,1fr)]" : "xl:grid-cols-[260px_minmax(0,1fr)]")}
     >
       <div className={cn("sticky top-4 hidden max-h-[calc(100dvh-2rem)] self-start", wide ? "2xl:grid" : "xl:grid")}>
-        <DiffTree files={files} onSelect={onSelect} />
+        <DiffTree files={files} viewed={viewed} onSelect={onSelect} />
       </div>
       <div className={wide ? "2xl:hidden" : "xl:hidden"}>
         <Button ref={button} type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
@@ -52,6 +54,7 @@ export function DiffLayout({
               <DialogTitle className="text-[15px] font-semibold">{m.diff_tree_label()}</DialogTitle>
               <DiffTree
                 files={files}
+                viewed={viewed}
                 className="h-[50vh]"
                 onSelect={(file) => {
                   chosen.current = true;

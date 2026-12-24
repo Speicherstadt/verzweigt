@@ -11,6 +11,7 @@ const file = (newName: string, more: Partial<DiffFile> = {}): DiffFile => ({
   binary: false,
   generated: false,
   deferred: false,
+  digest: "",
   patch: "x",
   ...more,
 });

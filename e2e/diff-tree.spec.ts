@@ -136,3 +136,51 @@ test("a diff with one file has no tree", async ({ page }) => {
   await expect(tree(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Files", exact: true })).toHaveCount(0);
 });
+
+test("without storage the marks hold until the page reloads", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error("full");
+    };
+  });
+  await page.goto(`/${SEED.org}/${REPO}/pulls/${pull}/files`);
+  const viewed = (name: string) => section(page, name).getByRole("checkbox", { name: "Viewed" });
+  await expect(async () => {
+    await viewed(path(0)).check();
+    await expect(page.getByText(`1 of ${FILES} viewed`)).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await viewed(path(3)).check();
+  await expect(page.getByText(`2 of ${FILES} viewed`)).toBeVisible();
+});
+
+test("a viewed file stays collapsed after a reload until a push changes it", async ({ page }) => {
+  const repo = `/repos/${SEED.org}/${REPO}`;
+  const url = `/${SEED.org}/${REPO}/pulls/${pull}/files`;
+  const viewed = (name: string) => section(page, name).getByRole("checkbox", { name: "Viewed" });
+  await page.goto(url);
+  // Vor der Hydration verpufft ein Klick; der Zähler zeigt, dass er ankam
+  await expect(async () => {
+    await viewed(path(0)).check();
+    await expect(page.getByText(`1 of ${FILES} viewed`)).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await viewed(path(3)).press("Space");
+  await expect(page.getByText(`2 of ${FILES} viewed`)).toBeVisible();
+  await expect(section(page, path(0)).getByRole("button", { name: "Expand file" })).toBeVisible();
+
+  const current = await admin<{ sha: string }>("GET", `${repo}/contents/${path(0)}?ref=topic`);
+  await admin("PUT", `${repo}/contents/${path(0)}`, {
+    branch: "topic",
+    sha: current.sha,
+    content: Buffer.from(`${lines(0)}\nmore`).toString("base64"),
+    message: "Change one file",
+  });
+  await expect(async () => {
+    await page.goto(url);
+    await expect(page.getByText(`1 of ${FILES} viewed`)).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 25_000 });
+  await expect(viewed(path(0))).not.toBeChecked();
+  await expect(section(page, path(0)).getByRole("button", { name: "Collapse file" })).toBeVisible();
+  await expect(viewed(path(3))).toBeChecked();
+  await expect(section(page, path(3)).getByRole("button", { name: "Expand file" })).toBeVisible();
+  await expect(tree(page).getByRole("button", { name: /^file-03.*Viewed$/ })).toBeVisible();
+});

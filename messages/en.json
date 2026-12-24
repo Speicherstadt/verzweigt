@@ -51,6 +51,8 @@
   "diff_tree_empty": "No file matches",
   "diff_tree_open": "Files",
   "diff_unified": "Unified",
+  "diff_viewed": "Viewed",
+  "diff_viewed_count": "{viewed} of {total} viewed",
   "diff_view": "Diff layout",
   "diff_generated": "generated",
   "diff_lines_shown": "{shown} of {total} lines shown",
