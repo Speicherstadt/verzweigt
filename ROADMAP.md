@@ -27,8 +27,8 @@ Umgesetzt; Sperren und Abhängigkeiten setzt Verzweigt noch nicht, das geht im F
 
 - Anmelden mit OAuth2 über Forgejo, Sitzung im verschlüsselten Cookie
 - Private Repos
-- Issues lesen, anlegen und kommentieren, Zuständige und Frist, Labels und Meilensteine; beide auch anlegen, bearbeiten und löschen, Labels
-  auch an der Organisation (Phase 7, Punkt 7)
+- Issues lesen, anlegen und kommentieren, Zuständige und Frist, Labels und Meilensteine; beide auch anlegen,
+  bearbeiten und löschen, Labels auch an der Organisation (Phase 7, Punkt 7)
 - Reaktionen an Issues, Pull Requests und Kommentaren, Kommentare löschen, auch Zeilenkommentare (Phase 7, Punkt 3);
   Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
 - Benachrichtigungen
