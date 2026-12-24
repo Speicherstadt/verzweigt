@@ -259,6 +259,9 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   ([Grenzen der API](ROADMAP.md#grenzen-der-api)). Die Schnellfilter „bereit“, „kaputt“ und „wartet auf mich“
   (Suchparameter `filter`) wirken im Browser auf die geladene Seite; die Entscheidung steht in
   `src/lib/pull-filters.ts`.
+- **„Wartet auf dich“** auf dem Dashboard (`getWaiting` in `src/server/fns/dashboard.ts`) nutzt dieselbe Suche: fünf
+  angeforderte Reviews, unter den zehn zuletzt geänderten eigenen Pull Requests die mit roten Prüfungen oder Konflikt
+  und fünf zugewiesene Issues. Die Seite lädt es nach, die Aktivität wartet nicht darauf.
 - **Inbox** (`/pulls`, `listInbox` in `src/server/fns/inbox.ts`, Laden in `src/server/inbox.ts`): offene Pull
   Requests aller Repos aus `GET /repos/issues/search` mit `type=pulls`, je Gruppe `review_requested`, `created` oder
   ohne Schalter, optional `owner` (`SearchIssues` in `routers/api/v1/repo/issue.go`; einen unbekannten Besitzer

@@ -15,7 +15,7 @@ import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { listBranches } from "~/server/fns/branches.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
 import { getCompare } from "~/server/fns/compare.ts";
-import { getDashboard } from "~/server/fns/dashboard.ts";
+import { getDashboard, getWaiting } from "~/server/fns/dashboard.ts";
 import { getFilePatch } from "~/server/fns/diff.ts";
 import { getBlob, getFileIndex, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { listInbox } from "~/server/fns/inbox.ts";
@@ -147,6 +147,9 @@ export const releaseQuery = ({ owner, repo, id }: RepoKey & { id: number }) =>
     queryKey: ["release", owner, repo, id],
     queryFn: () => getRelease({ data: { owner, repo, id } }),
   });
+
+/** Unter „my-issues“, damit es nach jeder Änderung an einem Issue oder Pull Request neu lädt */
+export const waitingQuery = () => queryOptions({ queryKey: ["my-issues", "waiting"], queryFn: () => getWaiting() });
 
 export const dashboardQuery = ({ page }: { page: number }) =>
   queryOptions({ queryKey: ["dashboard", page], queryFn: () => getDashboard({ data: { page } }) });

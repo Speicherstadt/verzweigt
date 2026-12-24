@@ -37,7 +37,8 @@ Umgesetzt.
   Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
 - Benachrichtigungen
 - Favoriten (Sterne) und Beobachten
-- Dashboard mit Aktivität der eigenen Repos und Organisationen
+- Dashboard mit „Wartet auf dich“ (angeforderte Reviews, eigene Pull Requests, die hängen, zugewiesene Issues) und
+  Aktivität der eigenen Repos und Organisationen
 
 ## Phase 3: Pull Requests
 

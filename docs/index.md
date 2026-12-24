@@ -44,8 +44,9 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   releases with notes and attachments. With write access, create a release from a new or existing tag (as a draft or
   published), edit and delete it, and upload, rename and delete its assets; downloads go through Verzweigt.
 - **Find anything** with the command palette (⌘K / Ctrl+K).
-- **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories, a dashboard,
-  notifications, stars and watching.
+- **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories,
+  notifications, stars, watching and a dashboard: what waits for you (requested reviews, your pull requests with failed
+  checks or a conflict, assigned issues) and the activity in your repositories.
 - **Work on issues**: lists with sorting and filters for label, milestone, author and assignee, for pull requests too;
   your issues across repositories, opening (with the repository's templates and forms), commenting with preview,
   quoting and linking to a single comment, editing,
