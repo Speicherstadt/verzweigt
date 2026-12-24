@@ -53,7 +53,7 @@ export function SshKeys({ keys }: { keys: SshKey[] }) {
 }
 
 /**
- * Neue Schlüssel nimmt Forgejo ab 17.0.5 nur noch im Web-UI an: `POST /user/keys` antwortet mit einem Token immer 401
+ * Neue Schlüssel nimmt die API ab Forgejo 17.0.5 mit keinem Token an: `POST /user/keys` antwortet mit einem Token immer 401
  * („auth method not allowed“), und Verzweigt hat nur das Token der Anmeldung.
  */
 function AddSshKey() {

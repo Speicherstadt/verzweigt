@@ -71,7 +71,7 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   snippet for forgejo-runner and deleted when no longer needed. Your own settings are in the account menu.
 - **Manage your account** under Settings: name, pronouns, website, location, bio and privacy; upload or remove your
   avatar; add and delete email addresses (the primary one is changed in Forgejo); see and delete your SSH
-  keys (new ones are added in Forgejo, which no longer accepts them through its API); add and delete GPG keys, a
+  keys (new ones are added in Forgejo, whose API no longer accepts them from apps); add and delete GPG keys, a
   GPG key without a verified address of yours with a signed token, and verify a key added earlier the same way; create OAuth2 applications, whose secret is shown
   once, and delete them; block and unblock users. Password, two-factor authentication and access tokens stay in
   Forgejo.
