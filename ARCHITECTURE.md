@@ -227,6 +227,14 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   gemischte Zeilenenden, andere Kodierungen als UTF-8, Git LFS und mehr als 512 KB lassen sich nicht bearbeiten
   (`toEditable` in `src/server/file-edit.ts`).
 
+### Vorschläge im Editor
+
+Nach `@` und `#` schlägt der Editor Personen und Issues vor (`src/components/use-mentions.ts`). `mentionAt`
+(`src/lib/mention-token.ts`) entscheidet, ob der Cursor in so einem Wort steht; in Code und mitten im Wort nicht. Gefragt
+wird 200 ms nach dem letzten Tastendruck: Personen sind zuerst, wer im Repo schreiben darf, dann die Benutzersuche; für
+Issues sucht Forgejo in Titel, Text und Nummer. Der Fokus bleibt im Textfeld, die Auswahl nennt
+`aria-activedescendant`. Wo die Liste steht, misst ein unsichtbares Element (`caret-position.ts`).
+
 ### Anhänge an Issues und Kommentaren
 
 - **Laden** `/attachments/{uuid}` (`src/server/attachments.ts`): Links im Text zeigen in Forgejo auf

@@ -1,0 +1,99 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { type KeyboardEvent, type RefObject, useEffect, useId, useState } from "react";
+import { type MentionToken, mentionAt } from "~/lib/mention-token.ts";
+import { mentionsQuery } from "~/queries/mentions.ts";
+import { caretPosition } from "./caret-position.ts";
+
+/** Wartezeit nach dem Tippen, bevor Verzweigt Vorschläge holt */
+const DELAY_MS = 200;
+
+type Open = MentionToken & { top: number; left: number };
+
+/**
+ * Vorschläge zu Personen und Issues, während jemand im Textfeld schreibt. Der Fokus bleibt im Feld, die Auswahl nennt
+ * `aria-activedescendant`. Pfeiltasten wählen, Enter und Tab setzen ein, Esc schließt.
+ */
+export function useMentions({
+  owner,
+  repo,
+  field,
+  enabled,
+}: {
+  owner: string;
+  repo: string;
+  field: RefObject<HTMLTextAreaElement | null>;
+  enabled: boolean;
+}) {
+  const listId = useId();
+  const [open, setOpen] = useState<Open | null>(null);
+  const [asked, setAsked] = useState<MentionToken | null>(null);
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const timer = setTimeout(() => setAsked(open), open ? DELAY_MS : 0);
+    return () => clearTimeout(timer);
+  }, [open]);
+  const current = open && asked && open.kind === asked.kind && open.start === asked.start ? asked : null;
+  const { data } = useQuery({
+    ...mentionsQuery({ owner, repo, kind: current?.kind ?? "person", query: current?.query ?? "" }),
+    enabled: current !== null,
+    placeholderData: (previous, query) =>
+      // Beim Weitertippen bleibt die alte Liste stehen, nicht aber die Personen unter einem neuen „#“
+      query?.queryKey[3] === current?.kind ? keepPreviousData(previous) : undefined,
+  });
+  const items = (current && data) || [];
+  const index = Math.min(active, items.length - 1);
+  const close = () => setOpen(null);
+
+  /** Nach jeder Eingabe und Bewegung des Cursors */
+  const update = () => {
+    const element = field.current;
+    if (!enabled || !element) return;
+    const token =
+      element.selectionStart === element.selectionEnd ? mentionAt(element.value, element.selectionStart) : null;
+    if (token?.start !== open?.start || token?.query !== open?.query) setActive(0);
+    setOpen(token ? { ...token, ...caretPosition(element, token.start) } : null);
+  };
+
+  const choose = (at: number) => {
+    const element = field.current;
+    const item = items[at];
+    if (!element || !item || !open) return;
+    element.focus();
+    element.setSelectionRange(open.start, element.selectionEnd);
+    // Wie getippt: React bekommt das Ereignis, und Strg+Z nimmt es zurück
+    document.execCommand("insertText", false, `${item.insert} `);
+    close();
+  };
+
+  /** Ob die Taste den Vorschlägen galt */
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): boolean => {
+    const item = items[index];
+    if (!open || !item || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return false;
+    // Schon ausgeschrieben: Enter macht dann eine neue Zeile
+    const written = item.insert.slice(1).toLowerCase() === open.query.toLowerCase();
+    if (event.key === "ArrowDown") setActive((index + 1) % items.length);
+    else if (event.key === "ArrowUp") setActive((index - 1 + items.length) % items.length);
+    else if (event.key === "Escape") close();
+    else if ((event.key === "Enter" || event.key === "Tab") && !written && !event.shiftKey) choose(index);
+    else return false;
+    event.preventDefault();
+    return true;
+  };
+
+  const shown = open !== null && items.length > 0;
+  return {
+    items,
+    index,
+    listId,
+    position: shown ? open : null,
+    update,
+    choose,
+    close,
+    onKeyDown,
+    fieldProps: {
+      "aria-autocomplete": enabled ? ("list" as const) : undefined,
+      "aria-controls": shown ? listId : undefined,
+      "aria-activedescendant": shown ? `${listId}-${index}` : undefined,
+    },
+  };
+}

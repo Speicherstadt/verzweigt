@@ -646,6 +646,8 @@
   "merge_auto_submit": "Merge when checks succeed",
   "merge_auto_scheduled": "Auto-merge scheduled by {login}",
   "merge_auto_scheduled_text": "Forgejo merges this pull request with the style chosen then as soon as the checks required by the target branch have passed, including commits pushed meanwhile. Without required checks, the next successful check is enough.",
+  "mentions_label": "Suggestions",
+  "mentions_status": "{count} suggestions, choose with the arrow keys",
   "merge_auto_cancel": "Cancel auto-merge",
   "merge_auto_cancel_failed_not_scheduled": "Forgejo has no scheduled auto-merge for this pull request any more. If the merge failed, merge it yourself or open it in Forgejo.",
   "merge_auto_cancel_failed_not_allowed": "Only the person who scheduled the auto-merge or someone allowed to merge can cancel it.",

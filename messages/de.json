@@ -646,6 +646,8 @@
   "merge_auto_submit": "Nach grüner Prüfung mergen",
   "merge_auto_scheduled": "Auto-Merge geplant von {login}",
   "merge_auto_scheduled_text": "Forgejo merged diesen Pull Request mit der dabei gewählten Variante, sobald die Pflicht-Prüfungen des Ziel-Branches grün sind, auch mit Commits, die bis dahin dazukommen. Ohne Pflicht-Prüfungen genügt die nächste erfolgreiche Prüfung.",
+  "mentions_label": "Vorschläge",
+  "mentions_status": "{count} Vorschläge, Auswahl mit den Pfeiltasten",
   "merge_auto_cancel": "Auto-Merge abbrechen",
   "merge_auto_cancel_failed_not_scheduled": "Forgejo hat für diesen Pull Request keinen Auto-Merge mehr geplant. Ist der Merge gescheitert, merge selbst oder öffne ihn in Forgejo.",
   "merge_auto_cancel_failed_not_allowed": "Abbrechen kann nur, wer den Auto-Merge geplant hat oder mergen darf.",
