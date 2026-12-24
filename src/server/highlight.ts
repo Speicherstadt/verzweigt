@@ -1,10 +1,5 @@
-import {
-  type BundledLanguage,
-  bundledLanguagesInfo,
-  createHighlighter,
-  type GrammarState,
-  type Highlighter,
-} from "shiki";
+import { type BundledLanguage, bundledLanguagesInfo, type GrammarState, type Highlighter } from "shiki";
+import { THEMES, withHighlighter } from "./highlighter.ts";
 
 /**
  * Syntax-Highlighting mit Shiki, nur auf dem Server (ARCHITECTURE.md, Rendering). Der Browser bekommt je Zeile
@@ -14,9 +9,6 @@ import {
 /** Ab dieser Größe oder Zeilenzahl wird nicht hervorgehoben, sondern Download angeboten */
 export const HIGHLIGHT_MAX_BYTES = 512 * 1024;
 export const HIGHLIGHT_MAX_LINES = 10_000;
-
-// Die „default“-Varianten, weil Kommentare in github-dark auf dunklem Grund unter 4,5:1 Kontrast liegen
-const THEMES = { light: "github-light-default", dark: "github-dark-default" } as const;
 
 /** Dateinamen ohne Endung, die Shiki unter anderem Namen kennt */
 const BY_NAME = new Map(
@@ -84,13 +76,6 @@ export function isBinary(bytes: Uint8Array): boolean {
   return false;
 }
 
-let highlighter: Promise<Highlighter> | undefined;
-
-function getHighlighter(): Promise<Highlighter> {
-  highlighter ??= createHighlighter({ themes: Object.values(THEMES), langs: [] });
-  return highlighter;
-}
-
 const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -147,33 +132,33 @@ export async function highlightTokens(
   deadline = performance.now() + BUDGET_MS,
 ): Promise<StyledToken[][] | null> {
   try {
-    const shiki = await getHighlighter();
-    if (!shiki.getLoadedLanguages().includes(language)) await shiki.loadLanguage(language as never);
-    const lines: StyledToken[][] = [];
-    const last: { state?: GrammarState } = {};
-    for (const chunk of chunkLines(code.split(/\r?\n/))) {
-      if (performance.now() > deadline) {
-        lines.push(...chunk.map((content) => (content ? [{ content, style: "" }] : [])));
-        continue;
-      }
-      const { tokens, grammarState } = shiki.codeToTokens(chunk.join("\n"), {
-        lang: language as BundledLanguage,
-        themes: THEMES,
-        defaultColor: false,
-        tokenizeMaxLineLength: MAX_LINE_LENGTH,
-        grammarState: last.state,
-      });
-      last.state = grammarState;
-      lines.push(
-        ...tokens.map((line) => line.map(({ content, htmlStyle }) => ({ content, style: styleOf(htmlStyle) }))),
-      );
-      await new Promise((resolve) => setImmediate(resolve));
-    }
-    return lines;
+    return await withHighlighter(language, (shiki) => tokenize(shiki, code, language, deadline));
   } catch (error) {
     console.error(`Highlighting failed for ${language}:`, error instanceof Error ? error.message : error);
     return null;
   }
+}
+
+async function tokenize(shiki: Highlighter, code: string, language: string, deadline: number) {
+  const lines: StyledToken[][] = [];
+  const last: { state?: GrammarState } = {};
+  for (const chunk of chunkLines(code.split(/\r?\n/))) {
+    if (performance.now() > deadline) {
+      lines.push(...chunk.map((content) => (content ? [{ content, style: "" }] : [])));
+      continue;
+    }
+    const { tokens, grammarState } = shiki.codeToTokens(chunk.join("\n"), {
+      lang: language as BundledLanguage,
+      themes: THEMES,
+      defaultColor: false,
+      tokenizeMaxLineLength: MAX_LINE_LENGTH,
+      grammarState: last.state,
+    });
+    last.state = grammarState;
+    lines.push(...tokens.map((line) => line.map(({ content, htmlStyle }) => ({ content, style: styleOf(htmlStyle) }))));
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  return lines;
 }
 
 /** Hebt Code hervor und gibt eine HTML-Zeichenkette je Zeile zurück */

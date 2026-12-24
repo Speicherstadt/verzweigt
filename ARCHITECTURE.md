@@ -71,7 +71,8 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
   Säubern ohnehin weg); die ältere Form `> **Note**` erkennt nur Forgejo.
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
-  10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
+  10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten. Shiki behält jede geladene Sprache,
+  alle zusammen brauchen über 500 MB; ab 40 beginnt deshalb ein neuer Highlighter (`src/server/highlighter.ts`).
 - **Diffs** zeigt `@git-diff-view/react` (Split und Unified). Die Syntaxfarben rechnet Shiki auf dem Server
   (`src/server/diff-colors.ts`): Steht der Diff, fragt die Seite sie mit `getDiffColors` ab, je Zeile nur Längen und
   Farben, die `patchHighlighter` der Bibliothek als Highlighter unterschiebt. Nachgeladene Dateien bringen ihre mit.
