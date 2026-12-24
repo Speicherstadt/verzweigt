@@ -128,6 +128,23 @@ test("reverting the upper of two stacked pull requests, both merged by rebase, k
   expect(await treeOf(`revert-${number}`)).toEqual(before);
 });
 
+test("a commit that reached the target before the rebase stays when the pull request is reverted", async ({ page }) => {
+  const picked = (branch: string, committer: string, from?: string) =>
+    admin("POST", `${PATH}/contents`, {
+      ...(from ? { branch: from, new_branch: branch } : { branch }),
+      message: "Picked",
+      dates: { author: "2026-01-01T10:00:00Z", committer },
+      files: [{ operation: "create", path: "picked.txt", content: base64("picked\n") }],
+    });
+  await picked("pick", "2026-01-01T10:00:00Z", "main");
+  await commit("pick", [{ operation: "create", path: "rest.txt", content: base64("rest\n") }]);
+  await picked("main", "2026-01-02T10:00:00Z");
+  const before = await treeOf("main");
+  const number = await mergedPull("Pick", "pick", "rebase");
+  await revert(page, number);
+  expect(await treeOf(`revert-${number}`)).toEqual(before);
+});
+
 test("changes that are already gone from the target leave no branch behind", async ({ page }) => {
   await commit("main", [{ operation: "create", path: "undone.txt", content: base64("a\nfoo\nb\n") }]);
   await commit("undone", [{ operation: "update", path: "undone.txt", content: base64("a\nbar\nb\n") }], "main");
@@ -155,7 +172,7 @@ test("an unfinished branch is removed again, or named when a protection rule kee
   await admin("POST", `${PATH}/branch_protections`, { rule_name: "revert-*", enable_push: true });
   await page.goto(`/${SEED.org}/${REPO}/pulls/${number}`);
   await page.getByRole("button", { name: "Revert", exact: true }).click();
-  const alert = page.getByRole("alert").filter({ hasText: "protection rule kept the unfinished branch" });
+  const alert = page.getByRole("alert").filter({ hasText: "protection rule kept the unusable branch" });
   await expect(alert.getByRole("link", { name: `revert-${number}` })).toBeVisible();
   await admin("DELETE", `${PATH}/branch_protections/${encodeURIComponent("revert-*")}`);
 });

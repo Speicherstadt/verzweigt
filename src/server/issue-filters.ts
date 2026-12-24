@@ -18,13 +18,17 @@ export type IssueFilterOptions = {
 /** Höchstens so viele gibt Forgejo je Seite heraus; ältere Meilensteine stehen auf ihrer eigenen Seite */
 const PAGE = 50;
 
-async function loadMilestones(owner: string, repo: string, state: "open" | "closed"): Promise<FilterMilestone[]> {
+async function loadMilestones(
+  owner: string,
+  repo: string,
+  state: "open" | "closed",
+): Promise<(FilterMilestone & { id: number })[]> {
   const result = await call(() =>
     forgejo().GET("/repos/{owner}/{repo}/milestones", {
       params: { path: { owner, repo }, query: { state, page: 1, limit: PAGE } },
     }),
   );
-  return result.ok ? result.data.map((milestone) => ({ title: milestone.title ?? "", state })) : [];
+  return result.ok ? result.data.map(({ id, title }) => ({ id: id ?? 0, title: title ?? "", state })) : [];
 }
 
 /**
@@ -47,12 +51,13 @@ export async function loadIssueFilters(owner: string, repo: string): Promise<Iss
   ]);
   const names = labels.map((label) => label.name);
   const milestones = [...open, ...closed];
-  const titles = milestones.map((milestone) => milestone.title);
+  /** Von gleichnamigen nimmt Forgejo den zuerst angelegten; ein Eintrag für den anderen zeigte dessen Issues */
+  const isFound = ({ id, title }: { id: number; title: string }) =>
+    !milestones.some((other) => other.title === title && other.id < id);
   return {
     labels: labels
       .filter((label, index) => isFirst(label.name, index, names))
       .map(({ id, name, color, description }) => ({ id, name, color, description, blocked: blockedBy(name, names) })),
-    // Von gleichnamigen nimmt Forgejo den ersten; ein zweiter Eintrag zeigte dasselbe
-    milestones: milestones.filter((milestone, index) => isFirst(milestone.title, index, titles)),
+    milestones: milestones.filter(isFound).map(({ title, state }) => ({ title, state })),
   };
 }

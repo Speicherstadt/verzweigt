@@ -123,19 +123,56 @@ test("Enter never inserts from a list that is older than the text", async ({ pag
   await expect(field).toHaveValue("@zz\n");
 });
 
-test("stays quiet while an input method composes", async ({ page }) => {
+test("suggests while a phone keyboard composes, but leaves its Enter alone", async ({ page }) => {
   const field = page.getByRole("textbox", { name: "New comment" });
+  const list = page.getByRole("listbox", { name: "Suggestions" });
   await page.waitForLoadState("networkidle");
-  await field.pressSequentially("Hi ");
-  const asked: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().includes("_serverFn")) asked.push(request.url());
-  });
+  await field.pressSequentially("Hi @");
+  // Android-Tastaturen halten jedes Wort bis zum Leerzeichen offen
   const cdp = await page.context().newCDPSession(page);
-  for (const text of ["#", "#t", "#ty"]) {
+  for (const text of ["a", "al", "ali"])
     await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
-    await page.waitForTimeout(300);
-  }
-  expect(asked).toEqual([]);
-  await expect(page.getByRole("listbox", { name: "Suggestions" })).toHaveCount(0);
+  await expect(list.getByRole("option", { name: SEED.user, exact: true })).toBeVisible();
+  await field.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(field).toHaveValue("Hi @ali");
+  await list.getByRole("option", { name: SEED.user, exact: true }).click();
+  await expect(field).toHaveValue(`Hi @${SEED.user} `);
+});
+
+test("the mouse on its edge keeps the list, Tab and Ctrl+Enter close it", async ({ page }) => {
+  const field = page.getByRole("textbox", { name: "New comment" });
+  const list = page.getByRole("listbox", { name: "Suggestions" });
+  await page.waitForLoadState("networkidle");
+  await field.pressSequentially("#3");
+  await expect(list).toBeVisible();
+  await list.click({ position: { x: 40, y: 2 } });
+  await expect(list).toBeVisible();
+  await expect(field).toBeFocused();
+  await expect(async () => {
+    await field.press("Tab");
+    await expect(list).toHaveCount(0, { timeout: 500 });
+  }).toPass();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BUTTON");
+  await expect(field).toHaveValue("#3");
+
+  // Abgeschickt wird nichts: Die Anfrage kommt nie an
+  await page.route(/_serverFn/, (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await field.press("End");
+  await field.pressSequentially(" @ali");
+  await expect(list).toBeVisible();
+  await field.press("Control+Enter");
+  await expect(list).toHaveCount(0);
+});
+
+test("a number is only replaced by an issue chosen with the arrow keys", async ({ page }) => {
+  const field = page.getByRole("textbox", { name: "New comment" });
+  const options = page.getByRole("listbox", { name: "Suggestions" }).getByRole("option");
+  await page.waitForLoadState("networkidle");
+  await field.pressSequentially("#1");
+  await expect(options.first()).toBeVisible();
+  await field.press("ArrowDown");
+  await field.press("ArrowUp");
+  const first = (await options.first().textContent())?.match(/#\d+/)?.[0];
+  await field.press("Enter");
+  await expect(field).toHaveValue(`${first} `);
 });

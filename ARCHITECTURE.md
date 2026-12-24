@@ -72,7 +72,8 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten. Shiki behält jede geladene Sprache,
-  alle zusammen brauchen über 500 MB; ab 40 beginnt deshalb ein neuer Highlighter (`src/server/highlighter.ts`).
+  alle zusammen brauchen über 500 MB; ab 25 beginnt deshalb ein neuer Highlighter, und nur zwei
+  Dateien färben zugleich (`src/server/highlighter.ts`). Wer dabei länger als seine Frist wartet, bleibt einfarbig.
 - **Diffs** zeigt `@git-diff-view/react` (Split und Unified). Die Syntaxfarben rechnet Shiki auf dem Server
   (`src/server/diff-colors.ts`): Steht der Diff, fragt die Seite sie mit `getDiffColors` ab, je Zeile nur Längen und
   Farben, die `patchHighlighter` der Bibliothek als Highlighter unterschiebt. Nachgeladene Dateien bringen ihre mit.
@@ -360,15 +361,15 @@ Die API kennt kein Revert. `revertPull` (`src/server/fns/revert.ts`) nimmt zurü
 wie `git revert`. Forgejo nennt nur den letzten Commit des Merges und nicht die Variante; `mergedCommits`
 (`src/server/merged-commits.ts`) erkennt an Text und Zeit, ob es einer ist (Merge-Commit, Squash) oder mehrere (Rebase,
 Fast-forward). Baute der Pull Request auf einem früher gemergten auf, gehören dessen Commits nicht dazu
-(`GET …/commits/{sha}/pull`). Der Diff des Pull Requests taugt dafür nicht: Er zählt mit, was am Ziel schon da war, etwa bei
+(`GET …/commits/{sha}/pull`), ebenso wenig, was deutlich vor dem Rebase ans Ziel kam (Zeit des Committers). Der Diff des Pull Requests taugt dafür nicht: Er zählt mit, was am Ziel schon da war, etwa bei
 aufeinander aufbauenden Pull Requests. Nur der Inhalt von Binärdateien kommt aus ihm (`withBinaries`).
 
 Jeder Diff wird umgedreht (`src/lib/reverse-patch.ts`) und geht als eigener Commit an `POST …/diffpatch`, auf einen neuen
-Branch `revert-<Nummer>` am Ziel; daraus entsteht der Pull Request. Scheitert einer, verschwindet der Branch wieder;
-verhindert das eine Schutzregel, sagt es die Meldung. Gibt
-es den Branch schon, führt Verzweigt zum offenen Pull Request dazu oder nimmt `revert-<Nummer>-2`. Forgejo wendet
-Patches mit `--whitespace=fix` an und änderte wiederhergestellte Zeilen mit Leerzeichen am Ende, einsamem CRLF und
-Ähnlichem still. Solche Diffs, Submodule und Text ohne UTF-8 lehnt Verzweigt vorher ab und verweist auf die Seite des
+Branch `revert-<Nummer>` am Ziel; daraus entsteht der Pull Request. Scheitert ein Commit oder ändern alle zusammen
+nichts, verschwindet der Branch wieder; verhindert das eine Schutzregel, sagt es die Meldung. Gibt es den Branch schon,
+führt Verzweigt zum offenen Pull Request dazu oder nimmt `revert-<Nummer>-2`. Forgejo wendet Patches mit
+`--whitespace=fix` an und änderte wiederhergestellte Zeilen mit Leerzeichen am Ende, einsamem CRLF und Ähnlichem still.
+Solche Diffs, Submodule, Text ohne UTF-8 und mehr als 20 Commits lehnt Verzweigt vorher ab und verweist auf die Seite des
 Commits in Forgejo.
 
 ### Neues Repo

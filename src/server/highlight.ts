@@ -122,9 +122,12 @@ const styleOf = (htmlStyle: Record<string, string> | undefined) =>
     .map(([key, value]) => `${key}:${value}`)
     .join(";");
 
+const plainTokens = (content: string): StyledToken[] => (content ? [{ content, style: "" }] : []);
+
 /**
  * Zerlegt Code in gefärbte Stücke je Zeile; null, wenn Shiki die Sprache nicht laden kann. Rechnet in Stücken und mit
- * Frist (`deadline`, Uhr von performance.now), damit eine Datei nicht den ganzen Server aufhält.
+ * Frist (`deadline`, Uhr von performance.now), damit eine Datei nicht den ganzen Server aufhält. Das Warten auf den
+ * Highlighter zählt mit: Bei Andrang kommt eine Seite lieber einfarbig als spät.
  */
 export async function highlightTokens(
   code: string,
@@ -132,7 +135,8 @@ export async function highlightTokens(
   deadline = performance.now() + BUDGET_MS,
 ): Promise<StyledToken[][] | null> {
   try {
-    return await withHighlighter(language, (shiki) => tokenize(shiki, code, language, deadline));
+    const tokens = await withHighlighter(language, (shiki) => tokenize(shiki, code, language, deadline), deadline);
+    return tokens ?? code.split(/\r?\n/).map(plainTokens);
   } catch (error) {
     console.error(`Highlighting failed for ${language}:`, error instanceof Error ? error.message : error);
     return null;
@@ -144,7 +148,7 @@ async function tokenize(shiki: Highlighter, code: string, language: string, dead
   const last: { state?: GrammarState } = {};
   for (const chunk of chunkLines(code.split(/\r?\n/))) {
     if (performance.now() > deadline) {
-      lines.push(...chunk.map((content) => (content ? [{ content, style: "" }] : [])));
+      lines.push(...chunk.map(plainTokens));
       continue;
     }
     const { tokens, grammarState } = shiki.codeToTokens(chunk.join("\n"), {

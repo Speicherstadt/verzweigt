@@ -6,6 +6,7 @@ const commit = (sha: string, message: string, ...parents: string[]): CommitRef =
   message,
   parents,
   date: `date of ${message}`,
+  committed: "2026-01-01T12:00:00Z",
 });
 const own = [commit("p3", "three", "p2"), commit("p2", "two", "p1"), commit("p1", "one", "base")];
 const main = commit("main", "before", "older");
@@ -28,6 +29,14 @@ describe("mergedCommits", () => {
     expect(mergedCommits([r2, r1, main], own)).toEqual(["r2", "r1"]);
     const templated = { ...commit("r3", "Title\n\nReviewed", "r2"), date: "date of three" };
     expect(mergedCommits([templated, r2, r1, main], own)).toEqual(["r3", "r2", "r1"]);
+  });
+
+  it("nimmt bei Rebase nicht mit, was vorher auf anderem Weg ans Ziel kam", () => {
+    const earlier = { ...commit("r1", "one", "main"), committed: "2026-01-01T11:59:00Z" };
+    expect(mergedCommits([commit("r3", "three", "r2"), commit("r2", "two", "r1"), earlier, main], own)).toEqual([
+      "r3",
+      "r2",
+    ]);
   });
 
   it("nimmt bei Fast-forward dieselben Commits und gibt bei einem Merge darunter auf", () => {

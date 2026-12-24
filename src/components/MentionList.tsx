@@ -22,6 +22,7 @@ function place(list: HTMLElement, position: { top: number; left: number }) {
   const up = below < Math.min(list.scrollHeight, MAX_HEIGHT) && above > below;
   const left = Math.min(field.left + position.left, field.right - list.offsetWidth);
   Object.assign(list.style, {
+    maxWidth: `${field.width}px`,
     maxHeight: `${Math.min(MAX_HEIGHT, up ? above : below)}px`,
     top: up ? "auto" : `${line + GAP}px`,
     bottom: up ? `${window.innerHeight - line + LINE + GAP}px` : "auto",
@@ -74,7 +75,9 @@ export function MentionList({
           role="listbox"
           aria-label={m.mentions_label()}
           popover="manual"
-          className="fixed inset-auto m-0 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-border bg-surface p-1 text-foreground shadow-popover"
+          // Auch auf Rand und Scrollbalken: Der Fokus bleibt im Textfeld
+          onMouseDown={(event) => event.preventDefault()}
+          className="fixed inset-auto m-0 w-72 overflow-y-auto rounded-lg border border-border bg-surface p-1 text-foreground shadow-popover"
         >
           {items.map(({ insert, person, issue }, at) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: Die Tasten behandelt das Textfeld
@@ -84,11 +87,10 @@ export function MentionList({
               id={`${id}-${at}`}
               role="option"
               aria-selected={at === index}
-              onMouseDown={(event) => event.preventDefault()}
               onClick={() => onChoose(at)}
               className={cn(
                 "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm",
-                at === index && "bg-muted",
+                at === index && "bg-muted forced-colors:outline",
               )}
             >
               {person ? <Avatar src={person.avatar} name={person.login} size={20} /> : null}

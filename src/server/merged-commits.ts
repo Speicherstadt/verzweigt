@@ -1,6 +1,13 @@
 /** Welche Commits ein Merge auf den Ziel-Branch gebracht hat; Forgejo nennt nur den letzten und nicht die Variante */
 
-export type CommitRef = { sha: string; parents: string[]; date: string; message: string };
+/** `date` ist die Zeit des Autors, `committed` die, zu der dieser Commit entstand */
+export type CommitRef = { sha: string; parents: string[]; date: string; committed: string; message: string };
+
+/** Ein Rebase schreibt seine Commits in einem Zug; liegt mehr dazwischen, kam der untere auf anderem Weg ans Ziel */
+const REBASE_GAP_MS = 3_000;
+
+const isSameRun = (one: CommitRef, other: CommitRef) =>
+  Math.abs(Date.parse(one.committed) - Date.parse(other.committed)) <= REBASE_GAP_MS;
 
 /** Beim Rebase bleiben Text und Zeit des Autors, nur die SHA ist neu */
 const isSame = (one: CommitRef | undefined, other: CommitRef | undefined) =>
@@ -23,7 +30,8 @@ export function mergedCommits(history: CommitRef[], own: CommitRef[]): string[] 
   const range: CommitRef[] = [tip];
   const left = { at: first + 1 };
   for (const commit of history.slice(1)) {
-    if (range.at(-1)?.parents[0] !== commit.sha) break;
+    const above = range.at(-1);
+    if (above?.parents[0] !== commit.sha || (!forwarded && !isSameRun(above, commit))) break;
     const at = own.findIndex((candidate, index) => index >= left.at && isSame(commit, candidate));
     if (at < 0) break;
     if (commit.parents.length > 1) return null;

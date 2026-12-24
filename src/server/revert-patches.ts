@@ -17,6 +17,7 @@ const toCommitRef = (commit: components["schemas"]["Commit"]): CommitRef => ({
   sha: commit.sha ?? "",
   parents: (commit.parents ?? []).map((parent) => parent.sha ?? ""),
   date: commit.commit?.author?.date ?? "",
+  committed: commit.commit?.committer?.date ?? "",
   message: commit.commit?.message ?? "",
 });
 

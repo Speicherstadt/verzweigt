@@ -21,11 +21,15 @@ test.beforeAll(async () => {
   await label(`/repos/${LIST.slice(1)}`, "bug");
   const milestone = await admin<{ id: number }>("POST", `/repos${LIST}/milestones`, { title: "v1" });
   await admin("POST", `/repos${LIST}/milestones`, { title: "v1", state: "closed" });
+  // Umgekehrt angelegt: Forgejo nimmt den älteren, hier also den geschlossenen
+  const older = await admin<{ id: number }>("POST", `/repos${LIST}/milestones`, { title: "v2", state: "closed" });
+  await admin("POST", `/repos${LIST}/milestones`, { title: "v2" });
   const issue = (title: string, labels: number[], more: object = {}) =>
     admin("POST", `/repos${LIST}/issues`, { title, labels, ...more });
   await issue("Shared and planned", [shared.id], { milestone: milestone.id });
   await issue("Shared only", [shared.id]);
   await issue("Own", [own.id]);
+  await issue("In the older v2", [], { milestone: older.id });
 });
 
 test.afterAll(async () => {
@@ -43,7 +47,7 @@ test("filters by a label of the organisation and a milestone, on a phone", async
   }).toPass();
   await expect(option("own")).toBeVisible();
   await expect(option(/^one, two/)).toBeDisabled();
-  await expect(option(/^bug.*also in the organisation/)).toBeDisabled();
+  await expect(option(/^bug.*name exists twice/)).toBeDisabled();
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(violations.map((violation) => violation.id)).toEqual([]);
   await page.getByPlaceholder("Filter…").fill("org");
@@ -55,6 +59,8 @@ test("filters by a label of the organisation and a milestone, on a phone", async
 
   await page.getByRole("button", { name: "Milestone", exact: true }).click();
   await expect(option(/v1/)).toHaveCount(1);
+  await expect(option(/v2/)).toHaveCount(1);
+  await expect(option(/v2.*closed/)).toBeVisible();
   await option("v1").click();
   await expect(page.getByRole("link", { name: "Shared only" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Shared and planned" })).toBeVisible();
@@ -68,6 +74,10 @@ test("filters by a label of the organisation and a milestone, on a phone", async
   await expect(option(/from the org/).getByRole("img", { name: "Chosen" })).toBeVisible();
   await option(/from the org/).click();
   await expect(page).not.toHaveURL(/label=/);
+
+  await page.getByRole("button", { name: "Milestone", exact: true }).click();
+  await option(/v2.*closed/).click();
+  await expect(page.getByRole("link", { name: "In the older v2" })).toBeVisible();
 });
 
 test("the pull requests have the same menus", async ({ page }) => {
