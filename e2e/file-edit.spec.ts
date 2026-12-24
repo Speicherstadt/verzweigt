@@ -117,7 +117,8 @@ test.describe("als alice", () => {
       await page.goto(`/${SEED.user}/${name}/edit/main/a.txt`);
       await content(page).fill("mine\n");
       const other = await page.context().newPage();
-      await other.goto(`/${SEED.user}/${name}/delete/main/a.txt`);
+      await other.goto(`/${SEED.user}/${name}/blob/main/a.txt`);
+      await other.getByRole("link", { name: "Delete file" }).click();
       await expect(other.getByRole("button", { name: "Delete file" })).toBeEnabled();
       await admin("PUT", `${repo}/contents/a.txt`, { content: b64("theirs\n"), message: "Theirs", sha: first.sha });
       await commit(page);
@@ -127,6 +128,9 @@ test.describe("als alice", () => {
       await other.getByRole("button", { name: "Delete file" }).click();
       await expect(other.getByRole("alert")).toContainText("The file changed since you opened it.");
       expect(await read(repo, "a.txt")).toBe("theirs\n");
+      // Zurück zur Datei zeigt den fremden Stand, nicht den gemerkten
+      await other.getByRole("link", { name: "Cancel" }).click();
+      await expect(other.getByText("theirs")).toBeVisible();
     });
   });
 
@@ -180,6 +184,31 @@ test.describe("als alice", () => {
       await commit(page);
       await expect(page.getByRole("alert")).toContainText("Forgejo refused this branch");
     });
+  });
+
+  test("heißt ein Tag wie der Branch, zählt der Branch", async ({ page }) => {
+    await withRepo("edit-tag", async (name, repo) => {
+      const { content: first } = await add(repo, "a.txt", "on the tag\n");
+      await admin("POST", `${repo}/branches`, { new_branch_name: "both", old_ref_name: "main" });
+      await admin("POST", `${repo}/tags`, { tag_name: "both", target: "main" });
+      await admin("PUT", `${repo}/contents/a.txt`, {
+        content: b64("on the branch\n"),
+        message: "Change",
+        sha: first.sha,
+        branch: "both",
+      });
+      await page.goto(`/${SEED.user}/${name}/edit/both/a.txt`);
+      await expect(content(page)).toHaveValue("on the branch\n");
+    });
+  });
+
+  test("zu langer Text: Meldung mit Grund, der Text bleibt", async ({ page }) => {
+    await page.goto(`/${SEED.org}/${SEED.repo}/new/main`);
+    await page.getByRole("textbox", { name: "Path" }).fill("too-long.txt");
+    await content(page).fill("x".repeat(1024 * 1024 + 1));
+    await commit(page);
+    await expect(page.getByRole("alert")).toContainText("The text is too long");
+    await expect(content(page)).not.toHaveValue("");
   });
 
   test("vor der Hydration nimmt der Editor keinen Text an, der verloren ginge", async ({ page }) => {
