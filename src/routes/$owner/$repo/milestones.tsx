@@ -32,15 +32,16 @@ function MilestonesPage() {
   const params = Route.useParams();
   const search = Route.useSearch();
   const { data: repo } = useSuspenseQuery(repoQuery(params));
-  const { data } = useSuspenseQuery(milestonesQuery({ ...params, ...search }));
+  const { data, isFetching } = useSuspenseQuery(milestonesQuery({ ...params, ...search }));
   // 0 legt einen neuen an, sonst die ID des Meilensteins, der gerade bearbeitet wird
   const [editing, setEditing] = useState<number | null>(null);
   const canWrite = repo.canPush && !repo.archived;
   // Nur das eigene Formular: Während des Speicherns kann schon ein anderes offen sein
   const close = (id: number) => setEditing((current) => (current === id ? null : current));
-  // Der letzte Meilenstein der Seite ist geschlossen oder gelöscht: zur letzten Seite, die noch welche hat
+  // Der letzte Meilenstein der Seite ist geschlossen oder gelöscht: zur letzten Seite, die noch welche hat. Nicht mit
+  // altem Stand aus dem Zwischenspeicher, die Seite kann inzwischen wieder welche haben.
   const lastPage = Math.max(1, Math.ceil(data.total / data.limit));
-  if (search.page > lastPage)
+  if (!isFetching && search.page > lastPage)
     return <Navigate to="/$owner/$repo/milestones" params={params} search={{ ...search, page: lastPage }} replace />;
   const stateLink = (state: "open" | "closed") => (
     <Link

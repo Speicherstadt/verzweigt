@@ -141,7 +141,7 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
 - **Auswahl am Issue:** Labels des Repos und seiner Organisation, archivierte nur, solange sie am Issue sind
   (`pickableLabels`).
 - **Zahl der offenen Issues je Label:** Am Label nennt die API keine. `loadLabelCounts` liest nach dem Laden der Seite
-  die offenen Issues und zählt; ab 500 offenen entfällt die Zahl.
+  die offenen Issues und zählt; bei mehr als 500 offenen entfällt die Zahl.
 - **Rechte:** Die Knöpfe zeigt das Schreibrecht am Repo (`canPush`), Forgejo prüft das auf Issues und Pull Requests.
   Die API nennt nur `admin`, `push` und `pull`; wer in einer Organisation nur Issues schreiben darf, sieht die Knöpfe
   nicht, wer nur Code schreiben darf, bekommt eine Meldung.

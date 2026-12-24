@@ -33,7 +33,9 @@ export async function loadLabelCounts(owner: string, repo: string): Promise<Resu
   if (!first.ok) return first;
   const total = first.total ?? 0;
   if (total > COUNT_LIMIT) return { ok: true, data: null };
-  const pages = Array.from({ length: Math.max(0, Math.ceil(total / PAGE) - 1) }, (_, index) => index + 2);
+  // Eine Instanz kann weniger je Seite liefern als verlangt (MAX_RESPONSE_ITEMS)
+  const size = first.data.length || PAGE;
+  const pages = Array.from({ length: Math.max(0, Math.ceil(total / size) - 1) }, (_, index) => index + 2);
   const rest = await Promise.all(pages.map((page) => loadPage(owner, repo, page)));
   const failed = rest.find((result) => !result.ok);
   if (failed && !failed.ok) return failed;

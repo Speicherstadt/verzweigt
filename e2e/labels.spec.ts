@@ -273,6 +273,15 @@ test.describe("als alice", () => {
       await confirmDelete(page, "Delete the milestone");
       await expect(page.getByRole("progressbar")).toHaveCount(25);
       await expect(page).toHaveURL(/\/milestones$/);
+
+      // Ein neuer kommt auf Seite 2; deren alter, leerer Stand im Zwischenspeicher darf nicht wieder zurückführen
+      await button(page, "New milestone").click();
+      const form = page.getByRole("form", { name: "New milestone" });
+      await form.getByLabel("Title").fill("m-new");
+      await form.getByRole("button", { name: "Create milestone" }).click();
+      await page.getByRole("link", { name: "Next" }).click();
+      await expect(page.getByRole("progressbar")).toHaveCount(1);
+      await expect(page).toHaveURL(/page=2$/);
     } finally {
       await admin("DELETE", repo);
     }
