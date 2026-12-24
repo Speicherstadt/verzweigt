@@ -7,7 +7,7 @@ export type CommitRef = { sha: string; parents: string[]; date: string; committe
 const REBASE_GAP_MS = 3_000;
 
 const isSameRun = (one: CommitRef, other: CommitRef) =>
-  Math.abs(Date.parse(one.committed) - Date.parse(other.committed)) <= REBASE_GAP_MS;
+  !(Math.abs(Date.parse(one.committed) - Date.parse(other.committed)) > REBASE_GAP_MS);
 
 /** Beim Rebase bleiben Text und Zeit des Autors, nur die SHA ist neu */
 const isSame = (one: CommitRef | undefined, other: CommitRef | undefined) =>
@@ -31,7 +31,10 @@ export function mergedCommits(history: CommitRef[], own: CommitRef[]): string[] 
   const left = { at: first + 1 };
   for (const commit of history.slice(1)) {
     const above = range.at(-1);
-    if (above?.parents[0] !== commit.sha || (!forwarded && !isSameRun(above, commit))) break;
+    if (above?.parents[0] !== commit.sha) break;
+    // Lag der Branch schon auf dem Ziel, bleiben die unteren mit alter Zeit, wie sie waren, und nur die Spitze ist neu
+    const isKept = own.some((candidate) => candidate.sha === commit.sha);
+    if (!isKept && !isSameRun(above, commit)) break;
     const at = own.findIndex((candidate, index) => index >= left.at && isSame(commit, candidate));
     if (at < 0) break;
     if (commit.parents.length > 1) return null;

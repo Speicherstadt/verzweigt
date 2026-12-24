@@ -134,6 +134,8 @@ test("suggests while a phone keyboard composes, but leaves its Enter alone", asy
     await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
   await expect(list.getByRole("option", { name: SEED.user, exact: true })).toBeVisible();
   await field.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  // Safari: nach dem Ende der Eingabe, nur noch am keyCode zu erkennen
+  await field.dispatchEvent("keydown", { key: "Enter", keyCode: 229 });
   await expect(field).toHaveValue("Hi @ali");
   await list.getByRole("option", { name: SEED.user, exact: true }).click();
   await expect(field).toHaveValue(`Hi @${SEED.user} `);

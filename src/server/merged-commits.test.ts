@@ -31,6 +31,11 @@ describe("mergedCommits", () => {
     expect(mergedCommits([templated, r2, r1, main], own)).toEqual(["r3", "r2", "r1"]);
   });
 
+  it("nimmt alle, wenn die Vorlage nur die Spitze neu schreibt und die unteren mit alter Zeit bleiben", () => {
+    const tip = { ...commit("r3", "Title", "p2"), date: "date of three", committed: "2026-01-01T13:00:00Z" };
+    expect(mergedCommits([tip, ...own.slice(1), main], own)).toEqual(["r3", "p2", "p1"]);
+  });
+
   it("nimmt bei Rebase nicht mit, was vorher auf anderem Weg ans Ziel kam", () => {
     const earlier = { ...commit("r1", "one", "main"), committed: "2026-01-01T11:59:00Z" };
     expect(mergedCommits([commit("r3", "three", "r2"), commit("r2", "two", "r1"), earlier, main], own)).toEqual([

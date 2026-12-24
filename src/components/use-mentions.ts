@@ -72,7 +72,8 @@ export function useMentions({
   /** Ob die Taste den Vorschlägen galt */
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): boolean => {
     const item = items[index];
-    if (!open || !item || event.nativeEvent.isComposing) return false;
+    // Safari meldet das Enter, das eine IME-Eingabe bestätigt, erst nach deren Ende; keyCode 229 verrät es
+    if (!open || !item || event.nativeEvent.isComposing || event.keyCode === 229) return false;
     if (event.ctrlKey || event.metaKey || event.altKey) {
       // Strg+Enter schickt ab: Die Liste gehörte sonst zu einem Text, den es nicht mehr gibt
       if (event.key === "Enter") close();

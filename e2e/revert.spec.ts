@@ -145,6 +145,25 @@ test("a commit that reached the target before the rebase stays when the pull req
   expect(await treeOf(`revert-${number}`)).toEqual(before);
 });
 
+test("a rebase whose template rewrites only the last commit is reverted completely", async ({ page }) => {
+  const template = ".forgejo/default_merge_message/REBASE_TEMPLATE.md";
+  await commit("main", [{ operation: "create", path: template, content: base64("Reviewed\n") }]);
+  const before = await treeOf("main");
+  // Der untere Commit ist alt und bleibt beim Merge, wie er ist
+  await admin("POST", `${PATH}/contents`, {
+    branch: "main",
+    new_branch: "templated",
+    message: "Lower",
+    dates: { author: "2026-01-03T10:00:00Z", committer: "2026-01-03T10:00:00Z" },
+    files: [{ operation: "create", path: "lower.txt", content: base64("lower\n") }],
+  });
+  await commit("templated", [{ operation: "create", path: "upper.txt", content: base64("upper\n") }]);
+  const number = await mergedPull("Templated", "templated", "rebase");
+  await revert(page, number);
+  expect(await treeOf(`revert-${number}`)).toEqual(before);
+  await commit("main", [{ operation: "delete", path: template }]);
+});
+
 test("changes that are already gone from the target leave no branch behind", async ({ page }) => {
   await commit("main", [{ operation: "create", path: "undone.txt", content: base64("a\nfoo\nb\n") }]);
   await commit("undone", [{ operation: "update", path: "undone.txt", content: base64("a\nbar\nb\n") }], "main");
