@@ -24,7 +24,8 @@ export function useIssueAction<T, R = unknown>(
   const client = useQueryClient();
   return useMutation({
     mutationFn: action,
-    onSuccess: () =>
+    // Auch nach einem Fehler: Oft hat jemand anderes inzwischen etwas geändert, erst der neue Stand hilft weiter
+    onSettled: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: ["issue", owner, repo, number] }),
         client.invalidateQueries({ queryKey: ["pull", owner, repo, number] }),
