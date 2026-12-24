@@ -16,7 +16,8 @@ import { toIssueNumber } from "~/lib/issue-search.ts";
 import { type LineNotes, notesForFile, placeDrafts, threadFits } from "~/lib/review-drafts.ts";
 import type { DiffFile, ReviewThread } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { type DiffOrigin, filePatchQuery, pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
+import { type DiffOrigin, filePatchQuery } from "~/queries/diff.ts";
+import { pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
 
 const searchSchema = z.object({
   view: z.enum(["split", "unified"]).default("unified").catch("unified"),

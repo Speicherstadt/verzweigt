@@ -64,8 +64,9 @@ Rändern, Funktionskomponenten und Hooks, keine Klassen, Fehler als Werte (`Resu
   TypeScript 5, das Projekt prüft mit TypeScript 7.
 - **Themes mit `light-dark()`** und `color-scheme` statt einer Klasse `.dark`: Hell, dunkel und „wie das System“
   kommen so ohne Inline-Skript aus, das die strikte CSP verbieten würde.
-- **Diffs ohne Syntax-Highlighting**: `@git-diff-view/lowlight` ist per Alias durch `src/lib/diff-highlighter-stub.ts`
-  ersetzt, sonst kämen highlight.js und alle Sprachen (rund 340 KB gzip) ins Browser-Bundle.
+- **Syntaxfarben im Diff vom Server** (`src/server/diff-colors.ts`, Shiki) statt aus der Bibliothek:
+  `@git-diff-view/lowlight` ist per Alias durch `src/lib/diff-highlighter-stub.ts` ersetzt, sonst kämen highlight.js
+  und alle Sprachen (rund 340 KB gzip) ins Browser-Bundle.
 - **`Containerfile`** im Wurzelverzeichnis statt `docker/Dockerfile`: neutral für Docker und Podman, wie in den
   übrigen Projekten der Speicherstadt.
 

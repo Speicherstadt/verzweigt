@@ -39,8 +39,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Edit files** in the browser with write access: change, rename, create or delete a text file, with a preview for
   Markdown, and commit to the branch or to a new one that becomes a pull request. If the file changed in the meantime,
   nothing is overwritten. Binary files, files over 512 KB and files with mixed line endings are read-only.
-- **Follow history**: commits grouped by day, for the repository, a folder or a file; split and unified diffs that
-  stay fast for large changes (generated files collapsed, large files loaded on expand and drawn in chunks);
+- **Follow history**: commits grouped by day, for the repository, a folder or a file; split and unified diffs with
+  syntax highlighting that stay fast for large changes (generated files collapsed, large files loaded on expand and drawn in chunks);
   releases with notes and attachments. With write access, create a release from a new or existing tag (as a draft or
   published), edit and delete it, and upload, rename and delete its assets; downloads go through Verzweigt.
 - **Find anything** with the command palette (⌘K / Ctrl+K).

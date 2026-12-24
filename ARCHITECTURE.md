@@ -72,8 +72,14 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
-- **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting
-  (Bundle-Größe, `CLAUDE.md`, Abweichungen). Die Dateiliste ist virtualisiert ab 20 Dateien. Daneben steht der
+- **Diffs** zeigt `@git-diff-view/react` (Split und Unified). Die Syntaxfarben rechnet Shiki auf dem Server
+  (`src/server/diff-colors.ts`): Steht der Diff, fragt die Seite sie mit `getDiffColors` ab, je Zeile nur Längen und
+  Farben, die `patchHighlighter` der Bibliothek als Highlighter unterschiebt. Nachgeladene Dateien bringen ihre mit.
+  Einfarbig bleibt, was über 4.000 Zeilen je Diff oder 256 KB je Datei hinausgeht, jede Zeile über
+  1.000 Zeichen und was in 3 Sekunden nicht fertig wird (bei manchen Grammatiken wächst die Zeit mit dem Quadrat der
+  Zeilenlänge; gerechnet wird in Stücken, damit andere Anfragen drankommen). Die Farben tragen den Abdruck des
+  Patches: Nach einem Push dazwischen passen sie nicht mehr und bleiben weg. Ein Abschnitt, der mitten in einem
+  Kommentar beginnt, kann falsche Farben haben, weil der Patch den Anfang nicht enthält. Die Dateiliste ist virtualisiert ab 20 Dateien. Daneben steht der
   Baum der Dateien (`DiffLayout`, `DiffTree`, Zeilen aus `src/lib/diff-tree.ts`), selbst virtualisiert; ein Klick
   klappt die Datei auf und springt Bild für Bild hin, bis die gemessenen Höhen stehen (`useJump`). An Pull Requests lässt
   sich jede Datei als angesehen markieren; die API von Forgejo kennt das nicht, deshalb merkt es sich der Browser

@@ -7,11 +7,12 @@ import { cn } from "~/lib/cn.ts";
 import { collapsedByDefault } from "~/lib/diff.ts";
 import { fileKey, treePath } from "~/lib/diff-tree.ts";
 import { CHUNK_LINES, patchHead } from "~/lib/patch.ts";
+import { colorsFor, type PatchColors, patchHighlighter } from "~/lib/patch-colors.ts";
 import { joinSplat } from "~/lib/paths.ts";
 import type { DiffFile } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { getLocale } from "~/paraglide/runtime.js";
-import { type DiffOrigin, filePatchQuery } from "~/queries/index.ts";
+import { type DiffOrigin, diffColorsQuery, filePatchQuery } from "~/queries/diff.ts";
 import { DiffLayout } from "./DiffLayout.tsx";
 import { STATUS_LABEL, STATUS_STYLE } from "./diff-status.ts";
 import { Badge } from "./ui/badge.tsx";
@@ -33,8 +34,7 @@ export type ViewedFiles = { paths: ReadonlySet<string>; mark: (file: DiffFile, v
 /**
  * Alle Dateien eines Commits oder Pull Requests, daneben ihr Baum (DiffLayout). Die Liste der Dateien ist virtualisiert; schwere Dateien sind
  * eingeklappt, ihr Patch kommt erst beim Aufklappen (DiffFile.deferred), und eine Datei zeichnet ihre Zeilen in
- * Stücken (patchHead). Ohne Syntax-Highlighting im Diff, damit kein Highlighter ins Browser-Bundle kommt (CLAUDE.md,
- * Abweichungen).
+ * Stücken (patchHead). Die Syntaxfarben rechnet der Server, damit kein Highlighter ins Browser-Bundle kommt.
  */
 export function DiffViewer<T>({
   origin,
@@ -52,6 +52,8 @@ export function DiffViewer<T>({
   viewed?: ViewedFiles;
 }) {
   const list = useRef<VirtualListHandle>(null);
+  // Nach dem Diff, damit er nicht auf Shiki wartet; schwere Dateien bringen ihre Farben mit dem Patch
+  const colors = useQuery({ ...diffColorsQuery(origin), enabled: files.some((file) => file.patch !== "") });
   // Hier statt in der Datei, damit der Baum aufklappen kann und die Virtualisierung den Stand nicht vergisst
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
   const setOpen = (file: DiffFile, open: boolean) => setToggled((current) => new Map(current).set(fileKey(file), open));
@@ -84,6 +86,7 @@ export function DiffViewer<T>({
             <FileDiff
               origin={origin}
               file={file}
+              colors={colorsFor(colors.data, file)}
               mode={mode}
               open={toggled.get(fileKey(file)) ?? !(isViewed(file) || collapsedByDefault(file, index, files.length))}
               setOpen={(open) => setOpen(file, open)}
@@ -131,6 +134,7 @@ function useJump(list: { current: VirtualListHandle | null }, files: DiffFile[])
 function FileDiff<T>({
   origin,
   file,
+  colors,
   mode,
   open,
   setOpen,
@@ -139,6 +143,7 @@ function FileDiff<T>({
 }: {
   origin: DiffOrigin;
   file: DiffFile;
+  colors?: PatchColors;
   mode: DiffMode;
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -195,7 +200,7 @@ function FileDiff<T>({
           file.deferred ? (
             <DeferredBody origin={origin} file={file} mode={mode} annotate={annotate} />
           ) : (
-            <FileDiffBody file={file} mode={mode} annotations={annotate?.(file)} />
+            <FileDiffBody file={file} colors={colors} mode={mode} annotations={annotate?.(file)} />
           )
         ) : null}
       </div>
@@ -235,7 +240,7 @@ function DeferredBody<T>({
   const loaded = patch.data?.file;
   if (!loaded) return <Note>{patch.isError ? m.diff_load_failed() : m.diff_too_large()}</Note>;
   const full = { ...file, ...loaded };
-  return <FileDiffBody file={full} mode={mode} annotations={annotate?.(full)} />;
+  return <FileDiffBody file={full} colors={loaded.colors ?? undefined} mode={mode} annotations={annotate?.(full)} />;
 }
 
 /** Statt der Zeilen ein Hinweis; beim Laden als Status, den Screenreader ansagen */
@@ -250,10 +255,12 @@ function Note({ status, children }: { status?: boolean; children: ReactNode }) {
 
 function FileDiffBody<T>({
   file,
+  colors,
   mode,
   annotations,
 }: {
   file: DiffFile;
+  colors?: PatchColors;
   mode: DiffMode;
   annotations?: DiffAnnotations<T>;
 }) {
@@ -266,6 +273,7 @@ function FileDiffBody<T>({
     () => ({ oldFile: { fileName: file.oldName }, newFile: { fileName: file.newName }, hunks: [head.patch] }),
     [file.oldName, file.newName, head.patch],
   );
+  const highlighter = useMemo(() => (colors ? patchHighlighter(file.patch, colors) : undefined), [file.patch, colors]);
   if (file.binary || !file.patch) return <Note>{file.binary ? m.diff_binary() : m.diff_too_large()}</Note>;
   const format = new Intl.NumberFormat(getLocale());
   return (
@@ -275,7 +283,8 @@ function FileDiffBody<T>({
           data={data}
           diffViewMode={mode === "split" ? DiffModeEnum.Split : DiffModeEnum.Unified}
           diffViewTheme={dark ? "dark" : "light"}
-          diffViewHighlight={false}
+          diffViewHighlight={highlighter !== undefined}
+          registerHighlighter={highlighter}
           diffViewWrap={false}
           diffViewFontSize={12.5}
           {...annotations}
