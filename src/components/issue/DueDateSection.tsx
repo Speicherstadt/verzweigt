@@ -48,7 +48,7 @@ export function DueDateSection({
       }
     >
       {dueOn ? <DueDate iso={dueOn} open={open} /> : <Empty>{m.issue_sidebar_no_due_date()}</Empty>}
-      {error && !editing ? <SectionError>{error}</SectionError> : null}
+      {error && !(editing && canEdit) ? <SectionError>{error}</SectionError> : null}
     </Section>
   );
 }

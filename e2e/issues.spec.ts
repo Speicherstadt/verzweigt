@@ -189,6 +189,27 @@ test.describe("als alice", () => {
     }
   });
 
+  test("ein abgelehnter Kommentar behält Text und Meldung", async ({ page }) => {
+    const admin = api();
+    const name = `comment-locked-${Date.now()}`;
+    const repo = `/repos/${ADMIN.username}/${name}`;
+    try {
+      await admin("POST", "/user/repos", { name, auto_init: true });
+      await admin("POST", `${repo}/issues`, { title: "Locked meanwhile" });
+      await page.goto(`/${ADMIN.username}/${name}/issues/1`);
+      const editor = page.getByRole("textbox", { name: "New comment" });
+      await editor.fill("A long answer");
+      await admin("PUT", `${repo}/issues/1/lock`, { reason: "Off-topic" });
+      await page.getByRole("button", { name: "Comment", exact: true }).click();
+      await expect(page.getByRole("alert")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByRole("alert")).toBeVisible();
+      await expect(editor).toHaveValue("A long answer");
+    } finally {
+      await admin("DELETE", repo);
+    }
+  });
+
   test("scheitert die Frist nach dem Schließen der Auswahl, steht der Grund im Abschnitt", async ({ page }) => {
     const admin = api();
     const name = await aliceRepo(admin, "due-error");
@@ -235,7 +256,7 @@ test.describe("als alice", () => {
     }
   });
 
-  test("Frist eines Pull Requests, geschlossen nicht überfällig", async ({ page }) => {
+  test("Zuständige und Frist eines Pull Requests, geschlossen nicht überfällig", async ({ page }) => {
     const admin = api();
     const name = await aliceRepo(admin, "due-pull");
     const repo = `/repos/${SEED.user}/${name}`;
@@ -244,6 +265,11 @@ test.describe("als alice", () => {
       await admin("POST", `${repo}/contents/x.txt`, { content, message: "x", new_branch: "topic" });
       await admin("POST", `${repo}/pulls`, { title: "Topic", head: "topic", base: "main" });
       await page.goto(`/${SEED.user}/${name}/pulls/1`);
+      await page.getByRole("button", { name: "Edit assignees" }).click();
+      const alice = page.getByRole("button", { name: SEED.user, exact: true });
+      await alice.click();
+      await expect(alice).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Edit due date" }).click();
       await page.getByRole("dialog", { name: "Edit due date" }).getByLabel("Due date").fill("2020-03-04");
       await page.getByRole("button", { name: "Save" }).click();
