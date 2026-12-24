@@ -5,17 +5,19 @@ import { ChevronDown, ChevronRight, FileWarning } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { collapsedByDefault } from "~/lib/diff.ts";
+import { fileKey, treePath } from "~/lib/diff-tree.ts";
 import { CHUNK_LINES, patchHead } from "~/lib/patch.ts";
 import { joinSplat } from "~/lib/paths.ts";
 import type { DiffFile } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { getLocale } from "~/paraglide/runtime.js";
 import { type DiffOrigin, filePatchQuery } from "~/queries/index.ts";
+import { DiffLayout } from "./DiffLayout.tsx";
 import { STATUS_LABEL, STATUS_STYLE } from "./diff-status.ts";
 import { Badge } from "./ui/badge.tsx";
 import { Button } from "./ui/button.tsx";
 import { useDark } from "./use-dark.ts";
-import { VirtualList } from "./VirtualList.tsx";
+import { VirtualList, type VirtualListHandle } from "./VirtualList.tsx";
 
 export type DiffMode = "split" | "unified";
 
@@ -26,7 +28,7 @@ export type DiffAnnotations<T> = Pick<
 >;
 
 /**
- * Alle Dateien eines Commits oder Pull Requests. Die Liste der Dateien ist virtualisiert; schwere Dateien sind
+ * Alle Dateien eines Commits oder Pull Requests, daneben ihr Baum (DiffLayout). Die Liste der Dateien ist virtualisiert; schwere Dateien sind
  * eingeklappt, ihr Patch kommt erst beim Aufklappen (DiffFile.deferred), und eine Datei zeichnet ihre Zeilen in
  * Stücken (patchHead). Ohne Syntax-Highlighting im Diff, damit kein Highlighter ins Browser-Bundle kommt (CLAUDE.md,
  * Abweichungen).
@@ -43,46 +45,97 @@ export function DiffViewer<T>({
   /** Bekommt die Datei mit ihrem Patch, auch einem nachgeladenen */
   annotate?: (file: DiffFile) => DiffAnnotations<T>;
 }) {
+  const list = useRef<VirtualListHandle>(null);
+  // Hier statt in der Datei, damit der Baum aufklappen kann und die Virtualisierung den Stand nicht vergisst
+  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const setOpen = (file: DiffFile, open: boolean) => setToggled((current) => new Map(current).set(fileKey(file), open));
+  const jumpTo = useJump(list, files);
   return (
-    <VirtualList
-      as="div"
-      threshold={20}
-      items={files}
-      estimateSize={120}
-      getKey={(file) => `${file.oldName}→${file.newName}`}
-      render={(file, index) => (
-        <div className="pb-4">
-          <FileDiff
-            origin={origin}
-            file={file}
-            mode={mode}
-            initiallyOpen={!collapsedByDefault(file, index, files.length)}
-            annotate={annotate}
-          />
-        </div>
-      )}
-    />
+    <DiffLayout
+      files={files}
+      wide={mode === "split"}
+      onSelect={(file) => {
+        setOpen(file, true);
+        jumpTo(file);
+      }}
+    >
+      <VirtualList
+        handle={list}
+        as="div"
+        threshold={20}
+        items={files}
+        estimateSize={120}
+        getKey={fileKey}
+        render={(file, index) => (
+          <div className="pb-4">
+            <FileDiff
+              origin={origin}
+              file={file}
+              mode={mode}
+              open={toggled.get(fileKey(file)) ?? !collapsedByDefault(file, index, files.length)}
+              setOpen={(open) => setOpen(file, open)}
+              annotate={annotate}
+            />
+          </div>
+        )}
+      />
+    </DiffLayout>
   );
+}
+
+/** Ohne Leerzeichen, sonst liest aria-controls mehrere IDs */
+const bodyId = (file: DiffFile) => `diff-${encodeURIComponent(treePath(file))}`;
+
+/** Bilder, nach denen ein Sprung aufgibt, und wie viele davon die Stelle ruhig bleiben muss */
+const JUMP_FRAMES = 60;
+const STILL_FRAMES = 3;
+
+/**
+ * Springt zu einer Datei und setzt den Fokus auf ihren Schalter. Die Virtualisierung misst erst, was sie auf dem Weg
+ * zeichnet, und verschiebt dabei alles darunter; deshalb Bild für Bild, bis die Datei an ihrer Stelle bleibt.
+ */
+function useJump(list: { current: VirtualListHandle | null }, files: DiffFile[]) {
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  return (file: DiffFile) => {
+    cancelAnimationFrame(frame.current);
+    const step = (left: number, still: number) => {
+      const toggle = document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(bodyId(file))}"]`);
+      const section = toggle?.closest("section");
+      const before = section?.getBoundingClientRect().top;
+      if (section) section.scrollIntoView();
+      else list.current?.scrollTo(files.indexOf(file));
+      toggle?.focus({ preventScroll: true });
+      const settled = section && Math.abs(section.getBoundingClientRect().top - (before ?? 0)) < 1;
+      if (left > 0 && still < STILL_FRAMES)
+        frame.current = requestAnimationFrame(() => step(left - 1, settled ? still + 1 : 0));
+    };
+    frame.current = requestAnimationFrame(() => step(JUMP_FRAMES, 0));
+  };
 }
 
 function FileDiff<T>({
   origin,
   file,
   mode,
-  initiallyOpen,
+  open,
+  setOpen,
   annotate,
 }: {
   origin: DiffOrigin;
   file: DiffFile;
   mode: DiffMode;
-  initiallyOpen: boolean;
+  open: boolean;
+  setOpen: (open: boolean) => void;
   annotate?: (file: DiffFile) => DiffAnnotations<T>;
 }) {
-  const [open, setOpen] = useState(initiallyOpen);
   const name = file.status === "renamed" ? `${file.oldName} → ${file.newName}` : file.newName || file.oldName;
-  const id = `diff-${file.newName || file.oldName}`;
+  const id = bodyId(file);
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={name}>
+    <section
+      className="scroll-mt-16 overflow-hidden rounded-xl border border-border bg-surface md:scroll-mt-4"
+      aria-label={name}
+    >
       <div className="flex items-center gap-3 border-b border-border bg-muted/50 px-3 py-2">
         <button
           type="button"
@@ -175,13 +228,19 @@ function FileDiffBody<T>({
   const dark = useDark();
   const [limit, setLimit] = useState(CHUNK_LINES);
   const head = useMemo(() => patchHead(file.patch, limit), [file.patch, limit]);
+  // Dasselbe Objekt, solange sich der Patch nicht ändert: Ein neues ließe die Bibliothek alles neu aufbauen, und ein
+  // begonnener Zeilenkommentar wäre weg
+  const data = useMemo(
+    () => ({ oldFile: { fileName: file.oldName }, newFile: { fileName: file.newName }, hunks: [head.patch] }),
+    [file.oldName, file.newName, head.patch],
+  );
   if (file.binary || !file.patch) return <Note>{file.binary ? m.diff_binary() : m.diff_too_large()}</Note>;
   const format = new Intl.NumberFormat(getLocale());
   return (
     <>
       <ScrollableByKeyboard label={file.newName || file.oldName}>
         <DiffView
-          data={{ oldFile: { fileName: file.oldName }, newFile: { fileName: file.newName }, hunks: [head.patch] }}
+          data={data}
           diffViewMode={mode === "split" ? DiffModeEnum.Split : DiffModeEnum.Unified}
           diffViewTheme={dark ? "dark" : "light"}
           diffViewHighlight={false}

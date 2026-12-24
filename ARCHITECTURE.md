@@ -73,7 +73,9 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
   10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
 - **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting
-  (Bundle-Größe, `CLAUDE.md`, Abweichungen). Die Dateiliste ist virtualisiert ab 20 Dateien. Für große Diffs
+  (Bundle-Größe, `CLAUDE.md`, Abweichungen). Die Dateiliste ist virtualisiert ab 20 Dateien. Daneben steht der
+  Baum der Dateien (`DiffLayout`, `DiffTree`, Zeilen aus `src/lib/diff-tree.ts`), selbst virtualisiert; ein Klick
+  klappt die Datei auf und springt Bild für Bild hin, bis die gemessenen Höhen stehen (`useJump`). Für große Diffs
   (`src/server/diff.ts`, `src/lib/patch.ts`):
   - Bis 8 MB liest der Server den ganzen `.diff` und zerlegt ihn. Schwere Dateien, also erzeugte und solche mit mehr
     als 400 geänderten Zeilen, gehen nur mit Name und Zahlen an den Browser und sind eingeklappt; ihr Patch kommt beim

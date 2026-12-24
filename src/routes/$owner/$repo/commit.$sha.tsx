@@ -86,7 +86,8 @@ function CommitPage() {
         <DiffViewSwitch view={view} />
       </div>
       <DiffTruncated truncated={commit.truncated} omitted={commit.omitted} />
-      <DiffViewer origin={{ ...params, sha: commit.sha }} files={commit.files} mode={view} />
+      {/* Zugeklappte Dateien und die Suche im Baum gelten nur für diesen Commit */}
+      <DiffViewer key={commit.sha} origin={{ ...params, sha: commit.sha }} files={commit.files} mode={view} />
     </div>
   );
 }
