@@ -280,7 +280,7 @@
   "editor_nothing": "Nichts zur Vorschau",
   "editor_preview": "Vorschau",
   "attachment_add": "Dateien anhängen",
-  "attachment_uploading": "{name} wird hochgeladen …",
+  "attachment_uploading": "Lädt hoch: {name} …",
   "attachment_failed": "{name}: {reason}",
   "attachment_failed_type": "Forgejo erlaubt diesen Dateityp nicht.",
   "editor_write": "Schreiben",

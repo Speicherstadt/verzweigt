@@ -57,7 +57,7 @@ export function MarkdownEditor({
   const preview = useMutation({
     mutationFn: (text: string) => previewMarkdown({ data: { owner, repo, text, ...context } }),
   });
-  const { attach, uploading, error } = useAttachments({
+  const { attach, uploading, errors } = useAttachments({
     owner,
     repo,
     target: uploads,
@@ -79,6 +79,10 @@ export function MarkdownEditor({
     event.preventDefault();
     attach([...data.files]);
   };
+  useEffect(() => {
+    // Nach „Bearbeiten“ ans Ende: Dort schreibt man weiter, und dort landet ein Anhang
+    if (autoFocus) field.current?.setSelectionRange(field.current.value.length, field.current.value.length);
+  }, [autoFocus]);
   const changeTab = (next: string) => {
     setTab(next);
     if (next === "preview") preview.mutate(value);
@@ -141,8 +145,8 @@ export function MarkdownEditor({
           <p className="text-muted-foreground">{m.editor_nothing()}</p>
         )}
       </Tabs.Content>
-      {uploads && (tab === "write" || busy || error) ? (
-        <AttachBar uploading={uploading} error={error} onFiles={tab === "write" ? attach : undefined} />
+      {uploads && (tab === "write" || busy || errors.length > 0) ? (
+        <AttachBar uploading={uploading} errors={errors} onFiles={tab === "write" ? attach : undefined} />
       ) : null}
     </Tabs.Root>
   );

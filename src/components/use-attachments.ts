@@ -64,6 +64,8 @@ export function useAttachments({
   const waiting = useRef(0);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => {
+    // Von außen geleert, also abgeschickt: Die Fehler gehören nicht zum nächsten Text
+    if (value === "" && latest.current.value !== "") setErrors([]);
     latest.current = { value, onChange, onDone };
   }, [value, onChange, onDone]);
   useEffect(() => {
@@ -114,5 +116,5 @@ export function useAttachments({
     change((state) => insertLine(state, files.map((file) => placeholderFor(file.name)).join("\n")));
     queue.current = files.reduce((before, file) => before.then(() => uploadOne(file, target)), queue.current);
   };
-  return { attach, uploading: pending[0] ?? null, error: errors.length > 0 ? errors.join(" ") : null };
+  return { attach, uploading: pending[0] ?? null, errors };
 }

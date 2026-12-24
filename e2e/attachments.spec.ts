@@ -107,13 +107,23 @@ test.describe("als alice", () => {
         },
         [...PNG],
       );
-      await expect(editor).toHaveValue(/!\[shot\.png\]/);
+      await expect(editor).toHaveValue(/^Text\n!\[shot\.png\]/);
       await page.getByRole("button", { name: "Save", exact: true }).click();
       await expect(page.getByRole("img", { name: "shot.png" })).toBeVisible();
 
-      await choose(page, [{ name: "tool.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ") }]);
-      await expect(page.getByRole("alert")).toHaveText("tool.exe: Forgejo doesn't allow this file type.");
-      await expect(page.getByRole("textbox", { name: "New comment" })).toHaveValue("");
+      const exe = (name: string) => ({ name, mimeType: "application/octet-stream", buffer: Buffer.from("MZ") });
+      await choose(page, [exe("tool.exe"), exe("other.exe")]);
+      await expect(page.getByRole("alert").getByRole("paragraph")).toHaveText([
+        "tool.exe: Forgejo doesn't allow this file type.",
+        "other.exe: Forgejo doesn't allow this file type.",
+      ]);
+      const comment = page.getByRole("textbox", { name: "New comment" });
+      await expect(comment).toHaveValue("");
+      // Der Fehler gehört nicht zum nächsten Kommentar
+      await comment.fill("Without it");
+      await page.getByRole("button", { name: "Comment", exact: true }).click();
+      await expect(comment).toHaveValue("");
+      await expect(page.getByRole("alert")).toHaveCount(0);
     } finally {
       await admin("DELETE", repo);
     }
