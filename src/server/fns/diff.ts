@@ -7,7 +7,7 @@ import { loadDiffColors, loadFilePatch } from "../diff.ts";
 const name = z.string().min(1).max(100);
 const base = { owner: name, repo: name, path: z.string().min(1).max(4096) };
 
-export const filePatchSchema = z.union([
+const filePatchSchema = z.union([
   z.object({ ...base, pull: z.number().int().min(1) }),
   z.object({ ...base, sha: z.string().regex(/^[0-9a-f]{4,64}$/i) }),
 ]);

@@ -1,15 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { z } from "zod";
 import { NewRepoForm } from "~/components/NewRepoForm.tsx";
+import { optionalText, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { newRepoOptionsQuery } from "~/queries/new-repo.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
 
 /** Adresse wie in Forgejo (routers/web/web.go); `repo` ist dort als Name reserviert. `owner` wählt den Besitzer vor */
+const searchSchema = searchParams({ owner: optionalText({ max: 100 }) });
+
 export const Route = createFileRoute("/repo/create")({
-  validateSearch: z.object({ owner: z.string().max(100).optional().catch(undefined) }),
+  validateSearch: searchSchema,
   beforeLoad: ({ context, location }) => requireViewer(context.queryClient, location.href),
   loader: ({ context }) => context.queryClient.ensureQueryData(newRepoOptionsQuery()),
   head: () => pageTitle(m.repo_new()),

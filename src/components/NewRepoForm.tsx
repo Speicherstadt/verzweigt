@@ -2,9 +2,10 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import type { NewRepoFailure, NewRepoInput, RepoOwner } from "~/lib/new-repo.ts";
+import { newRepoSchema } from "~/lib/schemas/new-repo.ts";
 import { m } from "~/paraglide/messages.js";
 import { newRepoOptionsQuery } from "~/queries/new-repo.ts";
-import { createRepo, newRepoSchema } from "~/server/fns/new-repo.ts";
+import { createRepo } from "~/server/fns/new-repo.ts";
 import { useDraftGuard } from "./issue/use-draft-guard.ts";
 import { mutationErrorText } from "./mutation-error.ts";
 import { Button } from "./ui/button.tsx";

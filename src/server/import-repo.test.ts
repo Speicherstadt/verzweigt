@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { importSchema } from "./fns/import-repo.ts";
+import { importSchema } from "../lib/schemas/import-repo.ts";
 import { importFailure } from "./import-repo.ts";
 
 const reason = (message: string, status = 422) => importFailure(status, JSON.stringify({ message }));

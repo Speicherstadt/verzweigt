@@ -1,27 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import type { NewRepoOptions, NewRepoResult } from "../../lib/new-repo.ts";
+import { newRepoSchema } from "../../lib/schemas/new-repo.ts";
 import { currentSession } from "../auth/session.ts";
 import { forgejo } from "../forgejo/client.ts";
 import { loadCanImport, loadRepoOwners, loadRepoTemplates, newRepoFailure, toCreateRepoOption } from "../new-repo.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
  * Neues Repo im Namen der angemeldeten Person: `POST /user/repos` für sie selbst, `POST /orgs/{org}/repos` für eine
  * Organisation (routers/api/v1/repo/repo.go). Rechte und Namen prüft Forgejo.
  */
-
-/** Längen wie in CreateRepoOption (modules/structs/repo.go) */
-export const newRepoSchema = z.object({
-  owner: slugSchema,
-  name: slugSchema,
-  description: z.string().trim().max(2048),
-  private: z.boolean(),
-  init: z.boolean(),
-  license: z.string().max(100),
-  gitignore: z.string().max(100),
-});
 
 export const getNewRepoOptions = createServerFn({ method: "GET" }).handler(async (): Promise<NewRepoOptions> => {
   const session = await currentSession();

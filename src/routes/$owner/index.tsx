@@ -1,21 +1,21 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { Building2, Globe, MapPin, Plus, Settings, User, Users } from "lucide-react";
-import { z } from "zod";
 import { Avatar } from "~/components/Avatar.tsx";
 import { RepoBrowser } from "~/components/RepoBrowser.tsx";
 import { Badge } from "~/components/ui/badge.tsx";
 import { buttonVariants } from "~/components/ui/button.tsx";
+import { oneOf, pageNumber, searchParams, text } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { orgRoleQuery, ownerQuery, repoSearchQuery, viewerQuery } from "~/queries/index.ts";
 import { newRepoOptionsQuery } from "~/queries/new-repo.ts";
 import { REPO_SORTS } from "~/server/fns/repos.ts";
 
-const searchSchema = z.object({
-  q: z.string().default("").catch(""),
-  sort: z.enum(REPO_SORTS).default("updated").catch("updated"),
-  page: z.number().int().min(1).default(1).catch(1),
+const searchSchema = searchParams({
+  q: text(),
+  sort: oneOf(REPO_SORTS, "updated"),
+  page: pageNumber,
 });
 
 export const Route = createFileRoute("/$owner/")({

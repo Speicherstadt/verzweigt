@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { treePath } from "./diff-tree.ts";
 import type { DiffFile } from "./diff-types.ts";
 
@@ -13,16 +12,22 @@ export const VIEWED_KEY = "verzweigt-viewed";
 /** So viele Pull Requests merkt sich der Browser, der zuletzt geänderte zuerst */
 const MAX_PULLS = 50;
 
-const storedSchema = z.array(z.object({ pull: z.string(), files: z.array(z.tuple([z.string(), z.string()])) }));
+type Stored = { pull: string; files: [path: string, digest: string][] }[];
 
-type Stored = z.infer<typeof storedSchema>;
+const isPair = (value: unknown): value is [string, string] =>
+  Array.isArray(value) && value.length === 2 && value.every((part) => typeof part === "string");
+
+const isStored = (value: unknown): value is Stored =>
+  Array.isArray(value) &&
+  value.every((entry) => typeof entry?.pull === "string" && Array.isArray(entry.files) && entry.files.every(isPair));
 
 export const pullKey = (owner: string, repo: string, number: number) => `${owner}/${repo}#${number}`.toLowerCase();
 
 /** Was im Speicher steht; Unlesbares zählt als leer */
 export function parseViewed(text: string | null): Stored {
   try {
-    return storedSchema.parse(JSON.parse(text ?? "[]"));
+    const stored: unknown = JSON.parse(text ?? "[]");
+    return isStored(stored) ? stored : [];
   } catch {
     return [];
   }

@@ -2,7 +2,6 @@ import { SplitSide } from "@git-diff-view/react";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { MessageSquare, TriangleAlert } from "lucide-react";
-import { z } from "zod";
 import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { type DiffAnnotations, DiffViewer } from "~/components/DiffViewer.tsx";
 import { commentEditor, issuePermissions } from "~/components/issue/permissions.ts";
@@ -14,15 +13,16 @@ import { Button } from "~/components/ui/button.tsx";
 import { lineInPatch } from "~/lib/diff.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
 import { type LineNotes, notesForFile, placeDrafts, threadFits } from "~/lib/review-drafts.ts";
+import { oneOf, optionalOneOf, searchParams } from "~/lib/search-params.ts";
 import type { DiffFile, ReviewThread } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { type DiffOrigin, filePatchQuery } from "~/queries/diff.ts";
 import { pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({
-  view: z.enum(["split", "unified"]).default("unified").catch("unified"),
+const searchSchema = searchParams({
+  view: oneOf(["split", "unified"], "unified"),
   /** Gesetzt vom Knopf „Zustimmen“, wenn Entwürfe vorliegen: öffnet den Review-Dialog mit vorgewählter Zustimmung */
-  review: z.enum(["approve"]).optional().catch(undefined),
+  review: optionalOneOf(["approve"]),
 });
 
 export const Route = createFileRoute("/$owner/$repo/pulls/$number/files")({

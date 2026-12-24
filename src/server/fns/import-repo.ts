@@ -1,9 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { ImportState } from "../../lib/import-repo.ts";
+import { importSchema } from "../../lib/schemas/import-repo.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import { currentSession } from "../auth/session.ts";
 import { importState, startImport } from "../import-repo.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -11,25 +12,6 @@ import { unwrap } from "./shared.ts";
  * angemeldeten Person. Zugangsdaten gehen nur durch: Sie stehen weder im Log noch in einer Antwort. Welche Ziele erlaubt
  * sind, entscheidet Forgejo ([migrations] ALLOWED_DOMAINS, ALLOW_LOCALNETWORKS); Verzweigt ruft die Adresse nie selbst auf.
  */
-
-export const importSchema = z.object({
-  /** Zugangsdaten gehören in ihre Felder: In der Adresse stünden sie später als Quelle am Repo */
-  address: z
-    .url({ protocol: /^https?$/ })
-    .max(2048)
-    // Läuft auch, wenn die Adresse schon als ungültig gilt
-    .refine((value) => {
-      const url = URL.parse(value);
-      return !url?.username && !url?.password;
-    }),
-  user: z.string().max(255),
-  password: z.string().max(4096),
-  owner: slugSchema,
-  name: slugSchema,
-  description: z.string().trim().max(2048),
-  private: z.boolean(),
-  mirror: z.boolean(),
-});
 
 async function requireLogin(): Promise<string> {
   const session = await currentSession();

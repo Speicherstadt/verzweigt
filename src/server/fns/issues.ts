@@ -1,8 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { canFilterByLabel, ISSUE_SORTS, LOGIN_MAX } from "../../lib/issue-search.ts";
-import { LABEL_NAME_MAX } from "../../lib/labels.ts";
-import { MILESTONE_TITLE_MAX } from "../../lib/milestones.ts";
+import { ISSUE_STATES, issueListSchema } from "../../lib/schemas/issues.ts";
+import { repoSchema } from "../../lib/schemas/settings.ts";
 import type { IssuePage, IssueSummary, Milestone, Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
@@ -11,24 +10,6 @@ import { countIssues, fetchIssues, ISSUE_LIMIT, resolveIssueQuery } from "../iss
 import { loadIssuePage } from "../issue-page.ts";
 import { toIssueSummary, toMilestone } from "../issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
-
-const name = z.string().min(1).max(100);
-const repoSchema = z.object({ owner: name, repo: name });
-
-export const ISSUE_STATES = ["open", "closed"] as const;
-
-export const issueListSchema = repoSchema.extend({
-  type: z.enum(["issues", "pulls"]).default("issues"),
-  state: z.enum(ISSUE_STATES).default("open"),
-  q: z.string().max(200).default(""),
-  // Forgejo trennt `labels` an Kommas und sucht nur nach Namen (routers/api/v1/repo/issue.go)
-  labels: z.array(z.string().max(LABEL_NAME_MAX).refine(canFilterByLabel)).max(20).default([]),
-  milestone: z.string().max(MILESTONE_TITLE_MAX).default(""),
-  author: z.string().max(LOGIN_MAX).default(""),
-  assignee: z.string().max(LOGIN_MAX).default(""),
-  sort: z.enum(ISSUE_SORTS).default(""),
-  page: z.number().int().min(1).max(10_000).default(1),
-});
 
 export type IssueList = Page<IssueSummary> & { counts: { open: number; closed: number } };
 
@@ -57,7 +38,7 @@ export const getIssuePage = createServerFn({ method: "GET" })
   .validator(repoSchema.extend({ number: z.number().int().min(1) }))
   .handler(async ({ data }): Promise<IssuePage> => (await loadIssuePage(data.owner, data.repo, data.number)).page);
 
-export const milestoneListSchema = repoSchema.extend({
+const milestoneListSchema = repoSchema.extend({
   state: z.enum(ISSUE_STATES).default("open"),
   page: z.number().int().min(1).max(10_000).default(1),
 });
@@ -80,7 +61,7 @@ export const listMilestones = createServerFn({ method: "GET" })
 
 export const MY_ISSUE_FILTERS = ["created", "assigned", "mentioned"] as const;
 
-export const myIssuesSchema = z.object({
+const myIssuesSchema = z.object({
   filter: z.enum(MY_ISSUE_FILTERS).default("created"),
   state: z.enum(ISSUE_STATES).default("open"),
   q: z.string().max(200).default(""),

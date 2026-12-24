@@ -208,6 +208,18 @@ test("Befehlspalette findet Repos", async ({ page }) => {
   await expect(page).toHaveURL(/\/alice\/dotfiles$/);
 });
 
+test("Befehlspalette öffnet beim zweiten Mal, wenn das Laden zuerst scheitert", async ({ page }) => {
+  const chunk = /\/assets\/CommandPalette-[^/]*\.js$/;
+  const failed = page.waitForEvent("requestfailed", (request) => chunk.test(request.url()));
+  await page.route(chunk, (route) => route.abort(), { times: 1 });
+  await page.goto("/");
+  await failed;
+  await expect(async () => {
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.getByPlaceholder(/Search repositories/)).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+});
+
 test("Strikte CSP mit Nonce", async ({ request }) => {
   const response = await request.get("/");
   const csp = response.headers()["content-security-policy"] ?? "";

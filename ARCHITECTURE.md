@@ -19,7 +19,7 @@ Grund in [`CLAUDE.md`](CLAUDE.md).
 | Serverdaten | TanStack Query: Caching, Prefetch beim Hover, Hydration der SSR-Daten |
 | Lange Listen | TanStack Virtual (Ordner, Commit-Listen, Diffs) |
 | Komponenten | shadcn/ui-Stil: eigene Komponenten in `src/components/ui/` auf Radix, Varianten mit `class-variance-authority`, Tailwind CSS 4, `lucide-react` |
-| Grenzen | Zod für Konfiguration, Suchparameter und die Antworten, die Verzweigt weiterverarbeitet |
+| Grenzen | Zod für Konfiguration, Eingaben und die Antworten, die Verzweigt weiterverarbeitet; Suchparameter mit eigenen Funktionen (`src/lib/search-params.ts`), damit Zod nicht mit jeder Seite lädt |
 | Sprachen | Paraglide JS, Deutsch und Englisch, Texte in `messages/{de,en}.json` |
 | Werkzeuge | Bun, Vite, Biome, TypeScript strict, Vitest, Playwright mit `@axe-core/playwright` |
 

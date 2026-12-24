@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { BookMarked, Compass, GitCommitHorizontal, Monitor, Moon, Plus, Sun, Tag } from "lucide-react";
-import { type ReactNode, useDeferredValue, useEffect, useState } from "react";
+import { type ReactNode, useDeferredValue, useState } from "react";
 import { applyMode, type Mode, readRecent } from "~/lib/preferences.ts";
 import { m } from "~/paraglide/messages.js";
 import { repoSearchQuery, viewerQuery } from "~/queries/index.ts";
@@ -13,7 +13,7 @@ type Action = { id: string; label: string; icon: ReactNode; run: () => void };
 
 const matches = (label: string, query: string) => label.toLowerCase().includes(query.trim().toLowerCase());
 
-/** ⌘K / Strg+K: zu Seiten springen, Repos der Instanz suchen, hell und dunkel umschalten */
+/** Zu Seiten springen, Repos der Instanz suchen, hell und dunkel umschalten; geladen von LazyPalette */
 export function CommandPalette() {
   const { open, setOpen } = usePalette();
   const [query, setQuery] = useState("");
@@ -21,17 +21,6 @@ export function CommandPalette() {
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { owner?: string; repo?: string };
   const repos = useQuery({ ...repoSearchQuery({ q: deferred, limit: 8 }), enabled: open && deferred.length > 0 });
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        setOpen(!open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
 
   const close = (run: () => void) => () => {
     setOpen(false);
