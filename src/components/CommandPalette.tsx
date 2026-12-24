@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { BookMarked, Compass, GitCommitHorizontal, Monitor, Moon, Sun, Tag } from "lucide-react";
+import { BookMarked, Compass, GitCommitHorizontal, Monitor, Moon, Plus, Sun, Tag } from "lucide-react";
 import { type ReactNode, useDeferredValue, useEffect, useState } from "react";
 import { applyMode, type Mode, readRecent } from "~/lib/preferences.ts";
 import { m } from "~/paraglide/messages.js";
-import { repoSearchQuery } from "~/queries/index.ts";
+import { repoSearchQuery, viewerQuery } from "~/queries/index.ts";
 import { usePalette } from "./palette-context.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog.tsx";
@@ -39,11 +39,14 @@ export function CommandPalette() {
     run();
   };
   const goRepo = (owner: string, repo: string) => navigate({ to: "/$owner/$repo", params: { owner, repo } });
+  const { data: viewer } = useQuery(viewerQuery());
   const mode = (value: Mode) => () => applyMode(value);
 
   const pages: Action[] = [
     { id: "explore", label: m.nav_explore(), icon: <Compass />, run: () => navigate({ to: "/" }) },
   ];
+  if (viewer)
+    pages.push({ id: "new-repo", label: m.repo_new(), icon: <Plus />, run: () => navigate({ to: "/repo/create" }) });
   if (params.owner && params.repo) {
     const repoParams = { owner: params.owner, repo: params.repo };
     pages.push(

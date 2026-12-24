@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
-import { Building2, Globe, MapPin, Settings, User, Users } from "lucide-react";
+import { Building2, Globe, MapPin, Plus, Settings, User, Users } from "lucide-react";
 import { z } from "zod";
 import { Avatar } from "~/components/Avatar.tsx";
 import { RepoBrowser } from "~/components/RepoBrowser.tsx";
@@ -9,6 +9,7 @@ import { buttonVariants } from "~/components/ui/button.tsx";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { orgRoleQuery, ownerQuery, repoSearchQuery, viewerQuery } from "~/queries/index.ts";
+import { newRepoOptionsQuery } from "~/queries/new-repo.ts";
 import { REPO_SORTS } from "~/server/fns/repos.ts";
 
 const searchSchema = z.object({
@@ -72,7 +73,10 @@ function OwnerPage() {
             ) : null}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">{owner.isOrg ? <OrgSettingsLink org={owner.login} /> : null}</div>
+        <div className="flex flex-wrap gap-2">
+          <NewRepoLink owner={owner.login} />
+          {owner.isOrg ? <OrgSettingsLink org={owner.login} /> : null}
+        </div>
       </header>
       <RepoBrowser
         title={m.owner_repositories()}
@@ -82,6 +86,19 @@ function OwnerPage() {
         linkTo={(next) => ({ to: "/$owner", params: { owner: params.owner }, search: next })}
       />
     </div>
+  );
+}
+
+/** „Neues Repository“ auf der eigenen Seite und in Organisationen, in denen die Person eins anlegen darf */
+function NewRepoLink({ owner }: { owner: string }) {
+  const { data: viewer } = useSuspenseQuery(viewerQuery());
+  const { data: options } = useQuery({ ...newRepoOptionsQuery(), enabled: viewer !== null });
+  if (!options?.owners.some(({ login }) => login === owner)) return null;
+  return (
+    <Link to="/repo/create" search={{ owner }} className={buttonVariants({ variant: "outline", size: "sm" })}>
+      <Plus aria-hidden="true" />
+      {m.repo_new()}
+    </Link>
   );
 }
 

@@ -1,0 +1,29 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { NewRepoForm } from "~/components/NewRepoForm.tsx";
+import { pageTitle } from "~/lib/title.ts";
+import { m } from "~/paraglide/messages.js";
+import { newRepoOptionsQuery } from "~/queries/new-repo.ts";
+import { requireViewer } from "~/queries/require-viewer.ts";
+
+/** Adresse wie in Forgejo (routers/web/web.go); `repo` ist dort als Name reserviert. `owner` wählt den Besitzer vor */
+export const Route = createFileRoute("/repo/create")({
+  validateSearch: z.object({ owner: z.string().max(100).optional().catch(undefined) }),
+  beforeLoad: ({ context, location }) => requireViewer(context.queryClient, location.href),
+  loader: ({ context }) => context.queryClient.ensureQueryData(newRepoOptionsQuery()),
+  head: () => pageTitle(m.repo_new()),
+  component: NewRepoPage,
+});
+
+function NewRepoPage() {
+  const { owner } = Route.useSearch();
+  return (
+    <div className="flex max-w-3xl flex-col gap-5 px-6 pt-7 pb-12 md:px-9">
+      <div>
+        <h1 className="text-xl font-semibold tracking-tight">{m.repo_new()}</h1>
+        <p className="mt-1 text-muted-foreground">{m.repo_new_subtitle()}</p>
+      </div>
+      <NewRepoForm preferred={owner} />
+    </div>
+  );
+}

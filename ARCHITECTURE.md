@@ -340,6 +340,14 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   keinen Push-Kanal. Ob Forgejo noch prüft oder ein Konflikt besteht, sagt die API nicht; `mergeable: false` allein
   lädt deshalb höchstens eine Minute nach, neu nach jedem Commit im Branch oder im Ziel.
 
+### Neues Repo
+
+`/repo/create` wie in Forgejo (`src/server/new-repo.ts`): `POST /user/repos` für die Person selbst, sonst
+`POST /orgs/{org}/repos`. Zur Auswahl stehen nur Organisationen, in denen sie es darf
+(`can_create_repository` aus `GET /users/{username}/orgs/{org}/permissions`, je Organisation eine Abfrage). Ohne ersten
+Commit legt Forgejo weder Lizenz noch `.gitignore` ab, deshalb hängen beide am README. Die Höchstzahl an Repos meldet die
+API beim Anlegen nur als 500 ohne Text; die Meldung nennt sie deshalb als möglichen Grund.
+
 ### Branches
 
 `/$owner/$repo/branches` listet die Branches seitenweise (`GET …/branches`, 50 je Seite) mit letztem Commit,

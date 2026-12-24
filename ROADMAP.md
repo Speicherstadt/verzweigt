@@ -10,6 +10,8 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 
 - Startseite „Erkunden“: Repos der Instanz mit Suche und Sortierung
 - Seiten für Organisationen und Benutzer mit ihren Repos
+- Repo anlegen, für sich oder eine Organisation, leer oder mit README, Lizenz und .gitignore (mit Login); Vorlagen-Repos,
+  Label-Sätze und das Objektformat bleiben in Forgejo
 - Repo-Übersicht mit Dateiliste, letztem Commit, README und Seitenleiste „Über“ und „Letzte Commits“
 - Datei-Browser mit Highlighting, verlinkbaren Zeilen, Rohansicht, Download und Kopieren
 - Auswahl von Branch und Tag; Branches anlegen und löschen (mit Login), umgesetzt
