@@ -19,7 +19,18 @@ describe("mentionAt", () => {
   });
 
   it("schweigt in Code", () => {
-    for (const text of ["`@al", "```\n@al", "~~~ts\n```\n@al", "    @al", "\t#1"]) expect(at(text)).toBeNull();
-    for (const text of ["`x` @al", "```\ncode\n```\n@al"]) expect(at(text)).toMatchObject({ query: "al" });
+    for (const text of [
+      "`@al",
+      "```\n@al",
+      "~~~ts\n```\n@al",
+      "    @al",
+      "\t#1",
+      "> ```\n> @al",
+      "- ```\n  @al",
+      "1. ```sh\n   #1",
+    ])
+      expect(at(text)).toBeNull();
+    for (const text of ["`x` @al", "```\ncode\n```\n@al", "```foo``` x\n\n@al", "- a\n    - @al", "Text\n    @al"])
+      expect(at(text)).toMatchObject({ query: "al" });
   });
 });

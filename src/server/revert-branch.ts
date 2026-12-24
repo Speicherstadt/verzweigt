@@ -1,4 +1,4 @@
-import { call, forgejo } from "./forgejo/client.ts";
+import { call, callNoContent, forgejo } from "./forgejo/client.ts";
 import { type RevertFailure, revertFailure } from "./revert.ts";
 
 type RepoPath = { owner: string; repo: string };
@@ -21,9 +21,27 @@ async function applyPatch(
   }
 }
 
+async function dropBranch(path: RepoPath, branch: string): Promise<boolean> {
+  const dropped = await callNoContent(() =>
+    forgejo().DELETE("/repos/{owner}/{repo}/branches/{branch}", { params: { path: { ...path, branch } } }),
+  );
+  return dropped.ok;
+}
+
+/** Ob der Branch gegenüber dem Ziel nichts ändert; bei einem Fehler nein, dann entsteht der Pull Request trotzdem */
+async function isUnchanged(path: RepoPath, base: string, branch: string): Promise<boolean> {
+  const compared = await call(() =>
+    forgejo().GET("/repos/{owner}/{repo}/compare/{basehead}", {
+      params: { path: { ...path, basehead: `${base}...${branch}` } },
+    }),
+  );
+  return compared.ok && compared.data.files?.length === 0;
+}
+
 /**
  * Legt den Branch mit einem Commit je Patch an. Alle in einem Patch gingen schief: Ändert ein Commit eine Datei, die ein
- * früherer angelegt hat, bliebe sie stehen (gemessen an 17.0.5). Scheitert ein späterer, verschwindet der Branch wieder.
+ * früherer angelegt hat, bliebe sie stehen (gemessen an 17.0.5). Scheitert ein späterer oder ändern alle zusammen nichts,
+ * verschwindet der Branch wieder; „partial“, wenn eine Schutzregel das verhindert.
  */
 export async function applyPatches(
   path: RepoPath,
@@ -34,13 +52,11 @@ export async function applyPatches(
     const count = patches.length > 1 ? ` ${index + 1}/${patches.length}` : "";
     const failure = await applyPatch(path, { ...target, content, message: `${message}${count}` });
     if (!failure) continue;
-    if (index > 0)
-      await call(() =>
-        forgejo().DELETE("/repos/{owner}/{repo}/branches/{branch}", { params: { path: { ...path, branch } } }),
-      );
-    return failure;
+    return index === 0 || (await dropBranch(path, branch)) ? failure : "partial";
   }
-  return null;
+  // Schon von Hand aufgehoben: Forgejo legt dann einen leeren Commit an
+  if (!(await isUnchanged(path, base, branch))) return null;
+  return (await dropBranch(path, branch)) ? "empty" : "partial";
 }
 
 /** Der Pull Request aus einem früheren Zurücknehmen mit diesem Branch */

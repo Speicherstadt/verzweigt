@@ -114,6 +114,52 @@ for (const style of ["squash", "merge", "rebase"])
     expect(await treeOf(`revert-${number}`)).toEqual(before);
   });
 
+test("reverting the upper of two stacked pull requests, both merged by rebase, keeps the lower one", async ({
+  page,
+}) => {
+  await commit("low", [{ operation: "create", path: "low.txt", content: base64("low\n") }], "main");
+  await commit("high", [{ operation: "create", path: "high.txt", content: base64("high\n") }], "low");
+  // main ist inzwischen weiter, die Commits bekommen beim Merge also neue SHAs
+  await commit("main", [{ operation: "create", path: "between.txt", content: base64("between\n") }]);
+  await mergedPull("Low", "low", "rebase");
+  const before = await treeOf("main");
+  const number = await mergedPull("High", "high", "rebase");
+  await revert(page, number);
+  expect(await treeOf(`revert-${number}`)).toEqual(before);
+});
+
+test("changes that are already gone from the target leave no branch behind", async ({ page }) => {
+  await commit("main", [{ operation: "create", path: "undone.txt", content: base64("a\nfoo\nb\n") }]);
+  await commit("undone", [{ operation: "update", path: "undone.txt", content: base64("a\nbar\nb\n") }], "main");
+  const number = await mergedPull("Undone", "undone", "squash");
+  await commit("main", [{ operation: "update", path: "undone.txt", content: base64("a\nfoo\nb\n") }]);
+  await page.goto(`/${SEED.org}/${REPO}/pulls/${number}`);
+  await page.getByRole("button", { name: "Revert", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "no longer contains these changes" })).toBeVisible();
+  const branches = (await admin<{ name: string }[]>("GET", `${PATH}/branches`)).map((branch) => branch.name);
+  expect(branches).not.toContain(`revert-${number}`);
+});
+
+test("an unfinished branch is removed again, or named when a protection rule keeps it", async ({ page }) => {
+  await commit("half", [{ operation: "create", path: "half.txt", content: base64("a\n") }], "main");
+  await commit("half", [{ operation: "create", path: "whole.txt", content: base64("b\n") }]);
+  const number = await mergedPull("Half", "half", "rebase");
+  // Der erste Commit lässt sich nicht mehr umkehren, der zweite schon
+  await commit("main", [{ operation: "update", path: "half.txt", content: base64("later\n") }]);
+  await page.goto(`/${SEED.org}/${REPO}/pulls/${number}`);
+  await page.getByRole("button", { name: "Revert", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "No branch was created" })).toBeVisible();
+  const branches = (await admin<{ name: string }[]>("GET", `${PATH}/branches`)).map((branch) => branch.name);
+  expect(branches).not.toContain(`revert-${number}`);
+
+  await admin("POST", `${PATH}/branch_protections`, { rule_name: "revert-*", enable_push: true });
+  await page.goto(`/${SEED.org}/${REPO}/pulls/${number}`);
+  await page.getByRole("button", { name: "Revert", exact: true }).click();
+  const alert = page.getByRole("alert").filter({ hasText: "protection rule kept the unfinished branch" });
+  await expect(alert.getByRole("link", { name: `revert-${number}` })).toBeVisible();
+  await admin("DELETE", `${PATH}/branch_protections/${encodeURIComponent("revert-*")}`);
+});
+
 test("a second revert finds the open one, and after its merge gets a branch of its own", async ({ page }) => {
   await commit("again", [{ operation: "create", path: "again.txt", content: base64("again\n") }], "main");
   const number = await mergedPull("Again", "again", "squash");

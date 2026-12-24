@@ -87,3 +87,55 @@ test("Escape in the review dialog closes the suggestions first", async ({ page }
   await field.press("Escape");
   await expect(dialog).toHaveCount(0);
 });
+
+test("the list is not cut off by the review dialog and marks one entry only", async ({ page }) => {
+  await page.goto(`/${SEED.org}/${SEED.repo}/pulls/${PULLS.greeting.number}/files`);
+  const dialog = page.getByRole("dialog");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Submit review" }).click();
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await dialog.getByRole("textbox").pressSequentially("a\nb\nc\nd\n#");
+  const options = page.getByRole("listbox", { name: "Suggestions" }).getByRole("option");
+  await expect(options.first()).toBeVisible();
+  const last = (await options.count()) - 1;
+  await dialog.getByRole("textbox").press("ArrowUp");
+  await expect(options.nth(last)).toHaveAttribute("aria-selected", "true");
+  // Wirklich zu sehen, nicht nur im Fenster: An der Stelle liegt der Eintrag obenauf
+  const onTop = () =>
+    options.nth(last).evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+  await expect.poll(onTop).toBe(true);
+});
+
+test("Enter never inserts from a list that is older than the text", async ({ page }) => {
+  const field = page.getByRole("textbox", { name: "New comment" });
+  const list = page.getByRole("listbox", { name: "Suggestions" });
+  await expect(async () => {
+    await field.fill("");
+    await field.pressSequentially("@");
+    await expect(list).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await page.keyboard.type("zz");
+  await page.keyboard.press("Enter");
+  await expect(field).toHaveValue("@zz\n");
+});
+
+test("stays quiet while an input method composes", async ({ page }) => {
+  const field = page.getByRole("textbox", { name: "New comment" });
+  await page.waitForLoadState("networkidle");
+  await field.pressSequentially("Hi ");
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("_serverFn")) asked.push(request.url());
+  });
+  const cdp = await page.context().newCDPSession(page);
+  for (const text of ["#", "#t", "#ty"]) {
+    await cdp.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length });
+    await page.waitForTimeout(300);
+  }
+  expect(asked).toEqual([]);
+  await expect(page.getByRole("listbox", { name: "Suggestions" })).toHaveCount(0);
+});

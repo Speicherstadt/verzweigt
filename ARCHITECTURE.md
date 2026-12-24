@@ -148,7 +148,8 @@ Filter und Sortierung stehen in der URL (`src/lib/issue-search.ts`) und gehen an
 unbekannte Person antwortet es mit 404; in beiden Fällen bleibt die Liste leer. Ist nach einer Person gefiltert,
 kostet das eine zusätzliche Anfrage. Vorschläge für Namen kommen aus `GET …/assignees`, das die Anmeldung verlangt.
 Die Menüs für Label und Meilenstein (`IssueFilterMenus`) laden beim Öffnen die Labels von Repo und Organisation und je
-bis zu 50 offene und geschlossene Meilensteine. Nach einem Label mit Komma kann Forgejo nicht filtern.
+bis zu 50 offene und geschlossene Meilensteine. Nach einem Label mit Komma
+oder mit demselben Namen an Repo und Organisation kann Forgejo nicht richtig filtern, das Menü sperrt es.
 
 ### Reaktionen und Kommentare
 
@@ -236,7 +237,9 @@ Nach `@` und `#` schlägt der Editor Personen und Issues vor (`src/components/us
 (`src/lib/mention-token.ts`) entscheidet, ob der Cursor in so einem Wort steht; in Code und mitten im Wort nicht. Gefragt
 wird 200 ms nach dem letzten Tastendruck: Personen sind zuerst, wer im Repo schreiben darf, dann die Benutzersuche; für
 Issues sucht Forgejo in Titel, Text und Nummer. Der Fokus bleibt im Textfeld, die Auswahl nennt
-`aria-activedescendant`. Wo die Liste steht, misst ein unsichtbares Element (`caret-position.ts`).
+`aria-activedescendant`. Enter setzt nur ein, was zum jetzigen Text gehört, und ersetzt keinen ausgeschriebenen Namen und
+keine Nummer. Wo die Liste steht, misst ein unsichtbares Element (`caret-position.ts`); als `popover` liegt sie über
+allem, auch über dem Rand eines Dialogs, und öffnet nach oben, wenn unten kein Platz ist.
 
 ### Anhänge an Issues und Kommentaren
 
@@ -356,11 +359,13 @@ Issues sucht Forgejo in Titel, Text und Nummer. Der Fokus bleibt im Textfeld, di
 Die API kennt kein Revert. `revertPull` (`src/server/fns/revert.ts`) nimmt zurück, was der Merge am Ziel geändert hat,
 wie `git revert`. Forgejo nennt nur den letzten Commit des Merges und nicht die Variante; `mergedCommits`
 (`src/server/merged-commits.ts`) erkennt an Text und Zeit, ob es einer ist (Merge-Commit, Squash) oder mehrere (Rebase,
-Fast-forward). Der Diff des Pull Requests taugt dafür nicht: Er zählt mit, was am Ziel schon da war, etwa bei
+Fast-forward). Baute der Pull Request auf einem früher gemergten auf, gehören dessen Commits nicht dazu
+(`GET …/commits/{sha}/pull`). Der Diff des Pull Requests taugt dafür nicht: Er zählt mit, was am Ziel schon da war, etwa bei
 aufeinander aufbauenden Pull Requests. Nur der Inhalt von Binärdateien kommt aus ihm (`withBinaries`).
 
 Jeder Diff wird umgedreht (`src/lib/reverse-patch.ts`) und geht als eigener Commit an `POST …/diffpatch`, auf einen neuen
-Branch `revert-<Nummer>` am Ziel; daraus entsteht der Pull Request. Scheitert einer, verschwindet der Branch wieder. Gibt
+Branch `revert-<Nummer>` am Ziel; daraus entsteht der Pull Request. Scheitert einer, verschwindet der Branch wieder;
+verhindert das eine Schutzregel, sagt es die Meldung. Gibt
 es den Branch schon, führt Verzweigt zum offenen Pull Request dazu oder nimmt `revert-<Nummer>-2`. Forgejo wendet
 Patches mit `--whitespace=fix` an und änderte wiederhergestellte Zeilen mit Leerzeichen am Ende, einsamem CRLF und
 Ähnlichem still. Solche Diffs, Submodule und Text ohne UTF-8 lehnt Verzweigt vorher ab und verweist auf die Seite des

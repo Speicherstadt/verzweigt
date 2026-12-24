@@ -137,10 +137,8 @@ export function MarkdownEditor({
           // biome-ignore lint/a11y/noAutofocus: nur nach einem Klick auf „Bearbeiten“
           autoFocus={autoFocus}
           onChange={(event) => onChange(event.target.value)}
-          // Auch beim Bewegen des Cursors; während einer IME-Eingabe bleibt es still
-          onSelect={(event) => {
-            if (!(event.nativeEvent as InputEvent).isComposing) mentions.update();
-          }}
+          // Auch beim Bewegen des Cursors
+          onSelect={mentions.update}
           onBlur={mentions.close}
           onScroll={mentions.close}
           {...mentions.fieldProps}

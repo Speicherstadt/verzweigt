@@ -23,6 +23,13 @@ describe("mergedCommits", () => {
     expect(mergedCommits([commit("r3", "three", "r1"), r1, main], own)).toEqual(["r3", "r1"]);
   });
 
+  it("nimmt bei Rebase alle, auch wenn der letzte schon am Ziel war oder eine Vorlage seine Nachricht ersetzt", () => {
+    const [r2, r1] = [commit("r2", "two", "r1"), commit("r1", "one", "main")];
+    expect(mergedCommits([r2, r1, main], own)).toEqual(["r2", "r1"]);
+    const templated = { ...commit("r3", "Title\n\nReviewed", "r2"), date: "date of three" };
+    expect(mergedCommits([templated, r2, r1, main], own)).toEqual(["r3", "r2", "r1"]);
+  });
+
   it("nimmt bei Fast-forward dieselben Commits und gibt bei einem Merge darunter auf", () => {
     expect(mergedCommits([...own, main], own)).toEqual(["p3", "p2", "p1"]);
     const merged = [commit("p2", "Merge main", "p1", "main"), commit("p1", "one", "base")];

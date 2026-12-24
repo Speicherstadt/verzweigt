@@ -22,6 +22,7 @@ const FAILURE_TEXT: Record<RevertFailure, () => string> = {
   open: m.revert_failed_open,
   forbidden: m.revert_failed_forbidden,
   base_missing: m.revert_failed_base_missing,
+  partial: m.revert_failed_partial,
   not_merged: m.revert_failed_not_merged,
   pull_failed: m.revert_failed_pull,
   unknown: m.revert_failed_unknown,
@@ -70,7 +71,11 @@ export function RevertRow({ owner, repo, page }: { owner: string; repo: string; 
                 #{failure.number}
               </Link>
             ) : null}
-            {failure?.branch ? (
+            {failure?.branch && failure.reason === "partial" ? (
+              <Link to="/$owner/$repo/branches" params={{ owner, repo }} className="underline">
+                {failure.branch}
+              </Link>
+            ) : failure?.branch ? (
               <Link
                 to="/$owner/$repo/compare/$"
                 params={{ owner, repo, _splat: compareSplat(base.ref, failure.branch) }}

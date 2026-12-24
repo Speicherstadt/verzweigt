@@ -1,14 +1,35 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { cn } from "~/lib/cn.ts";
 import { m } from "~/paraglide/messages.js";
 import type { Suggestion } from "~/queries/mentions.ts";
 import { Avatar } from "./Avatar.tsx";
 import { IssueStateIcon } from "./IssueBits.tsx";
 
-/** So breit ist die Liste höchstens (w-72) */
-const WIDTH_REM = 18;
+const MAX_HEIGHT = 256;
+/** Abstand zur Zeile und zum Rand des Fensters */
+const GAP = 4;
+/** Höhe der Zeile mit dem Cursor (text-sm), über ihr beginnt eine Liste nach oben */
+const LINE = 20;
 
-/** Die Vorschläge unter der Zeile mit dem Cursor; Fokus und Tasten bleiben im Textfeld (useMentions) */
+/** Stellt die Liste unter die Zeile, oder darüber, wenn dort mehr Platz ist; `position` zählt ab der Ecke des Felds */
+function place(list: HTMLElement, position: { top: number; left: number }) {
+  const field = list.parentElement?.getBoundingClientRect();
+  if (!field) return;
+  const line = field.top + position.top;
+  const height = window.visualViewport?.height ?? window.innerHeight;
+  const below = height - line - 2 * GAP;
+  const above = line - LINE - 2 * GAP;
+  const up = below < Math.min(list.scrollHeight, MAX_HEIGHT) && above > below;
+  const left = Math.min(field.left + position.left, field.right - list.offsetWidth);
+  Object.assign(list.style, {
+    maxHeight: `${Math.min(MAX_HEIGHT, up ? above : below)}px`,
+    top: up ? "auto" : `${line + GAP}px`,
+    bottom: up ? `${window.innerHeight - line + LINE + GAP}px` : "auto",
+    left: `${Math.max(left, field.left)}px`,
+  });
+}
+
+/** Die Vorschläge an der Zeile mit dem Cursor; Fokus und Tasten bleiben im Textfeld (useMentions) */
 export function MentionList({
   id,
   items,
@@ -27,6 +48,20 @@ export function MentionList({
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
   }, [index]);
+  // Im „top layer“ schneidet kein Dialog sie ab; dafür wandert sie beim Scrollen nicht von selbst mit
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element || !position) return;
+    if (!element.matches(":popover-open")) element.showPopover();
+    const update = () => place(element, position);
+    update();
+    window.addEventListener("scroll", update, { capture: true, passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, { capture: true });
+      window.removeEventListener("resize", update);
+    };
+  });
   return (
     <>
       <span role="status" className="sr-only">
@@ -38,8 +73,8 @@ export function MentionList({
           id={id}
           role="listbox"
           aria-label={m.mentions_label()}
-          style={{ top: position.top + 4, left: `max(0px, min(${position.left}px, 100% - ${WIDTH_REM}rem))` }}
-          className="absolute z-20 max-h-64 w-72 max-w-full overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-popover"
+          popover="manual"
+          className="fixed inset-auto m-0 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-border bg-surface p-1 text-foreground shadow-popover"
         >
           {items.map(({ insert, person, issue }, at) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: Die Tasten behandelt das Textfeld
@@ -52,7 +87,7 @@ export function MentionList({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onChoose(at)}
               className={cn(
-                "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted",
+                "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm",
                 at === index && "bg-muted",
               )}
             >

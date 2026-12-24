@@ -10,13 +10,14 @@ export type RevertFailure =
   | "open"
   | "forbidden"
   | "base_missing"
+  | "partial"
   | "not_merged"
   | "too_large"
   | "pull_failed"
   | "unknown";
 
 /**
- * `branch` steht dabei, wenn er schon da ist und nur der Pull Request fehlt; `number`, wenn einer dazu noch offen ist;
+ * `branch` steht dabei, wenn er schon da ist und nur der Pull Request fehlt oder wenn er unvollständig liegen blieb; `number`, wenn einer dazu noch offen ist;
  * `sha` ist der gemergte Commit, den Forgejo selbst zurücknehmen kann.
  */
 export type RevertResult =

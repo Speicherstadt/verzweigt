@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { type KeyboardEvent, type RefObject, useEffect, useId, useState } from "react";
+import { type KeyboardEvent, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { type MentionToken, mentionAt } from "~/lib/mention-token.ts";
-import { mentionsQuery } from "~/queries/mentions.ts";
+import { mentionsQuery, type Suggestion } from "~/queries/mentions.ts";
 import { caretPosition } from "./caret-position.ts";
 
 /** Wartezeit nach dem Tippen, bevor Verzweigt Vorschläge holt */
@@ -28,26 +28,30 @@ export function useMentions({
   const [open, setOpen] = useState<Open | null>(null);
   const [asked, setAsked] = useState<MentionToken | null>(null);
   const [active, setActive] = useState(0);
+  const composing = useRef(false);
   useEffect(() => {
     const timer = setTimeout(() => setAsked(open), open ? DELAY_MS : 0);
     return () => clearTimeout(timer);
   }, [open]);
   const current = open && asked && open.kind === asked.kind && open.start === asked.start ? asked : null;
-  const { data } = useQuery({
+  const { data, isPlaceholderData } = useQuery({
     ...mentionsQuery({ owner, repo, kind: current?.kind ?? "person", query: current?.query ?? "" }),
     enabled: current !== null,
     placeholderData: (previous, query) =>
       // Beim Weitertippen bleibt die alte Liste stehen, nicht aber die Personen unter einem neuen „#“
       query?.queryKey[3] === current?.kind ? keepPreviousData(previous) : undefined,
   });
-  const items = (current && data) || [];
+  /** Solange die Antwort zum jetzigen Text fehlt, steht die alte Liste nur da; Enter setzte sonst etwas Falsches ein */
+  const fresh = !isPlaceholderData && current?.query === open?.query;
+  const isWritten = (item: Suggestion) => item.insert.slice(1).toLowerCase() === open?.query.toLowerCase();
+  const items = ((current && data) || []).toSorted((a, b) => Number(isWritten(b)) - Number(isWritten(a)));
   const index = Math.min(active, items.length - 1);
   const close = () => setOpen(null);
 
   /** Nach jeder Eingabe und Bewegung des Cursors */
   const update = () => {
     const element = field.current;
-    if (!enabled || !element) return;
+    if (!enabled || !element || composing.current) return;
     const token =
       element.selectionStart === element.selectionEnd ? mentionAt(element.value, element.selectionStart) : null;
     if (token?.start !== open?.start || token?.query !== open?.query) setActive(0);
@@ -70,11 +74,12 @@ export function useMentions({
     const item = items[index];
     if (!open || !item || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return false;
     // Schon ausgeschrieben: Enter macht dann eine neue Zeile
-    const written = item.insert.slice(1).toLowerCase() === open.query.toLowerCase();
+    // Eine Nummer meint sich selbst, auch wenn ein anderes Issue sie im Titel hat: Das wählen erst die Pfeiltasten
+    const written = isWritten(item) || (open.kind === "issue" && index === 0 && /^\d+$/.test(open.query));
     if (event.key === "ArrowDown") setActive((index + 1) % items.length);
     else if (event.key === "ArrowUp") setActive((index - 1 + items.length) % items.length);
     else if (event.key === "Escape") close();
-    else if ((event.key === "Enter" || event.key === "Tab") && !written && !event.shiftKey) choose(index);
+    else if ((event.key === "Enter" || event.key === "Tab") && fresh && !written && !event.shiftKey) choose(index);
     else return false;
     event.preventDefault();
     return true;
@@ -91,6 +96,15 @@ export function useMentions({
     close,
     onKeyDown,
     fieldProps: {
+      // Während einer IME-Eingabe still; das Ereignis der Auswahl sagt nicht in jedem Fall, dass eine läuft
+      onCompositionStart: () => {
+        composing.current = true;
+        close();
+      },
+      onCompositionEnd: () => {
+        composing.current = false;
+        update();
+      },
       "aria-autocomplete": enabled ? ("list" as const) : undefined,
       "aria-controls": shown ? listId : undefined,
       "aria-activedescendant": shown ? `${listId}-${index}` : undefined,

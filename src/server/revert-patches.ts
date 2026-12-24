@@ -23,9 +23,10 @@ const toCommitRef = (commit: components["schemas"]["Commit"]): CommitRef => ({
 /** Ein Diff als Text; null über MAX_DIFF_BYTES */
 const loadText = async (path: string) => readCapped(bodyLines(unwrap(await fetchRaw(path))), MAX_DIFF_BYTES);
 
+type RepoPath = { owner: string; repo: string };
+
 /** Die Commits, die der Merge auf den Ziel-Branch gebracht hat, neueste zuerst */
-async function loadMerged(owner: string, repo: string, number: number, sha: string): Promise<string[] | null> {
-  const path = { owner, repo };
+async function loadMerged(path: RepoPath, number: number, sha: string, base: string): Promise<string[] | null> {
   const query = { limit: MAX_COMMITS + 1, files: false, verification: false };
   const [history, own] = await Promise.all([
     call(() =>
@@ -37,7 +38,25 @@ async function loadMerged(owner: string, repo: string, number: number, sha: stri
       }),
     ),
   ]);
-  return mergedCommits(unwrap(history).map(toCommitRef), unwrap(own).map(toCommitRef));
+  const merged = mergedCommits(unwrap(history).map(toCommitRef), unwrap(own).map(toCommitRef));
+  if (!merged || merged.length < 2 || merged.length > MAX_COMMITS) return merged;
+  // Bauten zwei Pull Requests aufeinander auf, stehen die Commits des früheren in beiden; ab dessen Merge gehören sie ihm
+  const pulls = await Promise.all(
+    merged
+      .slice(1)
+      .map((commit) =>
+        call(() =>
+          forgejo().GET("/repos/{owner}/{repo}/commits/{sha}/pull", { params: { path: { ...path, sha: commit } } }),
+        ),
+      ),
+  );
+  // Nur „keiner“ zählt als Nein; bei jedem anderen Fehler nähme das Zurücknehmen sonst still zu viel mit
+  const earlier = pulls.findIndex((result) => {
+    if (!result.ok && result.error === "not_found") return false;
+    const pull = unwrap(result);
+    return pull.merged && pull.base?.ref === base;
+  });
+  return earlier < 0 ? merged : merged.slice(0, earlier + 1);
 }
 
 /**
@@ -46,13 +65,13 @@ async function loadMerged(owner: string, repo: string, number: number, sha: stri
  * dieser aufbaut. Aus ihm kommt nur der Inhalt der Binärdateien, der im Diff eines Commits fehlt.
  */
 export async function loadReversed(
-  owner: string,
-  repo: string,
+  path: RepoPath,
   number: number,
   sha: string,
+  target: string,
 ): Promise<{ ok: true; patches: string[] } | Failure> {
-  const base = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-  const commits = await loadMerged(owner, repo, number, sha);
+  const base = `/repos/${encodeURIComponent(path.owner)}/${encodeURIComponent(path.repo)}`;
+  const commits = await loadMerged(path, number, sha, target);
   if (!commits) return { ok: false, reason: "unsupported" };
   if (commits.length > MAX_COMMITS) return { ok: false, reason: "too_large" };
   const [whole, ...diffs] = await Promise.all([

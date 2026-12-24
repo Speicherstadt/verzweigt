@@ -29,10 +29,10 @@ export const revertPull = createServerFn({ method: "POST" })
     );
     const sha = pull.merge_commit_sha ?? "";
     if (!pull.merged || !sha) return { ok: false, reason: "not_merged" };
-    const reversed = await loadReversed(owner, repo, number, sha);
+    const base = pull.base?.ref ?? "";
+    const reversed = await loadReversed(path, number, sha, base);
     if (!reversed.ok) return { ...reversed, sha };
 
-    const base = pull.base?.ref ?? "";
     const title = revertTitle(pull.title ?? "");
     for (const attempt of Array.from({ length: MAX_ATTEMPTS }, (_, index) => index + 1)) {
       const branch = revertBranch(number, attempt);
@@ -48,6 +48,7 @@ export const revertPull = createServerFn({ method: "POST" })
         if (earlier.open) return { ok: false, reason: "open", number: earlier.number };
         continue;
       }
+      if (failure === "partial") return { ok: false, reason: "partial", branch };
       if (failure) return { ok: false, reason: failure, sha };
       const created = await call(() =>
         forgejo().POST("/repos/{owner}/{repo}/pulls", {

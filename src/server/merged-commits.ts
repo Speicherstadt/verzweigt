@@ -16,12 +16,14 @@ export function mergedCommits(history: CommitRef[], own: CommitRef[]): string[] 
   const [tip] = history;
   if (!tip) return null;
   const forwarded = tip.sha === own[0]?.sha;
-  if (!forwarded && (tip.parents.length > 1 || !isSame(tip, own[0]))) return [tip.sha];
+  // Nur die Zeit: Die Nachricht des letzten ersetzt eine REBASE_TEMPLATE.md, und er selbst kann schon am Ziel gewesen sein
+  const first = own.findIndex((commit) => commit.date === tip.date);
+  if (!forwarded && (tip.parents.length > 1 || first < 0)) return [tip.sha];
   if (forwarded && own.some((commit) => commit.parents.length > 1)) return null;
-  const range: CommitRef[] = [];
-  const left = { at: 0 };
-  for (const commit of history) {
-    if (range.length > 0 && range.at(-1)?.parents[0] !== commit.sha) break;
+  const range: CommitRef[] = [tip];
+  const left = { at: first + 1 };
+  for (const commit of history.slice(1)) {
+    if (range.at(-1)?.parents[0] !== commit.sha) break;
     const at = own.findIndex((candidate, index) => index >= left.at && isSame(commit, candidate));
     if (at < 0) break;
     if (commit.parents.length > 1) return null;

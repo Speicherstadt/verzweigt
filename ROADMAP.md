@@ -57,6 +57,7 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 - Merge-Varianten (Merge, Rebase, Squash, Fast-forward), Branch danach löschen
 - Reviews anfordern und Anfragen zurücknehmen, umgesetzt für Personen; Teams nennt `GET …/reviewers` nicht
 - Hinweise auf Konflikte
+- Vorschläge für `@Personen` und `#Issues` im Editor
 - Gemergte Pull Requests zurücknehmen: ein neuer Pull Request mit den umgekehrten Änderungen
 - Pull Requests anlegen aus dem Vergleich zweier Branches, Titel und Beschreibung bearbeiten (Phase 7, Punkt 2); Köpfe
   aus Forks noch nicht
