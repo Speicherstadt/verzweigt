@@ -5,6 +5,7 @@ import {
   type FileResult,
   filePath,
   type NewFileTarget,
+  PATH_MAX_LENGTH,
   SAVE_MAX_LENGTH,
   withLineEnding,
 } from "../../lib/file-edit.ts";
@@ -23,14 +24,14 @@ import { unwrap } from "./shared.ts";
  */
 
 /** Wie eingetippt; `filePath` räumt auf, außer es ist der Pfad der geöffneten Datei */
-const typedPath = z.string().max(1000);
+const typedPath = z.string().max(PATH_MAX_LENGTH);
 
 /** Pfad einer Datei, die es gibt: nie umschreiben, sonst träfe der Commit eine andere */
 const existingPath = z
   .string()
   .min(1)
-  .max(4096)
-  .refine((value) => !hasDotSegment(value));
+  .max(PATH_MAX_LENGTH)
+  .refine((value) => !hasDotSegment(value) && !value.endsWith("/"));
 
 const commitSchema = z.object({
   owner: slugSchema,

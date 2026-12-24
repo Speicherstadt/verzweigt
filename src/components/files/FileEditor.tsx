@@ -1,6 +1,13 @@
 import { Link, useHydrated } from "@tanstack/react-router";
-import { useState } from "react";
-import { defaultMessage, type FileResult, filePath, type LineEnding, SAVE_MAX_LENGTH } from "~/lib/file-edit.ts";
+import { useEffect, useRef, useState } from "react";
+import {
+  defaultMessage,
+  type FileResult,
+  filePath,
+  type LineEnding,
+  PATH_MAX_LENGTH,
+  SAVE_MAX_LENGTH,
+} from "~/lib/file-edit.ts";
 import { joinSplat } from "~/lib/paths.ts";
 import { m } from "~/paraglide/messages.js";
 import { createFile, updateFile } from "~/server/fns/file-edit.ts";
@@ -46,10 +53,16 @@ export function FileEditor({
     return file ? updateFile({ data: { ...data, from: file.path, sha: file.sha } }) : createFile({ data });
   };
   const { commit, pending, error } = useFileCommit({ owner, repo, branch }, save, guard);
+  const pathField = useRef<HTMLInputElement>(null);
+  // Neue Datei: Der Name kommt hinter den vorbelegten Ordner, der Cursor stünde sonst davor
+  useEffect(() => {
+    if (!file) pathField.current?.setSelectionRange(initialPath.length, initialPath.length);
+  }, [file, initialPath]);
   const splat = joinSplat(branch, file?.path ?? dir);
   return (
     <>
       <TextField
+        ref={pathField}
         label={m.file_path()}
         value={path}
         error={path !== initialPath && target === null && !path.endsWith("/") ? m.file_failed_path() : null}
@@ -57,7 +70,7 @@ export function FileEditor({
         autoComplete="off"
         spellCheck={false}
         readOnly={readOnly}
-        maxLength={1000}
+        maxLength={PATH_MAX_LENGTH}
         onChange={(event) => setPath(event.target.value)}
       />
       {MARKDOWN.test(path) ? (

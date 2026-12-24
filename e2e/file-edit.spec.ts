@@ -147,6 +147,31 @@ test.describe("als alice", () => {
     });
   });
 
+  test("ein Ordner mit Leerzeichen am Anfang bleibt beim Anlegen und Umbenennen derselbe", async ({ page }) => {
+    await withRepo("edit-folder", async (name, repo) => {
+      const files = [{ operation: "create", path: " docs/a.txt", content: b64("a\n") }];
+      await admin("POST", `${repo}/contents`, { files, message: "Add folder" });
+      await page.goto(`/${SEED.user}/${name}/edit/main/%20docs/a.txt`);
+      await page.getByRole("textbox", { name: "Path" }).fill(" docs/b.txt");
+      await commit(page);
+      await expect(page).toHaveURL(/b\.txt$/);
+      await page.goto(`/${SEED.user}/${name}/new/main/%20docs`);
+      await page.getByRole("textbox", { name: "Path" }).pressSequentially("c.txt");
+      await content(page).fill("c\n");
+      await commit(page);
+      await expect(page).toHaveURL(/c\.txt$/);
+      const { tree } = await admin<{ tree: { path: string; type: string }[] }>(
+        "GET",
+        `${repo}/git/trees/main?recursive=true`,
+      );
+      expect(tree.filter((entry) => entry.type === "blob").map((entry) => entry.path)).toEqual([
+        " docs/b.txt",
+        " docs/c.txt",
+        "README.md",
+      ]);
+    });
+  });
+
   test("die letzte Datei gelöscht: leerer Ordner statt „nicht gefunden“", async ({ page }) => {
     await withRepo("edit-last", async (name) => {
       await page.goto(`/${SEED.user}/${name}/delete/main/README.md`);
@@ -220,6 +245,7 @@ test.describe("als alice", () => {
       });
       await page.goto(`/${SEED.user}/${name}/edit/main/README.md`, { waitUntil: "commit" });
       await expect(content(page)).not.toBeEditable();
+      await expect(page.getByRole("radio", { name: /new branch/ })).toBeDisabled();
       gate.resolve();
       await expect(content(page)).toBeEditable();
       await content(page).fill("typed\n");

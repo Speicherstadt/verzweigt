@@ -18,13 +18,18 @@ describe("Zeilenenden", () => {
 });
 
 it("filePath nimmt nur Pfade im Repo", () => {
-  expect(filePath(" /docs//a.md ")).toBe("docs/a.md");
-  for (const path of ["", "/", "docs/", "../a", "a/../b", "a/%2e%2e/b", "."]) expect(filePath(path), path).toBeNull();
+  expect(filePath("/docs//a.md ")).toBe("docs/a.md");
+  for (const path of ["", " ", "/", "docs/", "docs/ ", "docs/ .. ", "../a", "a/../b", "a/%2e%2e/b", "."])
+    expect(filePath(path), path).toBeNull();
 });
 
 it("filePath lässt den Pfad der geöffneten Datei unverändert", () => {
   expect(filePath("docs/ a.txt ", "docs/ a.txt ")).toBe("docs/ a.txt ");
   expect(filePath(" a.txt", "a.txt")).toBe("a.txt");
+});
+
+it("filePath lässt Ordner mit Leerzeichen am Rand unverändert", () => {
+  expect(filePath(" docs/ b.txt ")).toBe(" docs/b.txt");
 });
 
 it("patchBranch nimmt die nächste freie Zahl", () => {

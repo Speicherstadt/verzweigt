@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { isDueDay, issueDueToApi } from "../../lib/due-date.ts";
-import { SAVE_MAX_LENGTH } from "../../lib/file-edit.ts";
+import { EDIT_MAX_BYTES, PATH_MAX_LENGTH } from "../../lib/file-edit.ts";
 import type { Person } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, callNoContent, forgejo } from "../forgejo/client.ts";
@@ -178,9 +178,9 @@ export const previewMarkdown = createServerFn({ method: "POST" })
   .validator(
     repoSchema.extend({
       // Auch ganze Dateien, nicht nur Kommentare
-      text: z.string().max(SAVE_MAX_LENGTH),
+      text: z.string().max(EDIT_MAX_BYTES),
       ref: z.string().max(255).optional(),
-      path: z.string().max(1000).optional(),
+      path: z.string().max(PATH_MAX_LENGTH).optional(),
     }),
   )
   .handler(async ({ data }): Promise<string> => {

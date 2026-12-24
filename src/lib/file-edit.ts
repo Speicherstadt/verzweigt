@@ -59,15 +59,20 @@ export const withLineEnding = (text: string, eol: LineEnding): string => {
 };
 
 /**
- * Eingetippter Pfad ohne Leerraum am Rand und überflüssige Schrägstriche; null, wenn Git ihn nicht kennt. Der Pfad
- * der geöffneten Datei (`current`) bleibt, wie er ist: Git erlaubt Leerzeichen am Rand, „ a.txt“ und „a.txt“ sind zwei
- * Dateien.
+ * Eingetippter Pfad ohne überflüssige Schrägstriche und ohne Leerraum um den Dateinamen; null, wenn Git ihn nicht
+ * kennt. Ordner bleiben, wie sie sind, ebenso der Pfad der geöffneten Datei (`current`): Git erlaubt Leerzeichen am
+ * Rand, „ docs“ und „docs“ sind zwei Ordner.
  */
 export function filePath(input: string, current?: string): string | null {
   if (input === current) return input;
-  const path = normalizePath(input.trim());
-  return path === "" || input.trim().endsWith("/") || hasDotSegment(path) ? null : path;
+  const path = normalizePath(input);
+  const name = path.slice(path.lastIndexOf("/") + 1).trim();
+  const trimmed = path.slice(0, path.lastIndexOf("/") + 1) + name;
+  return name === "" || input.trimEnd().endsWith("/") || hasDotSegment(trimmed) ? null : trimmed;
 }
+
+/** Längster Pfad, den Verzweigt annimmt (PATH_MAX unter Linux) */
+export const PATH_MAX_LENGTH = 4096;
 
 /** Vorschlag für einen neuen Branch wie in Forgejo: `login-patch-1`, die nächste freie Zahl */
 export function patchBranch(login: string, taken: string[]): string {

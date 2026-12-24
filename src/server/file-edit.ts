@@ -109,9 +109,11 @@ export async function fileStillAt(
 
 /** Der nächste Ordner, den es nach dem Löschen noch gibt; Git kennt keine leeren */
 export async function remainingFolder(owner: string, repo: string, branch: string, path: string): Promise<string> {
-  const parent = parentPath(path);
-  if (!parent || (await listFolder(owner, repo, branch, parent)).ok) return parent;
-  return remainingFolder(owner, repo, branch, parent);
+  const head = await loadBranch(owner, repo, branch);
+  const commit = head.ok ? (head.data.commit?.id ?? branch) : branch;
+  const existing = async (folder: string): Promise<string> =>
+    !folder || (await listFolder(owner, repo, commit, folder)).ok ? folder : existing(parentPath(folder));
+  return existing(parentPath(path));
 }
 
 /** Grund einer Ablehnung, gemessen an Forgejo 17.0.5 */

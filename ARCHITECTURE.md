@@ -187,7 +187,8 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
 - **Konflikte**: Beim Ändern vergleicht Forgejo die `sha` (409), beim Löschen übergeht es sie. Verzweigt fragt deshalb
   vor beidem nach dem Stand der Datei (`fileStillAt`); zwischen Frage und Löschen bleibt ein kurzer Moment.
   Gelesen wird über den Kopf-Commit des Branches: Heißt ein Tag gleich, nähme Forgejo bei `?ref=` den Tag.
-- **Pfade** der geöffneten Datei gehen unverändert zurück; nur neu eingetippte räumt `filePath` auf. ` a.txt` und
+- **Pfade** der geöffneten Datei gehen unverändert zurück; nur neu eingetippte räumt `filePath` auf,
+  ohne die Ordner darin zu ändern. ` a.txt` und
   `a.txt` sind für Git zwei Dateien.
 - **Unverändert zurückschreiben**: Ein Textfeld kennt nur `\n`. Verzweigt merkt sich CRLF und stellt es wieder her;
   gemischte Zeilenenden, andere Kodierungen als UTF-8, Git LFS und mehr als 512 KB lassen sich nicht bearbeiten

@@ -53,7 +53,7 @@ export function CommitFields({
         type="radio"
         name={group}
         checked={direct === value}
-        disabled={!enabled}
+        disabled={!enabled || !hydrated}
         onChange={() => setDirect(value)}
         className="mt-0.5 size-4 shrink-0 accent-accent"
       />
