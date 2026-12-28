@@ -1,8 +1,8 @@
 ---
-title: "Mitwirken an Verzweigt: Branches, Prüfungen, Review"
+title: "Mitwirken: Branches, Prüfungen, Review"
 description: >-
-  Wie ein Beitrag zu Verzweigt entsteht: Aufgabe übernehmen, Branches, Titel und Commits, Arbeit mit KI-Agenten,
-  automatische Prüfungen, Issues, Beiträge annehmen und Review.
+  Wie ein Beitrag zu Verzweigt entsteht: Aufgabe übernehmen, Branches und Commits, KI-Agenten, automatische
+  Prüfungen, Issues und Review.
 ---
 
 <!-- Vorlage aus https://github.com/Speicherstadt/werkbank (vorlagen/mitwirken.md). -->

@@ -1,4 +1,5 @@
 ---
+title: Install with Docker, Compose or Podman
 description: Install Verzweigt with Docker, Docker Compose or a Podman Quadlet, behind a reverse proxy with HTTPS, on amd64 and arm64.
 ---
 

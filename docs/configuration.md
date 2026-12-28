@@ -1,4 +1,5 @@
 ---
+title: "Configuration: variables and sign-in"
 description: Configure Verzweigt with environment variables - Forgejo address, sign-in with Forgejo, Markdown render token, theme and port.
 ---
 
@@ -34,10 +35,17 @@ Forgejo issues access tokens for one hour; Verzweigt renews them in the backgrou
 the last visit (Forgejo's `REFRESH_TOKEN_EXPIRATION_TIME`, 730 hours by default; Verzweigt's cookie never lasts
 longer). Changing `SESSION_SECRET` signs everyone out.
 
+### Staying signed in on several devices
+
 Forgejo keeps one grant per account and application, and by default every sign-in or renewal invalidates the
 refresh tokens of that account's other sessions. Signing in on a second device therefore signs the first one out
-within an hour. To allow several devices, set this in Forgejo's `app.ini` (it makes stolen refresh tokens reusable,
-so weigh it):
+within an hour.
+
+!!! warning "`INVALIDATE_REFRESH_TOKENS = false` makes stolen refresh tokens reusable"
+
+    Weigh that before you set it.
+
+To allow several devices, set this in Forgejo's `app.ini`:
 
 ```ini
 [oauth2]
@@ -49,8 +57,10 @@ How the session is protected is in [Security](security.md#sign-in).
 ## Markdown rendering
 
 Forgejo renders Markdown only for signed-in clients. With a token Forgejo renders READMEs, release notes, issues and
-comments, so mentions, issue references, emoji and alert boxes look like in Forgejo (except references to an external
-issue tracker and bare commit hashes). Without a token Forgejo renders them for signed-in people with their own token,
+comments. Mentions, issue references, emoji and alert boxes then look like in Forgejo, except references to an
+external issue tracker and bare commit hashes.
+
+Without a token Forgejo renders them for signed-in people with their own token,
 and for visitors Verzweigt renders them itself (GitHub-flavoured Markdown), resolving links and images and showing
 alerts (`> [!NOTE]`) the way Forgejo does.
 
