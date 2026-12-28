@@ -1,5 +1,5 @@
 ---
-title: "Mitwirken an Verzweigt: Branches, Prüfungen, Review"
+title: "Mitwirken: Branches, Prüfungen, Review"
 description: >-
   Wie ein Beitrag zu Verzweigt entsteht: Aufgabe übernehmen, Branches und Commits, KI-Agenten, automatische
   Prüfungen, Issues und Review.
