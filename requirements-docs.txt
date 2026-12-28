@@ -1,2 +1,0 @@
-# Baut die Doku-Website aus docs/ (mkdocs.yml, .github/workflows/docs.yml); Renovate hält die Version aktuell
-zensical==0.1.4

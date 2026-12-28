@@ -16,7 +16,7 @@ One container, built only on the Forgejo API. No database, no plugin, no fork. M
 [![CI](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/verzweigt/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Speicherstadt/verzweigt?logo=github&label=release)](https://github.com/Speicherstadt/verzweigt/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue)](LICENSE)
-[![Docs](https://img.shields.io/badge/Docs-speicherstadt.org-4f46e5?logo=zensical&logoColor=white)](https://speicherstadt.org/verzweigt/)
+[![Docs](https://img.shields.io/badge/Docs-speicherstadt.org-4f46e5?logo=astro&logoColor=white)](https://speicherstadt.org/verzweigt/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/tristanteu/verzweigt?logo=docker&logoColor=white)](https://hub.docker.com/r/tristanteu/verzweigt)
 
 [Why?](#why-verzweigt) •

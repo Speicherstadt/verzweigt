@@ -121,17 +121,19 @@ Prüfungen.
 
 ## Doku-Website
 
-Die Seiten in `docs/` sind zugleich die Website unter <https://speicherstadt.github.io/verzweigt/>, gebaut mit
-[Zensical](https://zensical.org) nach `mkdocs.yml`. Die Seiten für Nutzerinnen und Nutzer sind englisch, die für
-Mitwirkende (diese und `mitwirken.md`) deutsch; jede Seite braucht `description:` im Front Matter, und Links aus
-`docs/` heraus gehen als volle Adresse auf GitHub. Vorschau mit Python 3:
+Die Seiten in `docs/` sind zugleich die Website unter <https://speicherstadt.org/verzweigt/>, gebaut aus
+`website/` mit Astro Starlight und [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine). Die Seiten für
+Nutzerinnen und Nutzer sind englisch, die für Mitwirkende (diese und `mitwirken.md`) deutsch; jede Seite braucht
+`description:` im Front Matter und einen Eintrag im Menü (`website/src/nav.ts`), Links aus `docs/` heraus gehen als
+volle Adresse auf GitHub. Vorschau:
 
 ```sh
-pip install -r requirements-docs.txt
-zensical serve
+cd website && bun install && bun run dev
 ```
 
-Der Workflow `docs.yml` baut in jedem Pull Request, der `docs/` berührt, mit `--strict` (kaputte Links und Anker) und veröffentlicht nach dem Merge auf GitHub Pages.
+Der Workflow `docs.yml` baut und prüft die Website in jedem Pull Request, der `docs/` oder `website/` berührt, und
+veröffentlicht sie nach dem Merge auf GitHub Pages; vorab lokal mit `bun run build && bun run typecheck &&
+bun run check:dist` in `website/`.
 
 ## Release
 
