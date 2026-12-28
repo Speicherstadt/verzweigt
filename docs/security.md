@@ -1,6 +1,6 @@
 ---
 title: "Security: untrusted content and sign-in"
-description: How Verzweigt protects visitors and your Forgejo - encrypted sessions, strict Content Security Policy, sandboxed raw files, safe Markdown.
+description: How Verzweigt protects visitors and your Forgejo - encrypted sessions, strict Content Security Policy, sandboxed raw files, sanitised Markdown.
 ---
 
 # Security
@@ -8,9 +8,11 @@ description: How Verzweigt protects visitors and your Forgejo - encrypted sessio
 Verzweigt shows content that anyone can push to a repository, so it treats every file, README and release note as
 untrusted.
 
-- **The browser never talks to Forgejo**, except to sign in on Forgejo's own page.
+- **The browser never talks to Forgejo**, except to sign in on Forgejo's own page and to download the
+  source code archive (ZIP, tar.gz) of a release.
     - Pages, raw files (`/owner/repo/raw/…`), release assets (`/owner/repo/releases/…/assets/…`, always as a
       download) and avatars (`/api/avatar`) all come from Verzweigt; avatars only from the configured instance.
+    - External release assets are links to where they are stored.
     - Images that a README embeds from other sites (badges) load directly from there.
 - **Strict Content Security Policy.** Scripts run only with the nonce of the request; no inline handlers, no frames
   (`frame-ancestors 'none'`), no plugins.

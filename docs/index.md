@@ -50,8 +50,8 @@ commit directly or as a pull request.
 
 ## See what is ready to merge
 
-Checks, conflicts, drafts and review state of every open pull request in one list. Review, approve and merge in
-Verzweigt.
+The pull request list of a repository shows checks, conflicts, drafts and review state. Signed in, you review,
+approve and merge in Verzweigt, as far as your rights go.
 
 [Pull requests](features.md#review-pull-requests)
 </div>
@@ -123,7 +123,7 @@ Commits by day, split and unified diffs, releases with attachments.
 <div markdown>
 **⚙️ Repository settings**
 
-Access, branch protection, webhooks, mirrors and Actions secrets.
+Access, branch protection, webhooks and mirrors.
 [Settings](features.md#manage-a-repository)
 </div>
 <div markdown>
@@ -135,7 +135,7 @@ Profile, members, teams, labels and webhooks.
 <div markdown>
 **🔒 Secure by design**
 
-The browser only talks to Verzweigt, except to sign in on Forgejo's page.
+The browser talks to Forgejo only to sign in and to download source code archives of releases.
 [Security](security.md)
 </div>
 </div>

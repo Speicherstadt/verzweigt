@@ -41,9 +41,9 @@ Forgejo keeps one grant per account and application, and by default every sign-i
 refresh tokens of that account's other sessions. Signing in on a second device therefore signs the first one out
 within an hour.
 
-!!! warning "This setting makes stolen refresh tokens reusable"
+!!! warning "`INVALIDATE_REFRESH_TOKENS = false` makes stolen refresh tokens reusable"
 
-    Weigh that before you change it.
+    Weigh that before you set it.
 
 To allow several devices, set this in Forgejo's `app.ini`:
 

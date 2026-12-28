@@ -20,6 +20,7 @@ Jump to: [Code](#browse-code) · [Issues](#work-on-issues) · [Pull requests](#r
 - **Fork** a repository into your account or an organisation from its list of forks.
 - **Sync a fork:** when its default branch is behind the source, the overview shows by how many commits and syncs it
   with one click. Forgejo can only do that while the branch has no commits of its own.
+- **Command palette** (⌘K / Ctrl+K): search repositories, jump to pages and switch between light and dark.
 
 ## Browse code
 
@@ -32,7 +33,6 @@ Jump to: [Code](#browse-code) · [Issues](#work-on-issues) · [Pull requests](#r
 - **READMEs** are rendered like in Forgejo.
 - **Shortcuts** on any page of a repository: `t` finds a file, `w` switches branch or tag, `?` lists the shortcuts.
   Single-key shortcuts can be turned off under Preferences.
-- **Command palette** to find anything: ⌘K / Ctrl+K.
 
 ## Edit files
 
@@ -50,7 +50,8 @@ Commit to the branch or to a new one that becomes a pull request.
 - **Releases** with notes and attachments.
 - **Manage releases** with write access: create one from a new or existing tag, as a draft or published; edit and
   delete it.
-- **Assets:** with write access, upload, rename and delete them. Downloads go through Verzweigt.
+- **Assets:** with write access, upload, rename and delete them. Asset downloads go through Verzweigt; external assets are links.
+- **Source code archives** (ZIP, tar.gz) of a published release come directly from Forgejo.
 
 ## Sign in with Forgejo
 
@@ -100,7 +101,7 @@ The list shows checks, conflicts, drafts and the review state of every open pull
 
 ### Pull request inbox
 
-**Pull requests** in the sidebar opens an inbox with the pull requests of all repositories: those whose review is
+Signed in, **Pull requests** in the sidebar opens an inbox with the pull requests of all repositories: those whose review is
 requested from you, those you opened, or all open ones, limited to one owner if you like.
 
 Work through it with the keyboard: `j`/`k` to move, `Enter` to open, `o` to open in Forgejo, `?` for help.
@@ -161,7 +162,7 @@ As its admin you set:
 - **Push mirrors** to other servers, synced at an interval, on every push or on demand.
 - **Pull mirrors:** set the interval and sync now.
 
-### Actions secrets, variables and runners
+## Configure Forgejo Actions
 
 You configure Forgejo Actions for a repository (as its owner), an organization (as its owner) or yourself. Your own
 settings are in the account menu.
@@ -198,12 +199,12 @@ From the organization's page, owners:
   repositories.
 
 Members see the members and the teams and open their own teams. Everyone shows or hides their own membership on
-their profile. The Owners team cannot be changed or deleted.
+their profile. The Owners team’s settings cannot be changed, and it cannot be deleted.
 
 ### Rename or delete an organization
 
-In the danger zone of the profile, owners rename the organization (links with the old name redirect) or delete it,
-after typing its name. Forgejo deletes only an organization without repositories and packages.
+In the danger zone of the profile, owners rename or delete the organization, each after typing its name. After a
+rename, links with the old name redirect until someone else takes it. Forgejo deletes only an organization without repositories and packages.
 
 ## Connect coding agents
 

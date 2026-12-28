@@ -59,7 +59,7 @@ Die E2E-Tests starten `codeberg.org/forgejo/forgejo` in der Version aus `e2e/for
 `verzweigt-e2e-forgejo` (Port 3001), legen die Testdaten über die API an (`e2e/seed.ts`) und starten den gebauten
 Server auf Port 3100, dazu einen zweiten ohne Anmeldung und ohne Render-Token (Markdown mit `marked`) auf 3102.
 axe prüft jede Seite hell und dunkel auf dem Desktop und in Telefon-Breite (Projekte in `playwright.config.ts`).
-Welche Testdaten die Tests anlegen und wer sie liest, steht in
+Welche Testdaten die Tests anlegen, welche sie nur lesen dürfen und was ein neuer Test selbst anlegt, steht in
 [`docs/internals/testdaten.md`](https://github.com/Speicherstadt/verzweigt/blob/main/docs/internals/testdaten.md) auf GitHub.
 
 ### Wenn Listen-Tests fehlschlagen
@@ -91,11 +91,12 @@ Prüfungen.
 
 ## Doku-Website
 
-Die Seiten in `docs/` sind zugleich die Website unter <https://speicherstadt.org/verzweigt/>, gebaut aus
+Die Seiten direkt in `docs/` sind zugleich die Website unter <https://speicherstadt.org/verzweigt/>, gebaut aus
 `website/` mit Astro Starlight und [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine). Die Seiten für
 Nutzerinnen und Nutzer sind englisch, die für Mitwirkende (diese und `mitwirken.md`) deutsch; jede Seite braucht
 `description:` im Front Matter und einen Eintrag im Menü (`website/src/nav.ts`), Links aus `docs/` heraus gehen als
-volle Adresse auf GitHub. Vorschau:
+volle Adresse auf GitHub.
+Unterordner wie `docs/internals/` werden nicht veröffentlicht. Vorschau:
 
 ```sh
 cd website && bun install && bun run dev

@@ -82,7 +82,8 @@ description: The entry point to the Verzweigt docs - install and configure it, s
 Verzweigt reads repositories, code, commits, diffs, releases, issues, pull requests and Actions runs through the
 Forgejo API.
 
-The browser only talks to Verzweigt, except to sign in on Forgejo's page. Verzweigt talks to the Forgejo API on the
+The browser never talks to Forgejo, except to sign in on Forgejo's page and to download the source code archive of a
+release. Verzweigt talks to the Forgejo API on the
 server, renders the page and sends HTML.
 
 There is no database and no state: every setting is an environment variable. Details for the curious are in

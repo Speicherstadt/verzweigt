@@ -50,10 +50,10 @@ who does not want to give up a polished interface.
 - **Fast, even for big repositories**: rendered on the server, data prefetched on hover, virtualised lists for
   folders with thousands of files and diffs with hundreds of changed files.
 - **Designed for high-volume review**: an inbox across all repositories, the quick filters “Ready”, “Broken” and
-  “Waiting for me”, one-click approval, auto-merge when checks pass and keyboard shortcuts for everything (`⌘K`, `t`,
+  “Waiting for me”, one-click approval, auto-merge when checks pass and keyboard shortcuts (`⌘K`, `t`,
   `w`, `j`/`k`), for teams in which coding agents open many pull requests in parallel. A settings page connects
   Claude Code and other agents to your instance.
-- **Safe by default**: the browser never talks to Forgejo except to sign in, a strict Content Security Policy,
+- **Safe by default**: the browser talks to Forgejo only to sign in and to download release source archives; a strict Content Security Policy,
   sanitised Markdown and raw files in a sandbox ([Security](https://speicherstadt.org/verzweigt/security.html)).
 - **Nothing to operate**: one container, a few environment variables, no state to back up.
 
@@ -185,7 +185,8 @@ your instance. Verzweigt never sees the token.
 <details>
 <summary><b>Is it secure?</b></summary>
 
-Verzweigt shows content anyone can push, so it treats every file as untrusted: the browser only talks to Verzweigt,
+Verzweigt shows content anyone can push, so it treats every file as untrusted: the browser talks to Forgejo only to sign
+in and to download release source archives,
 scripts run only with the nonce of the request, raw files are served in a sandbox and HTML only as plain text,
 Markdown passes a sanitiser, and paths cannot leave the repository. Details in
 [Security](https://speicherstadt.org/verzweigt/security.html). There is no independent audit yet, but the code

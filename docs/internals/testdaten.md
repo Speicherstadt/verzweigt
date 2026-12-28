@@ -4,7 +4,7 @@ Interna zu [Entwicklung](../entwicklung.md), nicht Teil der Website.
 
 ## Forgejo Actions und Runner
 
-Für Forgejo Actions startet daneben ein Forgejo-Runner (`e2e/runner.ts`, Image und Version dort) als Container
+Für Forgejo Actions startet neben dem Forgejo-Container der E2E-Tests (`verzweigt-e2e-forgejo`) ein Forgejo-Runner (`e2e/runner.ts`, Image und Version dort) als Container
 `verzweigt-e2e-runner` im Netz des Forgejo-Containers. Er ist über die API für das Repo `acme/pipelines` registriert
 und führt dessen Workflows (`e2e/seed-actions.ts`) mit dem Executor `host` im eigenen Container aus, ohne Docker im
 Runner. `gated.yml` prüft dort jeden neuen Pull Request und wird erst grün, wenn er das Label `go` trägt; so läuft
