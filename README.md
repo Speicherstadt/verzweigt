@@ -203,7 +203,8 @@ proves, and a human merges. How that works is in [Contributing](docs/mitwirken.m
 
 ## Documentation
 
-Everything in detail, with search: **https://speicherstadt.org/verzweigt/**. To get started
+Everything in detail, with search: **https://speicherstadt.org/verzweigt/**. All
+[features](https://speicherstadt.org/verzweigt/features.html), to get started
 [Installation](https://speicherstadt.org/verzweigt/installation.html) and
 [Configuration](https://speicherstadt.org/verzweigt/configuration.html), for your own look
 [Themes](https://speicherstadt.org/verzweigt/themes.html), for the background

@@ -1,5 +1,6 @@
 ---
-description: How Verzweigt keeps visitors and your Forgejo safe - no browser access to Forgejo, encrypted sessions, strict Content Security Policy, sandboxed raw files, sanitised Markdown.
+title: "Security: untrusted content and sign-in"
+description: How Verzweigt protects visitors and your Forgejo - encrypted sessions, strict Content Security Policy, sandboxed raw files, safe Markdown.
 ---
 
 # Security

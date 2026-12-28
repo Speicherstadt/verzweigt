@@ -1,5 +1,6 @@
 ---
-description: Verzweigt ships the theme neutral in light and dark mode. How themes work and how to make your own.
+title: "Themes: light, dark and your own"
+description: Verzweigt ships the theme neutral in light and dark mode. How visitors pick a mode and how to add a theme of your own.
 ---
 
 # Themes
