@@ -1,4 +1,5 @@
 ---
+title: "Entwicklung: Start, Prüfungen, Release"
 description: >-
   Verzweigt entwickeln: Voraussetzungen, Start mit Forgejo und Testdaten, Prüfungen, API-Client, Konventionen,
   Doku-Website und Release (auf Deutsch).

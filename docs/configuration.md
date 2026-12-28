@@ -57,10 +57,8 @@ How the session is protected is in [Security](security.md#sign-in).
 ## Markdown rendering
 
 Forgejo renders Markdown only for signed-in clients. With a token Forgejo renders READMEs, release notes, issues and
-comments.
-
-Then mentions, issue references, emoji and alert boxes look like in Forgejo, except references to an external
-issue tracker and bare commit hashes.
+comments. Mentions, issue references, emoji and alert boxes then look like in Forgejo, except references to an
+external issue tracker and bare commit hashes.
 
 Without a token Forgejo renders them for signed-in people with their own token,
 and for visitors Verzweigt renders them itself (GitHub-flavoured Markdown), resolving links and images and showing
