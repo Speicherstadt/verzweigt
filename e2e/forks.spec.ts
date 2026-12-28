@@ -1,10 +1,11 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { api } from "./api.ts";
 import { ALICE_STATE, signIn } from "./auth.ts";
+import { destroy, forkList, form, syncNotice, world } from "./fork-world.ts";
 import { SEED } from "./seed.ts";
 import { addFile, FORKS } from "./seed-forks.ts";
 import { OPERATIONS } from "./seed-operations.ts";
-import { createUser, OTHER_PASSWORD } from "./seed-settings.ts";
+import { OTHER_PASSWORD } from "./seed-settings.ts";
 
 /**
  * Forks anlegen, auflisten und synchronisieren gegen das echte Forgejo. Die Forks aus e2e/seed-forks.ts lesen die
@@ -12,22 +13,6 @@ import { createUser, OTHER_PASSWORD } from "./seed-settings.ts";
  */
 
 const admin = api();
-
-const forkList = (page: Page) => page.getByRole("region", { name: "Forks", exact: true });
-const form = (page: Page) => page.getByRole("form", { name: "New fork" });
-const syncNotice = (page: Page) => page.getByRole("region", { name: "Fork and source" });
-
-type World = { owner: string; forker: string; orgs: string[]; source: string };
-
-/** Eine Person mit Quelle `source`, eine zweite, die forkt, und Organisationen der ersten mit der zweiten im Team */
-async function world(prefix: string, orgCount = 0): Promise<World> {
-  const owner = await createUser(admin, `${prefix}-owner`);
-  const forker = await createUser(admin, `${prefix}-forker`);
-  await admin("POST", `/admin/users/${owner}/repos`, { name: "source", auto_init: true, readme: "Default" });
-  const orgs = Array.from({ length: orgCount }, (_, index) => `${owner}-org${index}`);
-  await Promise.all(orgs.map((username) => admin("POST", `/admin/users/${owner}/orgs`, { username })));
-  return { owner, forker, orgs, source: `/repos/${owner}/source` };
-}
 
 /** Nimmt `login` in ein Team der Organisation auf, das Repos anlegen darf oder nicht; liefert die ID des Teams */
 async function joinTeam(org: string, login: string, canCreate: boolean): Promise<number> {
@@ -39,16 +24,6 @@ async function joinTeam(org: string, login: string, canCreate: boolean): Promise
   });
   await admin("PUT", `/teams/${team.id}/members/${login}`);
   return team.id;
-}
-
-async function destroy({ owner, forker, orgs }: World) {
-  const destroyOrg = async (org: string) => {
-    const repos = await admin<{ name: string }[]>("GET", `/orgs/${org}/repos`);
-    await Promise.all(repos.map((repo) => admin("DELETE", `/repos/${org}/${repo.name}`)));
-    await admin("DELETE", `/orgs/${org}`);
-  };
-  await Promise.all(orgs.map(destroyOrg));
-  for (const login of [forker, owner]) await admin("DELETE", `/admin/users/${login}?purge=true`);
 }
 
 test("ohne Anmeldung: Liste der Forks, ohne „Neuer Fork“ und ohne „Synchronisieren“", async ({ page }) => {
@@ -149,6 +124,10 @@ test("Fork in eine Organisation: nur mit Recht zur Auswahl, entzogenes Recht als
     await form(page).getByRole("button", { name: "Create fork" }).click();
     await expect(form(page).getByRole("alert")).toHaveText("You don't have permission to create repositories there.");
 
+    // Die Meldung gilt dem alten Besitzer
+    await owner.selectOption(w.forker);
+    await expect(form(page).getByRole("alert")).toHaveCount(0);
+    await owner.selectOption(open);
     await admin("PATCH", `/teams/${team}`, { name: "developers", can_create_org_repo: true });
     await form(page).getByRole("button", { name: "Create fork" }).click();
     await expect(page).toHaveURL(`/${open}/source`);
@@ -209,6 +188,10 @@ test("Eigener Commit, während die Seite offen ist: Meldung beim Synchronisieren
     await syncNotice(page).getByRole("button", { name: "Sync fork" }).click();
     await expect(syncNotice(page)).toContainText("has commits of its own");
     await expect(syncNotice(page).getByRole("button")).toHaveCount(0);
+    // Der Grund steht einmal da, als Meldung
+    await expect(syncNotice(page).getByRole("alert")).toContainText("has commits of its own");
+    await expect(syncNotice(page).getByText("has commits of its own")).toHaveCount(1);
+    await expect(syncNotice(page)).not.toContainText("couldn't sync");
   } finally {
     await destroy(w);
   }
