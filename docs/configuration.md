@@ -42,8 +42,9 @@ so weigh it):
 ```ini
 [oauth2]
 INVALIDATE_REFRESH_TOKENS = false
-``` How the session is
-protected is in [Security](security.md#sign-in).
+```
+
+How the session is protected is in [Security](security.md#sign-in).
 
 ## Markdown rendering
 

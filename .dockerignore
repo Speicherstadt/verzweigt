@@ -6,6 +6,7 @@ node_modules
 test-results
 playwright-report
 docs
+website
 e2e/.cache
 *.log
 .env
