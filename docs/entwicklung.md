@@ -52,7 +52,7 @@ bun run lint        # Biome und checks
 bun run typecheck
 bun run test        # Vitest
 bun run e2e         # Playwright gegen Forgejo im Container
-bun run screenshots # docs/screenshots/, hell und dunkel
+bun run screenshots # docs/screenshots/, hell und dunkel; auf Deutsch in de/, was docs/de/ von dort verlinkt
 ```
 
 Die E2E-Tests starten `codeberg.org/forgejo/forgejo` in der Version aus `e2e/forgejo-version.ts` als Container
