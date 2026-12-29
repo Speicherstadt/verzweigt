@@ -25,9 +25,9 @@ export default defineConfig(
     movedAnchors,
     symbols,
     footer,
-    files: ["assets/logo.svg", "screenshots/*.png"],
-    pictures: "screenshots/*.png",
-    previewImage: "screenshots/repo-light.png",
+    files: ["assets/logo.svg", "screenshots/**/*.png"],
+    pictures: "screenshots/**/*.png",
+    previewImage: { en: "screenshots/repo-light.png", de: "screenshots/de/repo-light.png" },
     starlight: { logo: { src: "../docs/assets/logo.svg" } },
   }),
 );

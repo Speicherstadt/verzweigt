@@ -52,7 +52,7 @@ bun run lint        # Biome und checks
 bun run typecheck
 bun run test        # Vitest
 bun run e2e         # Playwright gegen Forgejo im Container
-bun run screenshots # docs/screenshots/, hell und dunkel
+bun run screenshots # docs/screenshots/, hell und dunkel; auf Deutsch in de/, was docs/de/ von dort verlinkt
 ```
 
 Die E2E-Tests starten `codeberg.org/forgejo/forgejo` in der Version aus `e2e/forgejo-version.ts` als Container
@@ -93,7 +93,9 @@ Prüfungen.
 
 Die Seiten direkt in `docs/` sind zugleich die Website unter <https://speicherstadt.org/verzweigt/>, gebaut aus
 `website/` mit Astro Starlight und [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine). Die Seiten für
-Nutzerinnen und Nutzer sind englisch, die für Mitwirkende (diese und `mitwirken.md`) deutsch; jede Seite braucht
+Nutzerinnen und Nutzer sind englisch, die für Mitwirkende (diese und `mitwirken.md`) deutsch. Startseite und Übersicht
+gibt es auch auf Deutsch (`docs/de/`, Anrede „du“, unter `/de/`): im selben Pull Request wie die englische Seite ändern,
+mit deren Ankern (`## Text { #english-anchor }`). Jede Seite braucht
 `description:` im Front Matter und einen Eintrag im Menü (`website/src/nav.ts`), Links aus `docs/` heraus gehen als
 volle Adresse auf GitHub.
 Unterordner wie `docs/internals/` werden nicht veröffentlicht. Vorschau:

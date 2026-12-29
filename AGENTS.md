@@ -53,7 +53,8 @@ Aus diesem Projekt: `checks` (alle Prüfungen, auch E2E gegen Forgejo im Contain
 ## Arbeitsweise
 
 - Deutsch für Kommentare, Commits, Pull Requests und die Doku für Mitwirkende; Bezeichner englisch. Die Oberfläche
-  in Englisch und Deutsch (Paraglide), das README und die Doku-Website für Nutzerinnen und Nutzer auf Englisch.
+  in Englisch und Deutsch (Paraglide), das README und die Doku-Website für Nutzerinnen und Nutzer auf Englisch (Startseite und Übersicht auch Deutsch,
+  `docs/de/`).
 - Funktional, keine Klassen; eine Datei über ~400 Zeilen und eine Funktion über ~80 werden geteilt.
 - Fremde, nicht committete Änderungen gehören jemand anderem (oft einem anderen Agenten): beim eigenen Umfang bleiben.
 - Quellen nennen, wo sie ein Detail entscheiden; GitHub-Quellen flach in ein temporäres Verzeichnis klonen.
