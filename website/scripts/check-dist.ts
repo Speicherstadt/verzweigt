@@ -10,6 +10,7 @@ import { LANGUAGES, SITE } from "../src/site.ts";
 await runCheck(join(import.meta.dirname, "../dist"), {
   site: SITE,
   languages: Object.keys(LANGUAGES),
+  picturesPerLanguage: true,
   everywhere: ["teufel-it.de/de/impressum/", "speicherstadt.org/datenschutz/"],
   required: [
     ["de/index.html", `hreflang="en" href="${SITE}/"`],

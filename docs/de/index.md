@@ -8,7 +8,7 @@ hide:
   - toc
 ---
 
-<!-- Die deutsche Fassung von ../index.md: gleiche Anker, gleiche Bilder. -->
+<!-- Die deutsche Fassung von ../index.md: gleiche Anker, die Bilder auf Deutsch (bun run screenshots). -->
 
 <div class="showcase-hero" markdown>
 
@@ -24,8 +24,8 @@ auf Deutsch und Englisch. Nur über die Forgejo-API gebaut; Forgejo bleibt unver
 </div>
 
 <div class="showcase-shot showcase-shot--hero" markdown>
-![Ein Repository in Verzweigt: Dateiliste, letzter Commit, README und neueste Commits](../screenshots/repo-light.png#only-light){ width="1440" height="900" }
-![Ein Repository in Verzweigt: Dateiliste, letzter Commit, README und neueste Commits](../screenshots/repo-dark.png#only-dark){ width="1440" height="900" }
+![Ein Repository in Verzweigt: Dateiliste, letzter Commit, README und neueste Commits](../screenshots/de/repo-light.png#only-light){ width="1440" height="900" }
+![Ein Repository in Verzweigt: Dateiliste, letzter Commit, README und neueste Commits](../screenshots/de/repo-dark.png#only-dark){ width="1440" height="900" }
 </div>
 
 <div class="showcase-feature" markdown>
@@ -40,8 +40,8 @@ und committest direkt oder als Pull Request.
 [Code und Dateien](../features.md#browse-code)
 </div>
 <div class="showcase-shot" markdown>
-![Eine Quelldatei mit Zeilennummern, vier markierten Zeilen und Knöpfen für Rohansicht, Herunterladen und Kopieren](../screenshots/blob-light.png#only-light){ width="1440" height="900" loading="lazy" }
-![Eine Quelldatei mit Zeilennummern, vier markierten Zeilen und Knöpfen für Rohansicht, Herunterladen und Kopieren](../screenshots/blob-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+![Eine Quelldatei mit Zeilennummern, vier markierten Zeilen und Knöpfen für Rohansicht, Herunterladen und Kopieren](../screenshots/de/blob-light.png#only-light){ width="1440" height="900" loading="lazy" }
+![Eine Quelldatei mit Zeilennummern, vier markierten Zeilen und Knöpfen für Rohansicht, Herunterladen und Kopieren](../screenshots/de/blob-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
 </div>
 </div>
 
@@ -57,8 +57,8 @@ prüfst, genehmigst und mergst du in Verzweigt, so weit deine Rechte reichen.
 [Pull Requests](../features.md#review-pull-requests)
 </div>
 <div class="showcase-shot" markdown>
-![Pull-Request-Liste eines Repositorys mit Schnellfiltern, Ergebnissen der Prüfungen, Review-Stand und Größe](../screenshots/pulls-light.png#only-light){ width="1440" height="900" loading="lazy" }
-![Pull-Request-Liste eines Repositorys mit Schnellfiltern, Ergebnissen der Prüfungen, Review-Stand und Größe](../screenshots/pulls-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+![Pull-Request-Liste eines Repositorys mit Schnellfiltern, Ergebnissen der Prüfungen, Review-Stand und Größe](../screenshots/de/pulls-light.png#only-light){ width="1440" height="900" loading="lazy" }
+![Pull-Request-Liste eines Repositorys mit Schnellfiltern, Ergebnissen der Prüfungen, Review-Stand und Größe](../screenshots/de/pulls-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
 </div>
 </div>
 
@@ -74,8 +74,8 @@ dir stammen oder alle offenen.
 [Die Inbox](../features.md#pull-request-inbox)
 </div>
 <div class="showcase-shot" markdown>
-![Die Inbox mit allen offenen Pull Requests eines Besitzers](../screenshots/inbox-light.png#only-light){ width="1440" height="900" loading="lazy" }
-![Die Inbox mit allen offenen Pull Requests eines Besitzers](../screenshots/inbox-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+![Die Inbox mit allen offenen Pull Requests eines Besitzers](../screenshots/de/inbox-light.png#only-light){ width="1440" height="900" loading="lazy" }
+![Die Inbox mit allen offenen Pull Requests eines Besitzers](../screenshots/de/inbox-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
 </div>
 </div>
 
@@ -91,8 +91,8 @@ Verzweigt erzeugt, speichert und zeigt kein Token.
 [Coding-Agenten](../features.md#connect-coding-agents)
 </div>
 <div class="showcase-shot" markdown>
-![Die Einstellungsseite für Agenten: erst ein Token in Forgejo anlegen, dann den Skill kopieren oder herunterladen](../screenshots/agents-light.png#only-light){ width="1440" height="900" loading="lazy" }
-![Die Einstellungsseite für Agenten: erst ein Token in Forgejo anlegen, dann den Skill kopieren oder herunterladen](../screenshots/agents-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
+![Die Einstellungsseite für Agenten: erst ein Token in Forgejo anlegen, dann den Skill kopieren oder herunterladen](../screenshots/de/agents-light.png#only-light){ width="1440" height="900" loading="lazy" }
+![Die Einstellungsseite für Agenten: erst ein Token in Forgejo anlegen, dann den Skill kopieren oder herunterladen](../screenshots/de/agents-dark.png#only-dark){ width="1440" height="900" loading="lazy" }
 </div>
 </div>
 
