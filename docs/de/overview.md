@@ -7,7 +7,7 @@ description: Der Einstieg in die Doku von Verzweigt - installieren und einrichte
 
 # Dokumentation { #documentation }
 
-Die verlinkten Seiten gibt es bisher nicht auf Deutsch.
+Die Seiten unter „Einrichten“ und „Nutzen“ gibt es bisher nur auf Englisch.
 
 ## Einrichten { #set-up }
 

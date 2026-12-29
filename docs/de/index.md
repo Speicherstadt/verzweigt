@@ -19,8 +19,6 @@ hide:
 <p class="showcase-claim">Ein Container vor jeder Forgejo-Instanz, ob Codeberg oder deine eigene. Schnell und barrierearm, hell und dunkel,
 auf Deutsch und Englisch. Nur über die Forgejo-API gebaut; Forgejo bleibt unverändert und behält seine eigene Oberfläche.</p>
 
-<p>Weitere Seiten, etwa zur Installation und zu den Funktionen, gibt es bisher nicht auf Deutsch.</p>
-
 [Installieren](../installation.md){ .md-button .md-button--primary } [Dokumentation](overview.md){ .md-button } [Schnellstart](#quick-start){ .md-button }
 
 </div>
