@@ -1,8 +1,8 @@
 ---
 title: Moderne Weboberfläche für Forgejo & Codeberg
 description: >-
-  Verzweigt ist eine moderne Open-Source-Weboberfläche für Forgejo und Codeberg, auf Deutsch.
-  Ein Container vor deiner Instanz, ohne Datenbank.
+  Verzweigt ist eine moderne Open-Source-Weboberfläche für Forgejo und Codeberg, auf Deutsch
+  und Englisch. Ein Container vor deiner Instanz, ohne Datenbank.
 hide:
   - navigation
   - toc
@@ -52,7 +52,7 @@ und committest direkt oder als Pull Request.
 ## Sehen, was gemergt werden kann { #see-what-is-ready-to-merge }
 
 Die Pull-Request-Liste eines Repositorys zeigt Prüfungen, Konflikte, Entwürfe und den Stand der Reviews. Angemeldet
-prüfst, genehmigst und mergst du in Verzweigt, so weit deine Rechte reichen.
+prüfst du in Verzweigt, stimmst zu und mergst, so weit deine Rechte reichen.
 
 [Pull Requests](../features.md#review-pull-requests)
 </div>
