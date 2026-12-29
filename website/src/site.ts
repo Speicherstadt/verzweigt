@@ -5,4 +5,4 @@ export const SITE = (process.env.DOKU_URL || "https://speicherstadt.org/verzweig
 export const REPO = "https://github.com/Speicherstadt/verzweigt";
 export const DESCRIPTION =
   "Verzweigt, a modern open-source web UI for Forgejo and Codeberg: one container in front of any Forgejo instance, built only on the Forgejo API.";
-export const LANGUAGES = { en: "English" };
+export const LANGUAGES = { en: "English", de: "Deutsch" };

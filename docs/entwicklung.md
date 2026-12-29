@@ -93,7 +93,9 @@ Prüfungen.
 
 Die Seiten direkt in `docs/` sind zugleich die Website unter <https://speicherstadt.org/verzweigt/>, gebaut aus
 `website/` mit Astro Starlight und [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine). Die Seiten für
-Nutzerinnen und Nutzer sind englisch, die für Mitwirkende (diese und `mitwirken.md`) deutsch; jede Seite braucht
+Nutzerinnen und Nutzer sind englisch, die für Mitwirkende (diese und `mitwirken.md`) deutsch. Startseite und Übersicht
+gibt es auch auf Deutsch (`docs/de/`, Anrede „du“, unter `/de/`): im selben Pull Request wie die englische Seite ändern,
+mit deren Ankern (`## Text { #english-anchor }`). Jede Seite braucht
 `description:` im Front Matter und einen Eintrag im Menü (`website/src/nav.ts`), Links aus `docs/` heraus gehen als
 volle Adresse auf GitHub.
 Unterordner wie `docs/internals/` werden nicht veröffentlicht. Vorschau:

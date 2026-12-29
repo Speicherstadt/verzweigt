@@ -44,7 +44,8 @@ bun run build && bun run lint && bun run typecheck && bun run test && bun run e2
 - Befehle als root (`sudo`, `pkexec`) führt die Nutzerin oder der Nutzer aus.
 - Laufende Prozesse der Nutzerin oder des Nutzers werden nicht gestoppt; für Tests andere Ports.
 - Deutsch für Kommentare, Commits, Pull Requests und die Doku für Mitwirkende; Bezeichner englisch. Die Oberfläche
-  in Englisch und Deutsch (Paraglide), das README und die Doku-Website für Nutzerinnen und Nutzer auf Englisch.
+  in Englisch und Deutsch (Paraglide), das README und die Doku-Website für Nutzerinnen und Nutzer auf Englisch (Startseite und Übersicht auch Deutsch,
+  `docs/de/`).
 
 ## Code-Stil
 

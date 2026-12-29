@@ -11,4 +11,8 @@ await runCheck(join(import.meta.dirname, "../dist"), {
   site: SITE,
   languages: Object.keys(LANGUAGES),
   everywhere: ["teufel-it.de/de/impressum/", "speicherstadt.org/datenschutz/"],
+  required: [
+    ["de/index.html", `hreflang="en" href="${SITE}/"`],
+    ["de/overview.html", `hreflang="en" href="${SITE}/overview.html"`],
+  ],
 });
