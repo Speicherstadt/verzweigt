@@ -15,7 +15,7 @@ export const RUNNER_CONTAINER = "verzweigt-e2e-runner";
  * Runner 13 passt zu Forgejo 17 (Forgejo baut auf code.forgejo.org/forgejo/runner/v13, go.mod). Das Image liegt auf
  * data.forgejo.org, dem Registry-Spiegel, auf den auch code.forgejo.org verweist.
  */
-export const RUNNER_IMAGE = "data.forgejo.org/forgejo/runner:13.2.2";
+export const RUNNER_IMAGE = "data.forgejo.org/forgejo/runner:13.3.0";
 
 /** Label der Workflows in den Testdaten (runs-on) */
 export const RUNNER_LABEL = "e2e";
