@@ -5,9 +5,7 @@
  */
 
 export type ActionsScope =
-  | { kind: "repo"; owner: string; repo: string }
-  | { kind: "org"; org: string }
-  | { kind: "user" };
+  { kind: "repo"; owner: string; repo: string } | { kind: "org"; org: string } | { kind: "user" };
 
 /** Anfang der Schlüssel in TanStack Query; ein Speichern lädt alles unter diesem Schlüssel neu */
 export function actionsScopeKey(scope: ActionsScope): readonly string[] {

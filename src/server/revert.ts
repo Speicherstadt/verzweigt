@@ -21,8 +21,7 @@ export type RevertFailure =
  * `sha` ist der gemergte Commit, den Forgejo selbst zurücknehmen kann.
  */
 export type RevertResult =
-  | { ok: true; number: number }
-  | { ok: false; reason: RevertFailure; branch?: string; number?: number; sha?: string };
+  { ok: true; number: number } | { ok: false; reason: RevertFailure; branch?: string; number?: number; sha?: string };
 
 /** Der erste Versuch heißt nach der Nummer, weitere bekommen eine Zahl dahinter */
 export const revertBranch = (number: number, attempt: number) =>

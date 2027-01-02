@@ -25,14 +25,7 @@ export function mergeStyles(repo: S["Repository"]): { styles: MergeStyle[]; pref
 }
 
 export type MergeFailure =
-  | "conflict"
-  | "draft"
-  | "not_allowed"
-  | "blocked"
-  | "outdated"
-  | "already_merged"
-  | "already_scheduled"
-  | "unknown";
+  "conflict" | "draft" | "not_allowed" | "blocked" | "outdated" | "already_merged" | "already_scheduled" | "unknown";
 
 /** Text einer Fehlerantwort: Forgejo schickt nur das dritte Argument von ctx.Error als `message` (services/context/api.go) */
 export function messageOf(body: string): string {
