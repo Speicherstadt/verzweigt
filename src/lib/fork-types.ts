@@ -8,13 +8,7 @@
 export type ForkSync = { state: "behind" | "protected"; behind: number } | { state: "diverged" } | { state: "current" };
 
 export type ForkFailure =
-  | "already_forked"
-  | "name_taken"
-  | "limit_reached"
-  | "quota"
-  | "forbidden"
-  | "not_found"
-  | "unknown";
+  "already_forked" | "name_taken" | "limit_reached" | "quota" | "forbidden" | "not_found" | "unknown";
 
 export type ForkResult = { ok: true } | { ok: false; reason: ForkFailure };
 
